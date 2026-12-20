@@ -1,7 +1,7 @@
 """Natural main-hand placement with separate cancellation and build permissions."""
 PRIORITIES = ("LOWEST", "NORMAL", "HIGH_IGNORE", "MONITOR")
 MATERIALS = ("air", "dirt", "stone", "unknown")
-FLAGS = ("actor", "owned", "same_position", "cancelled", "can_build")
+FLAGS = ("actor", "owned", "same_coords", "cancelled", "can_build")
 
 
 def expected(mode):
@@ -13,7 +13,7 @@ def expected(mode):
         if mode == "cancel" and p == "HIGH_IGNORE":
             continue
         events.append(dict(priority=p, hand="HAND", item="dirt", placed="dirt", replaced="air",
-                           against="stone", actor=True, owned=True, same_position=True,
+                           against="stone", actor=True, owned=True, same_coords=True,
                            can_build=mode != "deny" or p == "LOWEST",
                            cancelled=mode == "cancel" and p != "LOWEST"))
     return dict(events=events, actor=block, observer=block, world=block)

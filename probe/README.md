@@ -36,6 +36,11 @@ At NORMAL, `place_cancel` cancels the event and `place_deny` calls
 `setBuild(false)`. The latter should still reach a listener that ignores
 cancelled events. The independent region read samples the adjacent block.
 
+`place_snapshot` isolates the replaced state's world and block at LOWEST.
+It reports `isPlaced()` and compares both lookups to the placement, recording
+an `IllegalStateException` separately for each. Placement permission tests
+check the numeric coordinates of the replaced state independently.
+
 The hand-swap modes are `swap_allow`, `swap_cancel` and `swap_replace`. Alice
 starts with a stick in her main hand and a diamond in her off hand. Her client
 sends the swap action once. The replacement listener sets the main-hand

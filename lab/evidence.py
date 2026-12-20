@@ -4,11 +4,11 @@ import re
 import subprocess
 import uuid
 
-from . import block_break, block_place, held_slot, swap_hands
+from . import block_break, block_place, held_slot, place_snapshot, swap_hands
 from .storage import BASE, ROOT, now, save, sha, state_path
 
 DRIVERS = {"block_break": block_break, "block_place": block_place, "held_slot": held_slot,
-           "swap_hands": swap_hands}
+           "place_snapshot": place_snapshot, "swap_hands": swap_hands}
 MIN_TRIALS = {"match": 2, "difference": 3}
 REPORT = ROOT / "results/verified.json"
 

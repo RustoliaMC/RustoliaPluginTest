@@ -23,10 +23,11 @@ else:
 EVENT_KEYS = ("priority", "player", "cancelled", "owned", "material")
 SLOT_MODES = ("slot_allow", "slot_cancel")
 SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace")
-PLACE_MODES = ("place_allow", "place_cancel", "place_deny")
+PLACE_MODES = ("place_allow", "place_cancel", "place_deny", "place_snapshot")
 MODES = ("allow", "cancel", "restore", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
-              "owned", "same_position", "can_build", "cancelled")
+              "owned", "same_coords", "can_build", "cancelled")
+SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
 # Offline profiles used by the two Mineflayer clients on the pinned reference.
 PLAYERS = [
     {"name": "Alice", "uuid": "10920508-d5d8-3eed-93d2-92f193afe7d7"},
@@ -149,7 +150,10 @@ def observe(server, bots, mode, run):
         if record["type"] == ("place_event" if place else "event"):
             if any(record[k] != target[k] for k in ("x", "y", "z")):
                 raise RuntimeError("target mismatch in event stream")
-            events.append({key: record[key] for key in (PLACE_KEYS if place else EVENT_KEYS)})
+            fields = PLACE_KEYS if place else EVENT_KEYS
+            if mode == "place_snapshot":
+                fields = SNAPSHOT_KEYS
+            events.append({key: record[key] for key in fields})
         elif record["type"] == "inspected":
             world = record["material"]
             break

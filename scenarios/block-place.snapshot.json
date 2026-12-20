@@ -1,0 +1,14 @@
+{
+  "id": "block-place.snapshot",
+  "title": "Read the world and live block from the replaced state at LOWEST",
+  "driver": "place_snapshot",
+  "mode": "snapshot",
+  "members": [
+    "org.bukkit.block.BlockState#getBlock()Lorg/bukkit/block/Block;",
+    "org.bukkit.block.BlockState#getType()Lorg/bukkit/Material;",
+    "org.bukkit.block.BlockState#getWorld()Lorg/bukkit/World;",
+    "org.bukkit.block.BlockState#isPlaced()Z",
+    "org.bukkit.event.block.BlockPlaceEvent#getBlockPlaced()Lorg/bukkit/block/Block;",
+    "org.bukkit.event.block.BlockPlaceEvent#getBlockReplacedState()Lorg/bukkit/block/BlockState;"
+  ]
+}
