@@ -23,7 +23,10 @@ else:
 EVENT_KEYS = ("priority", "player", "cancelled", "owned", "material")
 SLOT_MODES = ("slot_allow", "slot_cancel")
 SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace")
-MODES = ("allow", "cancel", "restore", *SLOT_MODES, *SWAP_MODES)
+PLACE_MODES = ("place_allow", "place_cancel", "place_deny")
+MODES = ("allow", "cancel", "restore", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES)
+PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
+              "owned", "same_position", "can_build", "cancelled")
 # Offline profiles used by the two Mineflayer clients on the pinned reference.
 PLAYERS = [
     {"name": "Alice", "uuid": "10920508-d5d8-3eed-93d2-92f193afe7d7"},
@@ -130,8 +133,11 @@ def observe(server, bots, mode, run):
         return observe_inventory(server, bots, run, swap=mode in SWAP_MODES)
     target = {key: prepared[key] for key in ("x", "y", "z", "material")}
     if prepared["mode"] != mode or target["material"] != "stone":
-        raise RuntimeError("unexpected block break fixture")
-    view = bots.request("break", 35, **target)
+        raise RuntimeError("unexpected block fixture")
+    place = mode in PLACE_MODES
+    view = bots.request("place" if place else "break", 35, **target)
+    if place:
+        target["z"] += 1  # Dirt goes against the stone's south face.
     # Require an independently scheduled world read, even if MONITOR never fired.
     server.send(f"rpt inspect {run}")
     deadline = monotonic() + 30
@@ -140,10 +146,10 @@ def observe(server, bots, mode, run):
         record = marker(server.receive(deadline))
         if not record or record.get("run") != run:
             continue
-        if record["type"] == "event":
+        if record["type"] == ("place_event" if place else "event"):
             if any(record[k] != target[k] for k in ("x", "y", "z")):
                 raise RuntimeError("target mismatch in event stream")
-            events.append({key: record[key] for key in EVENT_KEYS})
+            events.append({key: record[key] for key in (PLACE_KEYS if place else EVENT_KEYS)})
         elif record["type"] == "inspected":
             world = record["material"]
             break

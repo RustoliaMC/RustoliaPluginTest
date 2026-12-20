@@ -100,6 +100,51 @@ class Controller {
     }
   }
 
+  async placeBlock ({ x, y, z, material }) {
+    if (this.bots.length !== 2) throw new Error('Join first')
+    if (![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid placement fixture')
+    const [actor, observer] = this.bots
+    const support = new Vec3(x, y, z)
+    const target = support.offset(0, 0, 1)
+    const ready = (bot, offset) => bot.game.gameMode === 'creative' &&
+      bot.entity.position.distanceTo(offset) < 0.6 &&
+      bot.blockAt(support)?.name === 'stone' && bot.blockAt(target)?.name === 'air'
+    await this.waitUntil(
+      () => ready(actor, support.offset(0.5, -1, 3.5)) && ready(observer, support.offset(3.5, -1, 0.5)) &&
+        actor.heldItem?.name === 'dirt' && actor.heldItem.count === 8,
+      15000, 'Missing placement support, free space or dirt stack'
+    )
+    await actor.lookAt(support.offset(0.5, 0.5, 1), true)
+    await this.sleep(150)
+    this.check()
+    const sequence = actor._nextSequence()
+    let acknowledged = false
+    const ack = packet => { if (packet.sequenceId >= sequence) acknowledged = true }
+    actor._client.on('acknowledge_player_digging', ack)
+    try {
+      actor._client.write('block_place', {
+        hand: 'main_hand', location: support, direction: 3, cursorX: 0.5, cursorY: 0.5,
+        cursorZ: 1, insideBlock: false, worldBorderHit: false, sequence
+      })
+      actor._updateBlockState(target, actor.registry.blocksByName.dirt.defaultState)
+      actor.swingArm()
+      await this.waitUntil(() => acknowledged, 5000, 'No acknowledgement of placement')
+      const read = () => {
+        const view = { actor: actor.blockAt(target)?.name, observer: observer.blockAt(target)?.name }
+        if (!view.actor || !view.observer) throw new Error('Placement chunk unloaded')
+        return view
+      }
+      await this.sleep(650)
+      const result = read()
+      await this.sleep(350)
+      this.check()
+      if (JSON.stringify(result) !== JSON.stringify(read())) throw new Error('Placement did not settle')
+      return result
+    } finally {
+      actor._client.off('acknowledge_player_digging', ack)
+    }
+  }
+
   async selectSlot () {
     if (this.bots.length !== 2) throw new Error('Join first')
     const [actor, observer] = this.bots
@@ -178,6 +223,7 @@ class Controller {
       switch (message.action) {
         case 'join': result = await this.join(message.port); break
         case 'break': result = await this.breakBlock(message); break
+        case 'place': result = await this.placeBlock(message); break
         case 'select-slot': result = await this.selectSlot(); break
         case 'swap-hands': result = await this.swapHands(); break
         case 'quit': result = this.quit(); break

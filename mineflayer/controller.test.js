@@ -73,6 +73,41 @@ for (const [label, correct, broadcast, actor, observer] of [
   })
 }
 
+for (const accept of [false, true]) {
+  test(`placement against the south face, accepted=${accept}`, async () => {
+    const { controller, bots: [actor, observer] } = await fixture(false, false)
+    const placed = point.offset(0, 0, 1)
+    for (const bot of [actor, observer]) {
+      bot.target = 'air'
+      bot.blockAt = pos => pos.equals(point) ? { name: 'stone' } : pos.equals(placed) && { name: bot.target }
+    }
+    actor.heldItem = { name: 'dirt', count: 8 }
+    actor.registry = { blocksByName: { dirt: { defaultState: 26 } } }
+    actor._updateBlockState = (pos, state) => {
+      assert.ok(pos.equals(placed))
+      assert.equal(state, 26)
+      actor.target = 'dirt'
+    }
+    const sent = []
+    actor._client.write = (type, packet) => {
+      sent.push({ type, packet })
+      queueMicrotask(() => {
+        if (accept) observer.target = 'dirt'
+        else actor.target = 'air'
+        actor._client.emit('acknowledge_player_digging', { sequenceId: packet.sequence })
+      })
+    }
+    const expected = accept ? 'dirt' : 'air'
+    assert.deepEqual(await controller.placeBlock(target), { actor: expected, observer: expected })
+    assert.equal(sent.length, 1)
+    assert.equal(sent[0].type, 'block_place')
+    assert.equal(sent[0].packet.direction, 3)
+    assert.equal(sent[0].packet.hand, 'main_hand')
+    assert.equal(sent[0].packet.sequence, 9)
+    assert.equal(actor._client.listenerCount('acknowledge_player_digging'), 0)
+  })
+}
+
 test('invalid or disconnected client does not produce evidence', async () => {
   const { controller, bots, packets } = await fixture(false, false)
   assert.equal((await controller.request('bad')).ok, false)

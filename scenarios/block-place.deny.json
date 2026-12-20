@@ -1,0 +1,21 @@
+{
+  "id": "block-place.deny",
+  "title": "Refuse construction with setBuild(false) without cancelling the event",
+  "driver": "block_place",
+  "mode": "deny",
+  "members": [
+    "org.bukkit.event.block.BlockPlaceEvent",
+    "org.bukkit.event.block.BlockPlaceEvent#getBlockAgainst()Lorg/bukkit/block/Block;",
+    "org.bukkit.event.block.BlockPlaceEvent#getBlockPlaced()Lorg/bukkit/block/Block;",
+    "org.bukkit.event.block.BlockPlaceEvent#getBlockReplacedState()Lorg/bukkit/block/BlockState;",
+    "org.bukkit.event.block.BlockPlaceEvent#getHand()Lorg/bukkit/inventory/EquipmentSlot;",
+    "org.bukkit.event.block.BlockPlaceEvent#getItemInHand()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.event.block.BlockPlaceEvent#getPlayer()Lorg/bukkit/entity/Player;",
+    "org.bukkit.event.block.BlockPlaceEvent#isCancelled()Z",
+    "org.bukkit.event.block.BlockPlaceEvent#canBuild()Z",
+    "org.bukkit.block.BlockState#getType()Lorg/bukkit/Material;",
+    "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/Location;)Z",
+    "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.event.block.BlockPlaceEvent#setBuild(Z)V"
+  ]
+}

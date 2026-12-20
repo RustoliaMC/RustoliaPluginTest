@@ -28,6 +28,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
     private volatile Trial active;
     private final HeldSlotProbe slots = new HeldSlotProbe(this);
     private final SwapProbe swaps = new SwapProbe(this);
+    private final PlaceProbe placements = new PlaceProbe(this);
 
     private record Trial(String run, String mode, World world, int x, int z) {
         Block target() {
@@ -64,6 +65,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         manager.registerEvents(this, this);
         manager.registerEvents(slots, this);
         manager.registerEvents(swaps, this);
+        manager.registerEvents(placements, this);
         for (var priority : EventPriority.values()) {
             manager.registerEvent(BlockBreakEvent.class, this, priority,
                 (listener, event) -> observe((BlockBreakEvent) event, priority.name()), this);
@@ -89,7 +91,8 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         try {
             if (args.length == 3 && args[0].equals("prepare")
                     && (args[2].equals("cancel") || args[2].equals("allow") || args[2].equals("restore")
-                        || HeldSlotProbe.supports(args[2]) || SwapProbe.supports(args[2]))) {
+                        || HeldSlotProbe.supports(args[2]) || SwapProbe.supports(args[2])
+                        || PlaceProbe.supports(args[2]))) {
                 prepare(run, args[2]);
             } else if (args.length == 2 && args[0].equals("inspect")) {
                 Trial trial = active;
@@ -120,6 +123,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         active = null;
         slots.reset();
         swaps.reset();
+        placements.reset();
         onPlayer(alice, () -> platform(run, mode, alice)).thenCompose(trial -> {
             var a = move(alice, new Location(trial.world, trial.x + 0.5, Y - 1, trial.z + 3.5));
             var b = move(bob, new Location(trial.world, trial.x + 3.5, Y - 1, trial.z + 0.5));
@@ -128,12 +132,13 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 return trial;
             });
         }).thenCompose(trial -> {
-            if (!HeldSlotProbe.supports(mode) && !SwapProbe.supports(mode)) {
+            if (!HeldSlotProbe.supports(mode) && !SwapProbe.supports(mode) && !PlaceProbe.supports(mode)) {
                 return CompletableFuture.completedFuture(trial);
             }
             return onPlayer(alice, () -> {
                 if (HeldSlotProbe.supports(mode)) slots.prepare(alice, run, mode);
-                else swaps.prepare(alice, run, mode);
+                else if (SwapProbe.supports(mode)) swaps.prepare(alice, run, mode);
+                else placements.prepare(alice, run, mode);
                 return trial;
             });
         }).whenComplete((trial, failure) -> {
@@ -199,7 +204,8 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
 
     private void observe(BlockBreakEvent event, String priority) {
         Trial trial = active;
-        if (trial == null || HeldSlotProbe.supports(trial.mode) || SwapProbe.supports(trial.mode)) return;
+        if (trial == null || HeldSlotProbe.supports(trial.mode) || SwapProbe.supports(trial.mode)
+                || PlaceProbe.supports(trial.mode)) return;
         try {
             Block block = event.getBlock();
             if (!trial.matches(block)) return;
@@ -224,7 +230,8 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
             try {
                 if (!trial.ownsChunk()) throw new IllegalStateException("Read outside owning region");
                 emit("\"type\":\"%s\",\"run\":\"%s\",\"material\":\"%s\"",
-                    type, trial.run, material(trial.target()));
+                    type, trial.run, material(PlaceProbe.supports(trial.mode)
+                        ? trial.target().getRelative(0, 0, 1) : trial.target()));
             } catch (RuntimeException | LinkageError e) {
                 failed(trial.run, e);
             }
