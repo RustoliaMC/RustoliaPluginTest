@@ -4,13 +4,14 @@ import re
 import subprocess
 import uuid
 
-from . import (block_break, block_place, block_write, chest, ender_chest, heights, held_slot,
+from . import (block_break, block_place, block_write, chest, disconnect, ender_chest, heights, held_slot,
                item_data, place_snapshot, sneak, swap_hands)
 from .storage import BASE, ROOT, now, save, sha, state_path
 
 DRIVERS = {"block_break": block_break, "block_place": block_place, "held_slot": held_slot,
            "item_data": item_data, "place_snapshot": place_snapshot, "sneak": sneak, "swap_hands": swap_hands,
-           "heights": heights, "ender_chest": ender_chest, "block_write": block_write, "chest": chest}
+           "heights": heights, "ender_chest": ender_chest, "block_write": block_write, "chest": chest,
+           "disconnect": disconnect}
 MIN_TRIALS = {"match": 2, "difference": 3}
 REPORT = ROOT / "results/verified.json"
 

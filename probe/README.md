@@ -54,6 +54,12 @@ each client sends its own close. The `chest_view` case compares the top
 and bottom inventories during the callbacks and on each player's scheduler
 while the client holds the chest open.
 
+In `disconnect_idle` and `disconnect_chest`, only Alice disconnects.
+In the second case she leaves a chest window open. The client sends no
+separate close request. Bob must see Alice leave the player list. Collect
+her inventory close and quit callbacks, then inspect the online players
+on Bob's scheduler while the server is still running.
+
 In `height`, an uncancelled break changes the highest stone in the column
 from Y=201 to Y=199. The plugin compares the default and four live heightmaps
 at LOWEST and again on the owning region. It checks Y and block lookups by

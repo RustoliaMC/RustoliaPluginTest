@@ -45,12 +45,42 @@ class Controller {
       bot.once('spawn', () => spawned.add(username))
       for (const event of ['error', 'kicked', 'end', 'death']) {
         bot.on(event, info => {
+          if (event === 'end' && bot === this.departing) return
           this.failure ??= new Error(username + ' ' + event + ': ' + (info?.message ?? info ?? ''))
         })
       }
     }
     await this.waitUntil(() => spawned.size === 2, 53000, 'Spawn timeout')
     return { players: [...spawned].sort() }
+  }
+
+  async disconnectAlice ({ chest }) {
+    const [alice, bob] = this.bots
+    if (!bob || typeof chest !== 'boolean') throw new Error('Both players required')
+    await this.waitUntil(() => alice.players.Bob && bob.players.Alice && bob.players.Bob,
+      10000, 'Both players must see each other before disconnect')
+    if (chest !== !!alice.currentWindow || bob.currentWindow ||
+        (chest && this.chestAttempt?.opened !== alice.currentWindow)) {
+      throw new Error('Unexpected window before disconnect')
+    }
+    let ended = false
+    let seen = false
+    const left = player => { if (player.username === 'Alice') seen = true }
+    bob.on('playerLeft', left)
+    alice.once('end', () => { ended = true })
+    this.departing = alice
+    try {
+      alice.end('Deliberate test disconnect')
+      await this.waitUntil(() => ended && seen && !bob.players.Alice, 10000, 'Alice did not leave cleanly')
+      await this.sleep(1000)
+      this.check()
+      if (!bob.players.Bob || bob.players.Alice || bob.currentWindow) throw new Error('Observer state changed')
+      this.bots.shift()
+      this.chestAttempt = null
+      return { ended, seen, chest }
+    } finally {
+      bob.off('playerLeft', left)
+    }
   }
 
   async breakBlock ({ x, y, z, material }, offsets = null) {
@@ -356,6 +386,7 @@ class Controller {
       let result
       switch (message.action) {
         case 'join': result = await this.join(message.port); break
+          case 'disconnect': result = await this.disconnectAlice(message); break
         case 'break': result = await this.breakBlock(message); break
         case 'break-write': result = await this.breakBlock(message, [-1, 1, 2, 4]); break
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break

@@ -54,6 +54,30 @@ async function fixture (correct, broadcast) {
   return { controller, bots, packets }
 }
 
+for (const chest of [true, false]) {
+  test(`Alice disconnects while Bob watches, chest=${chest}`, async () => {
+    const { controller, bots: [alice, bob] } = await fixture(false, false)
+    alice.players = { Bob: {} }
+    bob.players = { Alice: { username: 'Alice' }, Bob: {} }
+    if (chest) {
+      alice.currentWindow = { slots: [] }
+      controller.chestAttempt = { bot: alice, player: 'Alice', opened: alice.currentWindow }
+    }
+    alice.end = () => {
+      alice.emit('end')
+      const player = bob.players.Alice
+      delete bob.players.Alice
+      bob.emit('playerLeft', player)
+    }
+    const { result } = await controller.request(request('disconnect', { chest }))
+    assert.deepEqual(result, { ended: true, seen: true, chest })
+    assert.equal(bob.listenerCount('playerLeft'), 0)
+    assert.deepEqual(controller.bots, [bob])
+    bob.emit('end')
+    assert.throws(() => controller.check(), /Bob end/)
+  })
+}
+
 for (const [label, correct, broadcast, actor, observer] of [
   ['allow', false, true, 'air', 'air'],
   ['cancel', true, false, 'stone', 'stone'],

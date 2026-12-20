@@ -27,9 +27,10 @@ PLACE_MODES = ("place_allow", "place_cancel", "place_deny", "place_snapshot")
 SNEAK_MODES = ("sneak_allow", "sneak_cancel")
 ENDER_MODES = ("ender_allow", "ender_cancel")
 CHEST_MODES = ("chest_allow", "chest_cancel", "chest_reason", "chest_view")
+DISCONNECT_MODES = ("disconnect_idle", "disconnect_chest")
 WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
-         *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES)
+         *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -193,6 +194,31 @@ def observe_chest(server, bots, run, target, mode):
     return dict(**result, closed=final["closed"])
 
 
+def observe_disconnect(server, bots, run, target, mode):
+    chest = mode == "disconnect_chest"
+    if chest:
+        bots.request("chest-place", 30, **target)
+        window = bots.request("chest-open", 15, player="Alice", **target)
+        if window != dict(opened=True, size=27, item="air", count=0, rest_empty=True, other_closed=True):
+            raise RuntimeError("Expected one empty 27-slot chest before disconnect")
+    client = bots.request("disconnect", 30, chest=chest)
+    server.send(f"rpt inspect {run}")
+    events = []
+    deadline = monotonic() + 30
+    while True:
+        item = marker(server.receive(deadline))
+        if not item or item.get("run") != run:
+            continue
+        if item["type"] == "disconnect_event":
+            keys = ("priority", "reason", "sync", "owned")
+            if item["priority"] != "CLOSE":
+                keys += ("handlers",)
+            events.append({k: item[k] for k in keys})
+        elif item["type"] == "disconnect_inspected":
+            keys = ("alice_online", "alice_found", "bob_online", "bob_found", "count", "listed")
+            return dict(events=events, client=client, server={k: item[k] for k in keys})
+
+
 def observe(server, bots, mode, run):
     """Gather evidence without treating a missing event as proof of success."""
     server.send(f"rpt prepare {run} {mode}")
@@ -210,6 +236,8 @@ def observe(server, bots, mode, run):
         raise RuntimeError("unexpected block fixture")
     if mode in ENDER_MODES or mode in CHEST_MODES:
         return observe_chest(server, bots, run, target, mode)
+    if mode in DISCONNECT_MODES:
+        return observe_disconnect(server, bots, run, target, mode)
     if mode in SNEAK_MODES:
         return observe_sneak(server, bots, run, target)
     place = mode in PLACE_MODES
