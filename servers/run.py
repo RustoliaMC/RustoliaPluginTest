@@ -42,7 +42,8 @@ INDEX_WRITE_MODES = ("writes_single", "writes_forward", "writes_reverse", "write
 INFO_MODES = ("info_owners", "info_viewers", "info_location", "info_limit", "info_lower", "info_negative",
               "info_zero", "info_previous", "info_contents", "info_iterator", "info_offset", "info_reverse", "info_edit",
               "info_replace_empty", "info_replace_short", "info_replace_full", "info_replace_over",
-              "info_replace_storage", "info_replace_trim")
+              "info_replace_storage", "info_replace_trim", "info_iter_first", "info_iter_back", "info_iter_start",
+              "info_iter_add", "info_iter_remove")
 STORAGE_MODES = ("storage_merge", "storage_full", "storage_remove", "storage_any", "storage_exact",
                  "storage_material", "storage_slot", "storage_clear", "storage_lookup",
                  "storage_assign", "storage_limit", "storage_invalid", "storage_nullfirst", "storage_nullarray",
@@ -541,7 +542,7 @@ def observe_storage(server, bots, run, target, mode):
     if indexed:
         before = storage_write.initial()
     elif mode in INFO_MODES:
-        before = inventory_info.initial()
+        before = inventory_info.initial(mode.removeprefix("info_"))
     else:
         before = player_storage.initial(mode.removeprefix("storage_"))
     timing = {"paced": True} if mode == "writes_paced" else {}

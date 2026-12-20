@@ -36,6 +36,25 @@ class InventoryInfoTest(unittest.TestCase):
         self.assertEqual(info.validate(dict(canvas=ref, rustolia=dict(ref, observer="diamond x3")), "edit"),
                          "difference")
 
+    def test_iterator_mutations(self):
+        ref = info.expected("iter_first")
+        self.assertEqual(ref["before"], dict(storage={}, off="air"))
+        self.assertEqual(ref["actor"], dict(storage={"0": "stick x1"}, off="air"))
+        self.assertEqual((ref["observer"], ref["actor_hand"]), ("air", "air"))
+        self.assertEqual(ref["readback"]["value"], dict(indices=True, visited=43, occupied={"0": "stick x1"}))
+        wrong = dict(ref, before=info.initial())
+        with self.assertRaisesRegex(ValueError, "setup"):
+            info.validate(dict(canvas=ref, rustolia=wrong), "iter_first")
+        for mode in ("iter_add", "iter_remove", "iter_start"):
+            ref = info.expected(mode)
+            self.assertEqual(ref["before"], ref["actor"])
+            self.assertEqual(ref["result"]["action"], "illegal_state" if mode == "iter_start" else "unsupported")
+        back = info.expected("iter_back")
+        self.assertEqual(back["actor"], info.expected("edit")["actor"])
+        self.assertEqual(back["result"]["value"]["visited"], 43)
+        side = info.expected("iter_add")
+        self.assertEqual(info.validate(dict(canvas=back, rustolia=side), "iter_back"), "difference")
+
     def test_metadata(self):
         self.assertEqual(info.expected("lower")["result"], dict(action="accepted", value=16))
         self.assertEqual(info.expected("negative")["result"], dict(action="invalid", value=99))

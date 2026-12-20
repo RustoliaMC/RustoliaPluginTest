@@ -108,6 +108,12 @@ queries, the backing attachment, effective entries, callbacks and a
 direct yes or no message to Alice. Bob must receive neither the node
 nor the message. Repeat each Java read once both clients have settled.
 
+The `iterator.*` cases distinguish replacing a slot after moving
+forwards or backwards from resizing a fixed inventory or writing
+before moving. Check the returned stack and construct the replacement
+before classifying any exception from the mutation. Inspect slot 0 in
+an otherwise empty inventory and slot 1 while both clients see it.
+
 The `contents.*` cases compare replacing the full inventory with replacing
 only storage. Start with occupied hotbar slots and four diamonds offhand.
 Check both clients and read the complete array immediately after the

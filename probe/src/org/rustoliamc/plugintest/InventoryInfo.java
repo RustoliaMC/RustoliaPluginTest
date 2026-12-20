@@ -13,14 +13,16 @@ import org.bukkit.inventory.PlayerInventory;
 
 /** Player inventory metadata and traversal, observed before and after a client round trip. */
 final class InventoryInfo {
+    private static final Set<String> ITERATE = Set.of("info_edit", "info_iter_first", "info_iter_back",
+        "info_iter_start", "info_iter_add", "info_iter_remove");
     private static final Set<String> REPLACE = Set.of("info_replace_empty", "info_replace_short",
         "info_replace_full", "info_replace_over", "info_replace_storage", "info_replace_trim");
     private static final Set<String> MODES = Set.of("info_owners", "info_viewers", "info_location", "info_limit",
         "info_lower", "info_negative", "info_zero", "info_previous", "info_contents", "info_iterator",
-        "info_offset", "info_reverse", "info_edit");
+        "info_offset", "info_reverse");
 
     static boolean supports(String mode) {
-        return MODES.contains(mode) || REPLACE.contains(mode);
+        return MODES.contains(mode) || REPLACE.contains(mode) || ITERATE.contains(mode);
     }
 
     private static String attempt(Supplier<String> call) {
@@ -106,6 +108,26 @@ final class InventoryInfo {
         });
     }
 
+    private static String change(PlayerInventory inv, String mode) {
+        boolean first = mode.equals("info_iter_first"), back = mode.equals("info_iter_back");
+        var it = first ? inv.iterator() : inv.iterator(back ? 2 : 1);
+        if (!mode.equals("info_iter_start")) {
+            var before = back ? it.previous() : it.next();
+            if (first ? before != null : !"diamond x3".equals(StorageProbe.item(before))) {
+                throw new IllegalStateException("Iterator returned unexpected slot contents");
+            }
+        }
+        var stack = ItemStack.of(Material.STICK, first ? 1 : 5);
+        return attempt(() -> {
+            switch (mode) {
+                case "info_iter_add" -> it.add(stack);
+                case "info_iter_remove" -> it.remove();
+                default -> it.set(stack);
+            }
+            return "\"accepted\"";
+        });
+    }
+
     private static String replace(PlayerInventory inv, String mode) {
         switch (mode) {
             case "info_replace_empty" -> inv.setContents(new ItemStack[0]);
@@ -137,30 +159,25 @@ final class InventoryInfo {
         if (!supports(mode)) throw new IllegalStateException("Unexpected inventory mode");
         String action = "\"read\"";
         if (first && REPLACE.contains(mode)) action = attempt(() -> replace(inv, mode));
+        if (first && ITERATE.contains(mode)) action = change(inv, mode);
         if (first && mode.equals("info_previous")) {
             inv.setMaxStackSize(16);
             if (inv.getMaxStackSize() != 16) throw new IllegalStateException("Invalid initial stack size");
         }
         if (first && (mode.equals("info_lower") || mode.equals("info_negative") || mode.equals("info_zero")
-                || mode.equals("info_previous") || mode.equals("info_edit"))) {
+                || mode.equals("info_previous"))) {
             action = attempt(() -> {
-                if (mode.equals("info_edit")) {
-                    var it = inv.iterator(1);
-                    if (!"diamond x3".equals(StorageProbe.item(it.next()))) return "\"wrong_slot\"";
-                    it.set(ItemStack.of(Material.STICK, 5));
-                } else {
-                    int limit = switch (mode) {
-                        case "info_lower" -> 16;
-                        case "info_zero" -> 0;
-                        case "info_previous" -> -2;
-                        default -> -1;
-                    };
-                    inv.setMaxStackSize(limit);
-                }
+                int limit = switch (mode) {
+                    case "info_lower" -> 16;
+                    case "info_zero" -> 0;
+                    case "info_previous" -> -2;
+                    default -> -1;
+                };
+                inv.setMaxStackSize(limit);
                 return "\"accepted\"";
             });
         }
-        String query = REPLACE.contains(mode) ? "info_contents" : mode;
+        String query = REPLACE.contains(mode) ? "info_contents" : mode.startsWith("info_iter_") ? "info_iterator" : mode;
         return "{\"action\":" + action + ",\"value\":" + read(actor, inv, query) + "}";
     }
 }

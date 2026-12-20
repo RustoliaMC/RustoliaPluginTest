@@ -1,0 +1,32 @@
+{
+  "id": "iterator.remove",
+  "title": "Check whether an iterator can remove a slot",
+  "driver": "inventory_info",
+  "mode": "iter_remove",
+  "members": [
+    "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+    "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+    "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+    "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+    "org.bukkit.Material#DIAMOND:Lorg/bukkit/Material;",
+    "org.bukkit.Material#STICK:Lorg/bukkit/Material;",
+    "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+    "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+    "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+    "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+    "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+    "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+    "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+    "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.Inventory#iterator()Ljava/util/ListIterator;",
+    "org.bukkit.inventory.Inventory#iterator(I)Ljava/util/ListIterator;",
+    "org.bukkit.inventory.ItemStack#getAmount()I",
+    "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+    "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+    "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.PlayerInventory#setItem(ILorg/bukkit/inventory/ItemStack;)V",
+    "org.bukkit.inventory.PlayerInventory#setItemInOffHand(Lorg/bukkit/inventory/ItemStack;)V",
+    "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+  ]
+}

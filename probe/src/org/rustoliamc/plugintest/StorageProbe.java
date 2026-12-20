@@ -89,7 +89,8 @@ final class StorageProbe implements Listener {
         if (mode.equals("storage_full")) throw new IllegalStateException("Use prepareFull");
         checkEmpty(actor);
         var inv = actor.getInventory();
-        if (WRITES.contains(mode) || mode.equals("storage_blank") || mode.equals("storage_one")) {
+        if (WRITES.contains(mode) || mode.equals("storage_blank") || mode.equals("storage_one")
+                || mode.equals("info_iter_first")) {
             if (mode.equals("storage_one")) inv.setItem(1, stick(1));
             active = new Session(actor, run, mode, new AtomicBoolean());
             return;

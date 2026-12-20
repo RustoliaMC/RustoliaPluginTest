@@ -4,16 +4,17 @@ from copy import deepcopy
 from . import player_storage as storage
 
 REPLACE = ("replace_empty", "replace_short", "replace_full", "replace_over", "replace_storage", "replace_trim")
+ITERATE = ("edit", "iter_first", "iter_back", "iter_start", "iter_add", "iter_remove")
+TRAVERSAL = ("iterator", "offset", "reverse", *ITERATE)
 MODES = ("owners", "viewers", "location", "limit", "lower", "negative", "zero", "previous", "contents",
-         "iterator", "offset", "reverse", "edit", *REPLACE)
+         *TRAVERSAL, *REPLACE)
 ERRORS = ("invalid", "unsupported", "bounds", "illegal_state", "exhausted")
 OWNERS = ("player", "base", "live", "snapshot")
 IDENTITY = ("actor", "other", "null")
-TRAVERSAL = ("iterator", "offset", "reverse", "edit")
 
 
-def initial():
-    return storage.initial("contents")
+def initial(mode=None):
+    return storage.initial("blank" if mode == "iter_first" else "contents")
 
 
 def replacement(mode):
@@ -34,7 +35,7 @@ def replacement(mode):
 def expected(mode):
     if mode not in MODES:
         raise ValueError("Unknown inventory info mode")
-    ref = storage.expected("contents")
+    ref = storage.expected("blank" if mode == "iter_first" else "contents")
     action = "read"
     if mode == "owners":
         value = dict.fromkeys(OWNERS, "actor")
@@ -46,11 +47,19 @@ def expected(mode):
         action = dict(lower="accepted", negative="invalid", zero="accepted", previous="invalid").get(mode, "read")
         value = dict(lower=16, previous=16, zero=0).get(mode, 99)
     else:
-        if mode == "edit":
+        if mode in ("edit", "iter_back"):
             action = "accepted"
             for k in ("immediate", "later", "actor"):
                 ref[k]["storage"]["1"] = "stick x5"
             ref.update(observer="stick x5", actor_hand="stick x5")
+        elif mode == "iter_first":
+            action = "accepted"
+            for k in ("immediate", "later", "actor"):
+                ref[k]["storage"]["0"] = "stick x1"
+        elif mode == "iter_start":
+            action = "illegal_state"
+        elif mode in ("iter_add", "iter_remove"):
+            action = "unsupported"
         if mode in REPLACE:
             action = "accepted"
             after = replacement(mode)
@@ -103,13 +112,13 @@ def validate(observations, mode):
     if set(observations) != {"canvas", "rustolia"}:
         raise ValueError("Expected paired inventory observations")
     for side in observations.values():
-        if (not isinstance(side, dict) or side.keys() != ref.keys() or side["before"] != initial()
+        if (not isinstance(side, dict) or side.keys() != ref.keys() or side["before"] != initial(mode)
                 or not all(storage._state(side[k]) for k in ("immediate", "later", "actor"))
                 or not all(storage._item(side[k]) for k in ("actor_hand", "observer", "observer_off"))):
             raise ValueError("Invalid inventory setup or client observation")
         for phase in ("result", "readback"):
             allowed = ("read",)
-            if phase == "result" and mode in ("lower", "negative", "zero", "previous", "edit", *REPLACE):
+            if phase == "result" and mode in ("lower", "negative", "zero", "previous", *ITERATE, *REPLACE):
                 allowed = ("accepted", *ERRORS) + (("wrong_slot",) if mode == "edit" else ())
             record = side[phase]
             if (not isinstance(record, dict) or record.keys() != {"action", "value"}
@@ -147,14 +156,20 @@ def report_fields(record):
         "iterator": "Walk the full inventory with iterator() and next().",
         "reverse": "Use iterator(-1) and previous() to walk the inventory backwards.",
         "offset": "Walk the inventory forwards from iterator(1).",
-        "edit": "Use iterator(1), next() and set() to replace the selected stack with five sticks."
+        "edit": "Use iterator(1), next() and set() to replace the selected stack with five sticks.",
+        "iter_first": "Use iterator(), next() and set() to put a stick in slot 0.",
+        "iter_back": "Use iterator(2), previous() and set() to put five sticks in slot 1.",
+        "iter_start": "Call set with five sticks on iterator(1) before moving the cursor.",
+        "iter_add": "Use iterator(1), next() and add() to try to insert five sticks.",
+        "iter_remove": "Use iterator(1), next() and remove() to try to remove the selected slot."
     }[mode]
     left, right = (record["observations"][k] for k in ("canvas", "rustolia"))
     rows = [f"| {k} | {left[k]} | {right[k]} |" for k in sorted(left) if left[k] != right[k]]
     return dict(title=f"Player inventory {mode} differs from Canvas",
                 impact="A plugin can see different player inventory state when managing items.",
                 rows="\n".join(rows), steps="\n".join([
-                    "1. Put three diamonds in slots 1 and 8, two in 5, two sticks in 2 and four diamonds offhand.",
+                    ("1. Start with an empty player inventory." if mode == "iter_first" else
+                     "1. Put three diamonds in slots 1 and 8, two in 5, two sticks in 2 and four diamonds offhand."),
                     "2. Select slot 1 from slot 0 with another player watching.",
                     "3. Use the player's scheduler. " + action,
                     "4. Check both clients and repeat the reads in a later player task."
