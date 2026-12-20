@@ -8,6 +8,14 @@ from servers.run import observe_disconnect
 
 
 class Disconnect(unittest.TestCase):
+    def test_close_and_quit_reference_order(self):
+        idle = disconnect.expected("idle")["events"]
+        opened = disconnect.expected("chest")["events"]
+        self.assertEqual([e["priority"] for e in idle], ["LOWEST", "MONITOR", "CLOSE"])
+        self.assertEqual((idle[-1]["inventory"], idle[-1]["reason"]), ("CRAFTING", "UNLOADED"))
+        self.assertEqual(opened[1:], idle)
+        self.assertEqual((opened[0]["inventory"], opened[0]["reason"]), ("CHEST", "CANT_USE"))
+
     def test_client_state_and_order(self):
         for mode in ("idle", "chest"):
             ref = disconnect.expected(mode)
@@ -19,7 +27,7 @@ class Disconnect(unittest.TestCase):
             side["events"] = [e for e in ref["events"] if e["priority"] != "CLOSE"]
             self.assertEqual(disconnect.validate(pair, mode), "difference")
             report = disconnect.report_fields(dict(observations=pair, mode=mode))
-            self.assertIn("CLOSE", report["rows"])
+            self.assertIn("UNLOADED", report["rows"])
             with self.assertRaisesRegex(ValueError, "control"):
                 disconnect.validate(dict(canvas=side, rustolia=ref), mode)
 
@@ -30,9 +38,9 @@ class Disconnect(unittest.TestCase):
             side["client"][field] = value
             with self.assertRaises(ValueError):
                 disconnect.validate(dict(canvas=ref, rustolia=side), "idle")
-        for field, value in (("reason", "private"), ("sync", 1), ("extra", "/private")):
+        for field, value in (("reason", "private"), ("inventory", "private"), ("sync", 1), ("extra", "/private")):
             side = deepcopy(ref)
-            side["events"][0][field] = value
+            side["events"][-1][field] = value
             with self.assertRaises(ValueError):
                 disconnect.validate(dict(canvas=ref, rustolia=side), "idle")
 

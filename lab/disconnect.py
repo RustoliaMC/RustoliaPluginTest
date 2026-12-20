@@ -1,6 +1,6 @@
 """Deliberate player disconnect, confirmed by an independent client before server shutdown."""
 
-from .ender_chest import REASONS
+from .ender_chest import KINDS, REASONS
 
 QUIT_REASONS = ("DISCONNECTED", "KICKED", "TIMED_OUT", "ERRONEOUS_STATE")
 
@@ -8,10 +8,15 @@ QUIT_REASONS = ("DISCONNECTED", "KICKED", "TIMED_OUT", "ERRONEOUS_STATE")
 def expected(mode):
     if mode not in ("idle", "chest"):
         raise ValueError("Unsupported disconnect mode")
-    close = dict(priority="CLOSE", reason="DISCONNECT", owned=True, sync=True)
+    # Pin the observed Canvas order, including the personal crafting inventory on unload.
+    events = []
+    if mode == "chest":
+        events.append(dict(priority="CLOSE", reason="CANT_USE", inventory="CHEST", owned=True, sync=True))
     quit_events = [dict(priority=p, reason="DISCONNECTED", owned=True, sync=True, handlers=True)
                    for p in ("LOWEST", "MONITOR")]
-    return dict(events=[close, *quit_events], client=dict(ended=True, seen=True, chest=mode == "chest"),
+    events.extend(quit_events)
+    events.append(dict(priority="CLOSE", reason="UNLOADED", inventory="CRAFTING", owned=True, sync=True))
+    return dict(events=events, client=dict(ended=True, seen=True, chest=mode == "chest"),
                 server=dict(alice_online=False, alice_found=False, bob_online=True, bob_found=True, count=1, listed=True))
 
 
@@ -32,9 +37,10 @@ def validate(observations, mode):
             if not isinstance(event, dict) or event.get("priority") not in ("CLOSE", "LOWEST", "MONITOR"):
                 raise ValueError("Invalid disconnect callback")
             close = event["priority"] == "CLOSE"
-            template = control["events"][0 if close else 1]
+            template = control["events"][-1 if close else -2]
             if (event.keys() != template.keys() or any(type(v) is not type(template[k]) for k, v in event.items())
-                    or event["reason"] not in (REASONS[1:] if close else QUIT_REASONS)):
+                    or event["reason"] not in (REASONS[1:] if close else QUIT_REASONS)
+                    or (close and event["inventory"] not in KINDS)):
                 raise ValueError("Invalid disconnect event fields")
     if observations["canvas"] != control:
         raise ValueError("Canvas disconnect control failed")
@@ -50,7 +56,7 @@ def report_fields(record):
     left, right = (record["observations"][key] for key in ("canvas", "rustolia"))
 
     def events(side):
-        return ", ".join(f"{e['priority']} ({e['reason']})" for e in side["events"]) or "None"
+        return ", ".join(f"{e.get('inventory', e['priority'])} ({e['reason']})" for e in side["events"]) or "None"
 
     rows = [f"| Callbacks in order | {events(left)} | {events(right)} |"]
     for a, b in zip(left["events"], right["events"]):

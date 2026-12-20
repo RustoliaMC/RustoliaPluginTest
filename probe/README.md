@@ -58,7 +58,9 @@ In `disconnect_idle` and `disconnect_chest`, only Alice disconnects.
 In the second case she leaves a chest window open. The client sends no
 separate close request. Bob must see Alice leave the player list. Collect
 her inventory close and quit callbacks, then inspect the online players
-on Bob's scheduler while the server is still running.
+on Bob's scheduler while the server is still running. The pinned Canvas
+control closes the personal crafting inventory after the quit event.
+With the chest open it also closes that inventory before the quit event.
 
 In `height`, an uncancelled break changes the highest stone in the column
 from Y=201 to Y=199. The plugin compares the default and four live heightmaps

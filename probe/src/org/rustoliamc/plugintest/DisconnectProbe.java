@@ -66,8 +66,9 @@ final class DisconnectProbe implements Listener {
         try {
             if (!event.getPlayer().getUniqueId().equals(session.alice.getUniqueId())) return;
             plugin.emit("\"type\":\"disconnect_event\",\"run\":\"%s\",\"priority\":\"CLOSE\","
-                + "\"reason\":\"%s\",\"sync\":%b,\"owned\":%b", session.run, event.getReason().name(),
-                !event.isAsynchronous(), Bukkit.isOwnedByCurrentRegion(event.getPlayer()));
+                + "\"reason\":\"%s\",\"inventory\":\"%s\",\"sync\":%b,\"owned\":%b", session.run,
+                event.getReason().name(), event.getInventory().getType().name(), !event.isAsynchronous(),
+                Bukkit.isOwnedByCurrentRegion(event.getPlayer()));
         } catch (RuntimeException | LinkageError e) {
             plugin.failed(session.run, e);
         }

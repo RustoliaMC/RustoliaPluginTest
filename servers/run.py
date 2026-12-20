@@ -211,8 +211,7 @@ def observe_disconnect(server, bots, run, target, mode):
             continue
         if item["type"] == "disconnect_event":
             keys = ("priority", "reason", "sync", "owned")
-            if item["priority"] != "CLOSE":
-                keys += ("handlers",)
+            keys += ("inventory",) if item["priority"] == "CLOSE" else ("handlers",)
             events.append({k: item[k] for k in keys})
         elif item["type"] == "disconnect_inspected":
             keys = ("alice_online", "alice_found", "bob_online", "bob_found", "count", "listed")
