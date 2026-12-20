@@ -8452,6 +8452,394 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
       "verified_at": "2026-12-20T13:01:08.300996+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "experience.points",
+      "driver": "experience",
+      "harness": "b0ab8fdf42185f4f9190c7b4f6c5f1795fc48a42dc17bc62cc9e8eed5faa9a64",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.Player#getExp()F",
+        "org.bukkit.entity.Player#getLevel()I",
+        "org.bukkit.entity.Player#getTotalExperience()I",
+        "org.bukkit.entity.Player#giveExp(I)V",
+        "org.bukkit.event.HandlerList#getRegisteredListeners()[Lorg/bukkit/plugin/RegisteredListener;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getNewLevel()I",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getOldLevel()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V",
+        "org.bukkit.plugin.RegisteredListener#getPlugin()Lorg/bukkit/plugin/Plugin;"
+      ],
+      "mode": "points",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "level": 2,
+            "points": 19,
+            "progress": 273
+          },
+          "events": [
+            {
+              "after": 2,
+              "before": 0,
+              "handlers": true,
+              "level": 2,
+              "owned": true,
+              "returned": true
+            }
+          ],
+          "immediate": {
+            "level": 2,
+            "points": 19,
+            "progress": 273
+          },
+          "later": {
+            "level": 2,
+            "points": 19,
+            "progress": 273
+          },
+          "observer_clear": true,
+          "result": "ok"
+        },
+        "rustolia": {
+          "actor": {
+            "level": 2,
+            "points": 19,
+            "progress": 273
+          },
+          "events": [
+            {
+              "after": 2,
+              "before": 0,
+              "handlers": true,
+              "level": 2,
+              "owned": true,
+              "returned": true
+            }
+          ],
+          "immediate": {
+            "level": 2,
+            "points": 19,
+            "progress": 273
+          },
+          "later": {
+            "level": 2,
+            "points": 19,
+            "progress": 273
+          },
+          "observer_clear": true,
+          "result": "ok"
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "a06164922fa5601a0d88e35e8286daa36977befcd638b6a2119de5b205ee9c91",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T13:06:03.398385+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "experience.mending",
+      "driver": "experience",
+      "harness": "b0ab8fdf42185f4f9190c7b4f6c5f1795fc48a42dc17bc62cc9e8eed5faa9a64",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.Player#getExp()F",
+        "org.bukkit.entity.Player#getLevel()I",
+        "org.bukkit.entity.Player#getTotalExperience()I",
+        "org.bukkit.entity.Player#giveExp(IZ)V",
+        "org.bukkit.event.HandlerList#getRegisteredListeners()[Lorg/bukkit/plugin/RegisteredListener;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getNewLevel()I",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getOldLevel()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V",
+        "org.bukkit.plugin.RegisteredListener#getPlugin()Lorg/bukkit/plugin/Plugin;"
+      ],
+      "mode": "mending",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "level": 2,
+            "points": 19,
+            "progress": 273
+          },
+          "events": [
+            {
+              "after": 2,
+              "before": 0,
+              "handlers": true,
+              "level": 2,
+              "owned": true,
+              "returned": true
+            }
+          ],
+          "immediate": {
+            "level": 2,
+            "points": 19,
+            "progress": 273
+          },
+          "later": {
+            "level": 2,
+            "points": 19,
+            "progress": 273
+          },
+          "observer_clear": true,
+          "result": "ok"
+        },
+        "rustolia": {
+          "actor": {
+            "level": 2,
+            "points": 19,
+            "progress": 273
+          },
+          "events": [
+            {
+              "after": 2,
+              "before": 0,
+              "handlers": true,
+              "level": 2,
+              "owned": true,
+              "returned": true
+            }
+          ],
+          "immediate": {
+            "level": 2,
+            "points": 19,
+            "progress": 273
+          },
+          "later": {
+            "level": 2,
+            "points": 19,
+            "progress": 273
+          },
+          "observer_clear": true,
+          "result": "ok"
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "a06164922fa5601a0d88e35e8286daa36977befcd638b6a2119de5b205ee9c91",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T13:07:30.220439+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "experience.levels",
+      "driver": "experience",
+      "harness": "b0ab8fdf42185f4f9190c7b4f6c5f1795fc48a42dc17bc62cc9e8eed5faa9a64",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.Player#getExp()F",
+        "org.bukkit.entity.Player#getLevel()I",
+        "org.bukkit.entity.Player#getTotalExperience()I",
+        "org.bukkit.entity.Player#giveExpLevels(I)V",
+        "org.bukkit.event.HandlerList#getRegisteredListeners()[Lorg/bukkit/plugin/RegisteredListener;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getNewLevel()I",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getOldLevel()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V",
+        "org.bukkit.plugin.RegisteredListener#getPlugin()Lorg/bukkit/plugin/Plugin;"
+      ],
+      "mode": "levels",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "level": 2,
+            "points": 0,
+            "progress": 0
+          },
+          "events": [
+            {
+              "after": 2,
+              "before": 0,
+              "handlers": true,
+              "level": 2,
+              "owned": true,
+              "returned": true
+            }
+          ],
+          "immediate": {
+            "level": 2,
+            "points": 0,
+            "progress": 0
+          },
+          "later": {
+            "level": 2,
+            "points": 0,
+            "progress": 0
+          },
+          "observer_clear": true,
+          "result": "ok"
+        },
+        "rustolia": {
+          "actor": {
+            "level": 2,
+            "points": 0,
+            "progress": 0
+          },
+          "events": [
+            {
+              "after": 2,
+              "before": 0,
+              "handlers": true,
+              "level": 2,
+              "owned": true,
+              "returned": true
+            }
+          ],
+          "immediate": {
+            "level": 2,
+            "points": 0,
+            "progress": 0
+          },
+          "later": {
+            "level": 2,
+            "points": 0,
+            "progress": 0
+          },
+          "observer_clear": true,
+          "result": "ok"
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "a06164922fa5601a0d88e35e8286daa36977befcd638b6a2119de5b205ee9c91",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T13:09:03.036476+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "experience.level",
+      "driver": "experience",
+      "harness": "b0ab8fdf42185f4f9190c7b4f6c5f1795fc48a42dc17bc62cc9e8eed5faa9a64",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.Player#getExp()F",
+        "org.bukkit.entity.Player#getLevel()I",
+        "org.bukkit.entity.Player#getTotalExperience()I",
+        "org.bukkit.entity.Player#setLevel(I)V",
+        "org.bukkit.event.HandlerList#getRegisteredListeners()[Lorg/bukkit/plugin/RegisteredListener;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getNewLevel()I",
+        "org.bukkit.event.player.PlayerLevelChangeEvent#getOldLevel()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V",
+        "org.bukkit.plugin.RegisteredListener#getPlugin()Lorg/bukkit/plugin/Plugin;"
+      ],
+      "mode": "level",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "level": 4,
+            "points": 0,
+            "progress": 0
+          },
+          "events": [
+            {
+              "after": 4,
+              "before": 0,
+              "handlers": true,
+              "level": 4,
+              "owned": true,
+              "returned": true
+            }
+          ],
+          "immediate": {
+            "level": 4,
+            "points": 0,
+            "progress": 0
+          },
+          "later": {
+            "level": 4,
+            "points": 0,
+            "progress": 0
+          },
+          "observer_clear": true,
+          "result": "ok"
+        },
+        "rustolia": {
+          "actor": {
+            "level": 4,
+            "points": 0,
+            "progress": 0
+          },
+          "events": [
+            {
+              "after": 4,
+              "before": 0,
+              "handlers": true,
+              "level": 4,
+              "owned": true,
+              "returned": true
+            }
+          ],
+          "immediate": {
+            "level": 4,
+            "points": 0,
+            "progress": 0
+          },
+          "later": {
+            "level": 4,
+            "points": 0,
+            "progress": 0
+          },
+          "observer_clear": true,
+          "result": "ok"
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "a06164922fa5601a0d88e35e8286daa36977befcd638b6a2119de5b205ee9c91",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T13:10:32.427243+00:00"
     }
   ],
   "schema": 1
