@@ -30,9 +30,12 @@ CHEST_MODES = ("chest_allow", "chest_cancel", "chest_reason", "chest_view")
 DISCONNECT_MODES = ("disconnect_idle", "disconnect_chest")
 DROP_MODES = ("drop_allow", "drop_cancel", "drop_stack", "drop_replace")
 GAME_MODES = ("mode_allow", "mode_cancel", "mode_same", "mode_adventure")
+INTERACT_MODES = ("interact_allow", "interact_hit", "interact_cancel", "interact_restore",
+                  "interact_deny", "interact_block")
 WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
-         *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES, *GAME_MODES)
+         *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
+         *GAME_MODES, *INTERACT_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -258,6 +261,30 @@ def observe_mode(server, bots, run, target):
                         flying=item["flying"], actor=view["actor"], observer=view["observer"], bob=view["bob"])
 
 
+def observe_interact(server, bots, run, target, mode):
+    view = bots.request("place", 35, **target)
+    server.send(f"rpt inspect {run}")
+    deadline = monotonic() + 30
+    events, placements = [], []
+    while True:
+        row = marker(server.receive(deadline))
+        if not row or row.get("run") != run:
+            continue
+        if row["type"] == "interact_event":
+            keys = ("priority", "action", "hand", "face", "has_block", "has_item", "block_item",
+                    "stone", "dirt", "stack", "block_use", "item_use", "cancelled", "handlers", "owned")
+            if mode == "interact_hit":
+                keys += ("relative", "absolute")
+            entry = {k: row[k] for k in keys}
+            entry["target"] = all(row[k] == target[k] for k in ("x", "y", "z"))
+            events.append(entry)
+        elif row["type"] == "interact_place":
+            placements.append(dict(after=len(events), cancelled=row["cancelled"]))
+        elif row["type"] == "inspected":
+            return dict(events=events, placements=placements, world=row["material"],
+                        actor=view["actor"], observer=view["observer"])
+
+
 def observe(server, bots, mode, run):
     """Gather evidence without treating a missing event as proof of success."""
     server.send(f"rpt prepare {run} {mode}")
@@ -281,6 +308,8 @@ def observe(server, bots, mode, run):
         return observe_drop(server, bots, run, target, mode)
     if mode in GAME_MODES:
         return observe_mode(server, bots, run, target)
+    if mode in INTERACT_MODES:
+        return observe_interact(server, bots, run, target, mode)
     if mode in SNEAK_MODES:
         return observe_sneak(server, bots, run, target)
     place = mode in PLACE_MODES

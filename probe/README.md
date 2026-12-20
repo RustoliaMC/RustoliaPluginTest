@@ -69,6 +69,12 @@ and total diamond count. Both clients observe the hand and dropped entities.
 At NORMAL, `drop_cancel` cancels the event and `drop_replace` changes the
 drop to two emeralds. The normal and whole-stack controls leave it alone.
 
+In the `interact_*` cases Alice right clicks the center of the south face of
+stone with eight dirt blocks in hand. Compare the two use results separately
+with cancellation and delivery to a listener that ignores cancelled events.
+Record when placement occurs, the block on the owning region and each
+client's final view. The hit case also compares relative and absolute points.
+
 In the `mode_*` cases Alice selects the second hotbar slot. The plugin
 requests a game mode change on her entity scheduler. Compare the immediate
 and later modes with Alice's client and Bob's player list. The cases cover

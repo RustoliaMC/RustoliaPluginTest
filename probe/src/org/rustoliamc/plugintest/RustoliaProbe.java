@@ -30,6 +30,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
     private final HeldSlotProbe slots = new HeldSlotProbe(this);
     private final SwapProbe swaps = new SwapProbe(this);
     private final PlaceProbe placements = new PlaceProbe(this);
+    private final InteractProbe interactions = new InteractProbe(this);
     private final SneakProbe sneaks = new SneakProbe(this);
     private final EnderChestProbe ender = new EnderChestProbe(this);
     private final ChestProbe chest = new ChestProbe(this);
@@ -78,6 +79,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         manager.registerEvents(slots, this);
         manager.registerEvents(swaps, this);
         manager.registerEvents(placements, this);
+        manager.registerEvents(interactions, this);
         manager.registerEvents(sneaks, this);
         manager.registerEvents(ender, this);
         manager.registerEvents(chest, this);
@@ -111,6 +113,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                     && (args[2].equals("cancel") || args[2].equals("allow") || args[2].equals("restore")
                         || args[2].equals("height") || HeldSlotProbe.supports(args[2]) || SwapProbe.supports(args[2])
                         || PlaceProbe.supports(args[2]) || SneakProbe.supports(args[2])
+                        || InteractProbe.supports(args[2])
                         || EnderChestProbe.supports(args[2]) || ChestProbe.supports(args[2])
                         || DisconnectProbe.supports(args[2]) || DropProbe.supports(args[2])
                         || GameModeProbe.supports(args[2]) || BlockWrites.supports(args[2]))) {
@@ -157,6 +160,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         slots.reset();
         swaps.reset();
         placements.reset();
+        interactions.reset();
         sneaks.reset();
         ender.reset();
         chest.reset();
@@ -175,6 +179,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 return ender.prepare(alice, bob, run, mode).thenApply(ignored -> trial);
             }
             if (!HeldSlotProbe.supports(mode) && !SwapProbe.supports(mode) && !PlaceProbe.supports(mode)
+                    && !InteractProbe.supports(mode)
                     && !SneakProbe.supports(mode) && !ChestProbe.supports(mode) && !DisconnectProbe.supports(mode)
                     && !DropProbe.supports(mode) && !GameModeProbe.supports(mode)) {
                 return CompletableFuture.completedFuture(trial);
@@ -187,6 +192,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 else if (DisconnectProbe.supports(mode)) disconnect.prepare(alice, bob, run, mode);
                 else if (DropProbe.supports(mode)) drops.prepare(alice, run, mode);
                 else if (GameModeProbe.supports(mode)) modes.prepare(alice, run, mode);
+                else if (InteractProbe.supports(mode)) interactions.prepare(alice, run, mode);
                 else placements.prepare(alice, run, mode);
                 return trial;
             });
@@ -256,6 +262,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         Trial trial = active;
         if (trial == null || HeldSlotProbe.supports(trial.mode) || SwapProbe.supports(trial.mode)
                 || PlaceProbe.supports(trial.mode) || SneakProbe.supports(trial.mode)
+                || InteractProbe.supports(trial.mode)
                 || EnderChestProbe.supports(trial.mode) || ChestProbe.supports(trial.mode)
                 || DisconnectProbe.supports(trial.mode) || DropProbe.supports(trial.mode)
                 || GameModeProbe.supports(trial.mode)) return;
@@ -295,7 +302,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                         trial.run, ColumnHeights.read(trial.target()));
                 }
                 emit("\"type\":\"%s\",\"run\":\"%s\",\"material\":\"%s\"",
-                    type, trial.run, material(PlaceProbe.supports(trial.mode)
+                    type, trial.run, material(PlaceProbe.supports(trial.mode) || InteractProbe.supports(trial.mode)
                         ? trial.target().getRelative(0, 0, 1) : trial.target()));
             } catch (RuntimeException | LinkageError e) {
                 failed(trial.run, e);
