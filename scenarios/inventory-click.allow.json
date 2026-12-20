@@ -10,6 +10,7 @@
     "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
     "org.bukkit.entity.HumanEntity#getItemOnCursor()Lorg/bukkit/inventory/ItemStack;",
     "org.bukkit.entity.HumanEntity#setGameMode(Lorg/bukkit/GameMode;)V",
+    "org.bukkit.entity.Player#updateInventory()V",
     "org.bukkit.event.inventory.InventoryClickEvent#getAction()Lorg/bukkit/event/inventory/InventoryAction;",
     "org.bukkit.event.inventory.InventoryClickEvent#getClick()Lorg/bukkit/event/inventory/ClickType;",
     "org.bukkit.event.inventory.InventoryClickEvent#getCurrentItem()Lorg/bukkit/inventory/ItemStack;",

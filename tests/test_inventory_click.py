@@ -22,7 +22,7 @@ class InventoryClicks(unittest.TestCase):
                 self.assertEqual(clicks.validate(pair, mode), "difference")
                 self.assertTrue(clicks.report_fields(dict(mode=mode, observations=pair))["rows"])
         restored = clicks.expected("restore")["events"]
-        self.assertEqual([e["result"] for e in restored], ["DEFAULT", "DENY", "ALLOW", "ALLOW"])
+        self.assertEqual([e["result"] for e in restored], ["ALLOW", "DENY", "ALLOW", "ALLOW"])
         self.assertNotIn("HIGH_IGNORE", [e["priority"] for e in restored])
 
     def test_reject_wrong_reference_and_invalid_shapes(self):

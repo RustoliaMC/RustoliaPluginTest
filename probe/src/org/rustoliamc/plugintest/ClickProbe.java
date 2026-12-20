@@ -40,6 +40,7 @@ final class ClickProbe implements Listener {
         }
         player.setGameMode(GameMode.SURVIVAL);
         inventory.setItemInMainHand(ItemStack.of(Material.DIAMOND, 5));
+        player.updateInventory();
         active = new Session(player, run, mode);
     }
 

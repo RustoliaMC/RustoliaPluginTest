@@ -363,9 +363,10 @@ class Controller {
     await this.sleep(200)
     this.check()
     const slot = actor.QUICK_BAR_START
+    if (slot !== 36 || inventory.id !== 0) throw new Error('Expected hotbar slot 36 in window zero')
+    if (!ready(inventory.slots[slot])) throw new Error('Diamond slot changed before click')
+    await this.waitUntil(() => Number.isInteger(this.inventoryStates.get(actor)), 4000, 'Missing inventory state ID')
     const stateId = this.inventoryStates.get(actor)
-    if (slot !== 36 || inventory.id !== 0 || !Number.isInteger(stateId) ||
-        !ready(inventory.slots[slot])) throw new Error('Expected synchronized slot 36')
     const mouseButton = right ? 1 : 0
     const held = inventory.slots[slot]
     const describe = item => ({ item: item?.name ?? 'air', count: item?.count ?? 0 })

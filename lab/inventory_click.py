@@ -15,7 +15,7 @@ def expected(mode):
         raise ValueError("Unsupported inventory click")
     right = mode == "right"
     events = []
-    result = "DEFAULT"
+    result = "ALLOW"
     for priority in PHASES:
         if priority == "NORMAL" and mode in ("cancel", "deny", "restore"):
             result = "DENY"
