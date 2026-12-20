@@ -68,6 +68,22 @@ class LocalLab(unittest.TestCase):
         with self.assertRaises(ValueError):
             block_break.validate(obs, "cancel")
 
+    def test_report_counts_latest_evidence_once_and_deduplicates_api_members(self):
+        for revision in ("a", "c"):
+            self.trial(sha=revision)
+            latest = evidence.verify(self.db, self.trial(sha=revision))
+        self.trial("cancel", sha="c")
+        cancel = evidence.verify(self.db, self.trial("cancel", sha="c"))
+        self.assertTrue(set(latest["members"]) & set(cancel["members"]))
+        members = set(latest["members"]) | set(cancel["members"])
+        owners = {name.split("#")[0] for name in members}
+        evidence.export(self.db, self.report)
+        text = self.report.with_name("README.md").read_text("utf8")
+        self.assertIn("**4 paired trials**", text)
+        self.assertIn(f"**{len(members)} distinct API declarations**", text)
+        self.assertIn(f"**{len(owners)} Java type", text)
+        self.assertEqual(len(json.loads(self.report.read_text())["results"]), 3)
+
     def test_match_review_export_and_recovery(self):
         first = self.trial()
         with self.assertRaises(ValueError):

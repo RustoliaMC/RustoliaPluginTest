@@ -187,10 +187,16 @@ def export(db, path=REPORT, check=False):
     lines = [
         "# Verified Java behaviors", "",
         f"**{matches} matched Canvas** and **{len(latest) - matches} differed** in the latest verified "
-        "observation of each scenario. Each row identifies the revision tested. "
-        "These counts describe behavioral checks, not complete API parity.", "",
+        "observation of each scenario. Each row identifies the revision tested.", "",
     ]
     if latest:
+        members = {member for row in latest.values() for member in row["members"]}
+        owners = {member.partition("#")[0] for member in members}
+        trials = sum(row["trials"] for row in latest.values())
+        lines += [f"The rows below represent **{trials} paired trials**. Their scenarios reference "
+                  f"**{len(members)} distinct API declarations** across "
+                  f"**{len(owners)} Java {'type' if len(owners) == 1 else 'types'}**. "
+                  "Each match applies only to the behavior exercised.", ""]
         lines += ["| Scenario | Outcome | Rustolia | Test code | Date (UTC) | Tracking |",
                   "| --- | --- | --- | --- | --- | --- |"]
         for key, r in sorted(latest.items()):

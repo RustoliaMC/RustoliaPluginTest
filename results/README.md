@@ -1,6 +1,8 @@
 # Verified Java behaviors
 
-**17 matched Canvas** and **8 differed** in the latest verified observation of each scenario. Each row identifies the revision tested. These counts describe behavioral checks, not complete API parity.
+**17 matched Canvas** and **8 differed** in the latest verified observation of each scenario. Each row identifies the revision tested.
+
+The rows below represent **58 paired trials**. Their scenarios reference **157 distinct API declarations** across **35 Java types**. Each match applies only to the behavior exercised.
 
 | Scenario | Outcome | Rustolia | Test code | Date (UTC) | Tracking |
 | --- | --- | --- | --- | --- | --- |
