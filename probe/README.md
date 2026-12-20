@@ -137,6 +137,12 @@ try a stack or null through the player or the view. Read both again
 immediately and in a later task. Check both clients' cursors and hands.
 The null inputs here start with empty cursors.
 
+The `stack.*` cases construct detached items after a Survival player
+changes hotbar slots. Check factory methods and constructors, including
+invalid inputs. Record the type, count, maximum size and emptiness of
+each returned item. The player inventory and both clients' views should
+stay unchanged. These cases do not transfer items to any container.
+
 The `viewwrite.*` cases change one raw slot on the personal survival
 view. Compare indexed storage and offhand contents in two player tasks
 with the actor's inventory and the observer's view of both hands.

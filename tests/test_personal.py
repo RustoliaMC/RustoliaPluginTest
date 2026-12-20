@@ -3,7 +3,7 @@ import unittest
 
 from lab import personal
 from servers.run import (CURSOR_MODES, INVENTORY_MODES, PERSONAL_MODES, READBACK_MODES, SEEDED_MODES,
-                         VIEW_WRITE_MODES, personal_game_mode)
+                         STACK_MODES, VIEW_WRITE_MODES, personal_game_mode)
 
 
 class PersonalViewTest(unittest.TestCase):
@@ -19,7 +19,7 @@ class PersonalViewTest(unittest.TestCase):
 
     def test_mode_is_explicit_for_personal_views(self):
         self.assertEqual(personal.expected("creative")["result"], {"type": "creative"})
-        modes = set(PERSONAL_MODES + VIEW_WRITE_MODES + CURSOR_MODES)
+        modes = set(PERSONAL_MODES + VIEW_WRITE_MODES + CURSOR_MODES + STACK_MODES)
         for mode in INVENTORY_MODES:
             expected = "creative" if mode == "personal_creative" else "survival" if mode in modes else None
             self.assertEqual(personal_game_mode(mode), expected)
