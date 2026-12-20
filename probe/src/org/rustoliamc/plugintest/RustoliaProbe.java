@@ -39,6 +39,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
     private final GameModeProbe modes = new GameModeProbe(this);
     private final CommandProbe commands = new CommandProbe(this);
     private final ClickProbe clicks = new ClickProbe(this);
+    private final TeleportProbe teleports = new TeleportProbe(this);
 
     private record Trial(String run, String mode, World world, int x, int z) {
         Block target() {
@@ -90,6 +91,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         manager.registerEvents(modes, this);
         manager.registerEvents(commands, this);
         manager.registerEvents(clicks, this);
+        manager.registerEvents(teleports, this);
         for (var priority : EventPriority.values()) {
             manager.registerEvent(BlockBreakEvent.class, this, priority,
                 (listener, event) -> observe((BlockBreakEvent) event, priority.name()), this);
@@ -122,7 +124,8 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                         || EnderChestProbe.supports(args[2]) || ChestProbe.supports(args[2])
                         || DisconnectProbe.supports(args[2]) || DropProbe.supports(args[2])
                         || GameModeProbe.supports(args[2]) || CommandProbe.supports(args[2])
-                        || ClickProbe.supports(args[2]) || BlockWrites.supports(args[2]))) {
+                        || ClickProbe.supports(args[2]) || TeleportProbe.supports(args[2])
+                        || BlockWrites.supports(args[2]))) {
                 prepare(run, args[2]);
             } else if (args.length == 3 && args[0].equals("view")) {
                 Trial trial = active;
@@ -141,6 +144,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 else if (DropProbe.supports(trial.mode)) drops.inspect(run);
                 else if (GameModeProbe.supports(trial.mode)) modes.inspect(run);
                 else if (ClickProbe.supports(trial.mode)) clicks.inspect(run);
+                else if (TeleportProbe.supports(trial.mode)) teleports.inspect(run);
                 else sample(trial, "inspected", 1);
             } else {
                 return false;
@@ -176,6 +180,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         modes.reset();
         commands.reset();
         clicks.reset();
+        teleports.reset();
         onPlayer(alice, () -> platform(run, mode, alice)).thenCompose(trial -> {
             var a = move(alice, new Location(trial.world, trial.x + 0.5, Y - 1, trial.z + 3.5));
             var b = move(bob, new Location(trial.world, trial.x + 3.5, Y - 1, trial.z + 0.5));
@@ -191,7 +196,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                     && !InteractProbe.supports(mode)
                     && !SneakProbe.supports(mode) && !ChestProbe.supports(mode) && !DisconnectProbe.supports(mode)
                     && !DropProbe.supports(mode) && !GameModeProbe.supports(mode) && !CommandProbe.supports(mode)
-                    && !ClickProbe.supports(mode)) {
+                    && !ClickProbe.supports(mode) && !TeleportProbe.supports(mode)) {
                 return CompletableFuture.completedFuture(trial);
             }
             return onPlayer(alice, () -> {
@@ -204,6 +209,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 else if (GameModeProbe.supports(mode)) modes.prepare(alice, run, mode);
                 else if (CommandProbe.supports(mode)) commands.prepare(alice, run, mode);
                 else if (ClickProbe.supports(mode)) clicks.prepare(alice, run, mode);
+                else if (TeleportProbe.supports(mode)) teleports.prepare(alice, run, mode);
                 else if (InteractProbe.supports(mode)) interactions.prepare(alice, run, mode);
                 else placements.prepare(alice, run, mode);
                 return trial;
@@ -278,7 +284,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 || EnderChestProbe.supports(trial.mode) || ChestProbe.supports(trial.mode)
                 || DisconnectProbe.supports(trial.mode) || DropProbe.supports(trial.mode)
                 || GameModeProbe.supports(trial.mode) || CommandProbe.supports(trial.mode)
-                || ClickProbe.supports(trial.mode)) return;
+                || ClickProbe.supports(trial.mode) || TeleportProbe.supports(trial.mode)) return;
         try {
             Block block = event.getBlock();
             if (!trial.matches(block)) return;

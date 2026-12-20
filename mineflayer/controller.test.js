@@ -54,6 +54,22 @@ async function fixture (correct, broadcast) {
   return { controller, bots, packets }
 }
 
+for (const [name, dx, dz] of [['start', 0, 0], ['requested', 3, 0], ['redirected', 2, -1]]) {
+  test('compare both client positions after teleport to ' + name, async () => {
+    const { controller, bots: [actor, observer] } = await fixture(false, false)
+    actor.entity.id = 7
+    actor.quickBarSlot = 0
+    observer.entities = { 7: { position: actor.entity.position.clone() } }
+    actor.setQuickBarSlot = slot => {
+      actor.quickBarSlot = slot
+      actor.entity.position = actor.entity.position.offset(dx, 0, dz)
+      if (name !== 'requested') observer.entities[7].position = actor.entity.position.clone()
+    }
+    const reply = await controller.request(request('teleport', target))
+    assert.deepEqual(reply.result, { actor: name, observer: name === 'requested' ? 'start' : name, bob: 'bob' })
+  })
+}
+
 test('deposit sends a second click on the empty neighboring slot', async () => {
   const { controller, bots: [actor, observer] } = await fixture(false, false)
   actor.entity.id = 7

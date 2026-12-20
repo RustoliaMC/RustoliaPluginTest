@@ -346,6 +346,44 @@ class Controller {
     return view
   }
 
+  async teleport ({ x, y, z, material }) {
+    if (this.bots.length !== 2 || ![x, y, z].every(Number.isSafeInteger) ||
+        material !== 'stone') throw new Error('Invalid teleport fixture')
+    const [actor, observer] = this.bots
+    const target = new Vec3(x, y, z)
+    const locations = {
+      start: target.offset(0.5, -1, 3.5),
+      requested: target.offset(3.5, -1, 3.5),
+      redirected: target.offset(2.5, -1, 2.5),
+      bob: target.offset(3.5, -1, 0.5)
+    }
+    const classify = pos => {
+      if (!pos) throw new Error('Visible player missing')
+      return Object.keys(locations).find(key => pos.distanceTo(locations[key]) < 0.08) ?? 'other'
+    }
+    const remote = () => observer.entities[actor.entity.id]?.position
+    const read = () => ({
+      actor: classify(actor.entity.position), observer: classify(remote()), bob: classify(observer.entity.position)
+    })
+    await this.waitUntil(() => actor.quickBarSlot === 0 && remote() &&
+      classify(actor.entity.position) === 'start' && classify(remote()) === 'start' &&
+      classify(observer.entity.position) === 'bob' &&
+      this.bots.every(bot => bot.game.gameMode === 'creative' && bot.blockAt(target)?.name === 'stone'),
+      15000, 'Teleport positions did not synchronize')
+    await this.sleep(200)
+    this.check()
+    actor.setQuickBarSlot(1)
+    await this.sleep(1300)
+    this.check()
+    const result = read()
+    await this.sleep(500)
+    this.check()
+    if (actor.quickBarSlot !== 1 || JSON.stringify(result) !== JSON.stringify(read())) {
+      throw new Error('Teleport or selected slot did not settle')
+    }
+    return result
+  }
+
   async deposit () {
     if (this.bots.length !== 2) throw new Error('Join before deposit')
     const [actor, observer] = this.bots
@@ -626,6 +664,7 @@ class Controller {
           case 'player-command': result = await this.playerCommand(message); break
           case 'inventory-click': result = await this.inventoryClick(message); break
           case 'inventory-deposit': result = await this.deposit(); break
+          case 'teleport': result = await this.teleport(message); break
         case 'break': result = await this.breakBlock(message); break
         case 'break-write': result = await this.breakBlock(message, [-1, 1, 2, 4]); break
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break
