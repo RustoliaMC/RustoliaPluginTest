@@ -258,7 +258,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 if (!trial.ownsChunk()) throw new IllegalStateException("Read outside owning region");
                 if (BlockWrites.supports(trial.mode) && type.equals("inspected")) {
                     emit("\"type\":\"writes\",\"run\":\"%s\",\"writes\":%s,\"later\":%s",
-                        trial.run, writes, BlockWrites.inspect(trial.target()));
+                        trial.run, writes, BlockWrites.inspect(trial.target(), trial.mode));
                 }
                 if (trial.mode.equals("height") && type.equals("inspected")) {
                     emit("\"type\":\"height_after\",\"run\":\"%s\",\"table\":%s",

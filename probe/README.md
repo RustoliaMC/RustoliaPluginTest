@@ -29,11 +29,13 @@ The server console accepts `rpt prepare <run-id> <mode>` and
 or hyphens for each trial. Run one trial at a time. Wait for the client
 observations and final inspection before preparing the next trial.
 
-The `write_quiet` and `write_default` modes set supported air to stone, an
+The `write_quiet`, `write_default` and `write_physics` modes set supported air to stone, an
 ender chest, a chest and a barrel, respectively at X offsets -1, 1, 2 and
 4 one block south of the break target. Record each unsupported operation,
-the immediate and delayed types and both clients' views. The initial stone
-and the separate player break must succeed on both servers.
+the immediate and delayed types and both clients' views. In `write_default`
+and `write_physics`, the first stone is under test. A fifth position at
+X offset 3 repeats the physics-disabled stone write. That control and the
+separate player break must succeed on both servers.
 
 In `ender_allow` and `ender_cancel`, both players use the same ender chest
 in turn. Alice has two diamonds and Bob has three emeralds. Each player's

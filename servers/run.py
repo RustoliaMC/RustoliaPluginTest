@@ -26,7 +26,7 @@ SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace", "swap_data")
 PLACE_MODES = ("place_allow", "place_cancel", "place_deny", "place_snapshot")
 SNEAK_MODES = ("sneak_allow", "sneak_cancel")
 ENDER_MODES = ("ender_allow", "ender_cancel")
-WRITE_MODES = ("write_quiet", "write_default")
+WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
          *SNEAK_MODES, *ENDER_MODES, *WRITE_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
@@ -185,7 +185,9 @@ def observe(server, bots, mode, run):
         return observe_sneak(server, bots, run, target)
     place = mode in PLACE_MODES
     action = "place" if place else "break"
-    view = bots.request("break-write" if mode in WRITE_MODES else action, 35, **target)
+    if mode in WRITE_MODES:
+        action = "break-write" if mode == "write_quiet" else "break-write-control"
+    view = bots.request(action, 35, **target)
     samples = None
     if place:
         target["z"] += 1  # Dirt goes against the stone's south face.

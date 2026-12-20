@@ -1,0 +1,15 @@
+{
+  "id": "block-write.physics",
+  "title": "Check supported block writes with physics explicitly enabled",
+  "driver": "block_write",
+  "mode": "physics",
+  "members": [
+    "org.bukkit.Material#BARREL:Lorg/bukkit/Material;",
+    "org.bukkit.Material#CHEST:Lorg/bukkit/Material;",
+    "org.bukkit.Material#ENDER_CHEST:Lorg/bukkit/Material;",
+    "org.bukkit.Material#STONE:Lorg/bukkit/Material;",
+    "org.bukkit.block.Block#getRelative(III)Lorg/bukkit/block/Block;",
+    "org.bukkit.block.Block#getType()Lorg/bukkit/Material;",
+    "org.bukkit.block.Block#setType(Lorg/bukkit/Material;Z)V"
+  ]
+}

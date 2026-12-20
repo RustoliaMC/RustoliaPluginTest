@@ -124,6 +124,17 @@ test('reject invalid ports before creating clients', async () => {
   assert.match((await controller.request(request('join', { port: 0 }))).error, /port/)
 })
 
+test('physics runs also sample a separate stone at the fifth offset', async () => {
+  const { controller, bots } = await fixture(false, true)
+  for (const bot of bots) {
+    const anchor = bot.blockAt
+    bot.blockAt = pos => pos.equals(point) ? anchor(pos) : { name: pos.equals(point.offset(3, 0, 1)) ? 'stone' : 'air' }
+  }
+  const { result } = await controller.request(request('break-write-control', target))
+  assert.deepEqual(result.alice, ['air', 'air', 'air', 'air', 'stone'])
+  assert.deepEqual(result.bob, result.alice)
+})
+
 test('writes are read at four independent offsets on both clients', async () => {
   const { controller, bots } = await fixture(false, true)
   const names = ['stone', 'ender_chest', 'chest', 'barrel']

@@ -53,7 +53,7 @@ class Controller {
     return { players: [...spawned].sort() }
   }
 
-  async breakBlock ({ x, y, z, material }, sampleWrites = false) {
+  async breakBlock ({ x, y, z, material }, offsets = null) {
     if (this.bots.length !== 2) throw new Error('Join first')
     if (![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid stone fixture')
     const [actor, observer] = this.bots
@@ -89,13 +89,13 @@ class Controller {
       await this.sleep(650)
       const actorView = read(actor)
       const observerView = read(observer)
-      const sample = bot => [-1, 1, 2, 4].map(dx => {
+      const sample = bot => offsets.map(dx => {
         const block = bot.blockAt(target.offset(dx, 0, 1))
         if (!block) throw new Error('Sample chunk unloaded')
         return block.name
       })
       const row = () => ({ alice: sample(actor), bob: sample(observer) })
-      const samples = sampleWrites ? row() : null
+      const samples = offsets ? row() : null
       await this.sleep(250)
       this.check()
       if (read(actor) !== actorView || read(observer) !== observerView) {
@@ -323,7 +323,8 @@ class Controller {
       switch (message.action) {
         case 'join': result = await this.join(message.port); break
         case 'break': result = await this.breakBlock(message); break
-        case 'break-write': result = await this.breakBlock(message, true); break
+        case 'break-write': result = await this.breakBlock(message, [-1, 1, 2, 4]); break
+        case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break
         case 'place': result = await this.placeBlock(message); break
         case 'select-slot': result = await this.selectSlot(); break
         case 'swap-hands': result = await this.swapHands(); break
