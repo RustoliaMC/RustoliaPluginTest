@@ -919,6 +919,62 @@
       "rustolia": "3d59fbcc630cdfea717c33743044f00d142c666e",
       "trials": 2,
       "verified_at": "2026-12-20T09:35:13.401722+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "block-place.snapshot",
+      "driver": "place_snapshot",
+      "harness": "73eca1af223695d14fc4678fac74427ca295673afbef0105453a75581d8a2041",
+      "issue": 2,
+      "members": [
+        "org.bukkit.block.BlockState#getBlock()Lorg/bukkit/block/Block;",
+        "org.bukkit.block.BlockState#getType()Lorg/bukkit/Material;",
+        "org.bukkit.block.BlockState#getWorld()Lorg/bukkit/World;",
+        "org.bukkit.block.BlockState#isPlaced()Z",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockPlaced()Lorg/bukkit/block/Block;",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockReplacedState()Lorg/bukkit/block/BlockState;"
+      ],
+      "mode": "snapshot",
+      "observations": {
+        "canvas": {
+          "actor": "dirt",
+          "events": [
+            {
+              "actor": true,
+              "anchored": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "replaced": "air",
+              "state_block": "same",
+              "state_world": "same"
+            }
+          ],
+          "observer": "dirt",
+          "world": "dirt"
+        },
+        "rustolia": {
+          "actor": "dirt",
+          "events": [
+            {
+              "actor": true,
+              "anchored": false,
+              "owned": true,
+              "priority": "LOWEST",
+              "replaced": "air",
+              "state_block": "illegal_state",
+              "state_world": "illegal_state"
+            }
+          ],
+          "observer": "dirt",
+          "world": "dirt"
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "f5b214377b71ff724922f3e5424ed3128832eda9d9c224473e3b6eccdb0650c6",
+      "rustolia": "3d59fbcc630cdfea717c33743044f00d142c666e",
+      "trials": 3,
+      "verified_at": "2026-12-20T09:43:07.787486+00:00"
     }
   ],
   "schema": 1
