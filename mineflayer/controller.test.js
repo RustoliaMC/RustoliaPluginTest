@@ -54,6 +54,57 @@ async function fixture (correct, broadcast) {
   return { controller, bots, packets }
 }
 
+for (const [right, cancel] of [[false, false], [true, false], [false, true]]) {
+  test('inventory pickup records the predicted and corrected cursor, right=' + right + ', cancel=' + cancel, async () => {
+    const { controller, bots: [actor, observer] } = await fixture(false, false)
+    class Stack {
+      constructor (count) {
+        this.count = count
+        this.name = 'diamond'
+        this.type = 1012
+      }
+      static fromNotch (contents) { return contents.itemCount ? new Stack(contents.itemCount) : null }
+    }
+    actor.game.gameMode = 'survival'
+    actor.entity.id = 7
+    actor.quickBarSlot = 0
+    actor.QUICK_BAR_START = 36
+    actor.heldItem = new Stack(5)
+    observer.entities = { 7: { equipment: [new Stack(5)] } }
+    actor.inventory = {
+      id: 0,
+      slots: { 36: actor.heldItem },
+      acceptClick (click) {
+        assert.equal(click.slot, 36)
+        assert.equal(click.mouseButton, right ? 1 : 0)
+        this.slots[36] = right ? new Stack(2) : null
+        this.selectedItem = new Stack(right ? 3 : 5)
+      }
+    }
+    actor._client.emit('window_items', { windowId: 0, stateId: 8 })
+    actor._client.emit('set_slot', { windowId: 0, stateId: 9 })
+    actor._client.emit('set_slot', { windowId: 1, stateId: 10 })
+    actor._client.write = (name, packet) => {
+      assert.equal(name, 'window_click')
+      assert.equal(packet.stateId, 9)
+      assert.equal(packet.cursorItem.itemCount, right ? 3 : 5)
+      if (right) assert.equal(packet.changedSlots[0].item.itemCount, 2)
+      else assert.equal(packet.changedSlots[0].item, null)
+      if (cancel) {
+        actor.inventory.slots[36] = new Stack(5)
+        actor._client.emit('set_cursor_item', { contents: { itemCount: 0 } })
+      }
+      observer.entities[7].equipment[0] = actor.inventory.slots[36]
+    }
+    const reply = await controller.request(request('inventory-click', { ...target, right }))
+    assert.equal(reply.ok, true, reply.error)
+    assert.equal(reply.result.actor.count, cancel ? 5 : right ? 2 : 0)
+    assert.equal(reply.result.carried.count, cancel ? 0 : right ? 3 : 5)
+    assert.deepEqual(reply.result.actor, reply.result.observer)
+    assert.equal(actor._client.listenerCount('set_cursor_item'), 0)
+  })
+}
+
 for (const alias of [false, true]) {
   test('send one plugin command and isolate observed replies, alias=' + alias, async () => {
     const { controller, bots: [actor, observer] } = await fixture(false, false)

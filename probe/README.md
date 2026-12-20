@@ -69,6 +69,12 @@ and total diamond count. Both clients observe the hand and dropped entities.
 At NORMAL, `drop_cancel` cancels the event and `drop_replace` changes the
 drop to two emeralds. The normal and whole-stack controls leave it alone.
 
+The `click_*` cases give a Survival player five diamonds in hotbar slot
+zero. Mineflayer predicts one left or right pickup in the personal inventory.
+Record the click and action, local and raw slots, cancellation and result at
+each listener. Compare the later hand and cursor on the player scheduler
+with the inventory and carried item seen by Alice and the hand seen by Bob.
+
 The player command `/rptcheck Green 7` and alias `/rptalias Green 7` are for
 the `command_*` cases. The event cases compare preprocessing with the
 executor call. The alias, metadata and usage cases isolate dispatch.

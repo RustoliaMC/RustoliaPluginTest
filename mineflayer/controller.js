@@ -17,6 +17,7 @@ class Controller {
     this.factory = factory
     this.sleep = sleep
     this.bots = []
+    this.inventoryStates = new WeakMap()
   }
 
   check () {
@@ -42,6 +43,11 @@ class Controller {
         host: '127.0.0.1', port, username, auth: 'offline', version: '26.3', logErrors: false
       })
       this.bots.push(bot)
+      const remember = packet => {
+        if (packet.windowId === 0) this.inventoryStates.set(bot, packet.stateId)
+      }
+      bot._client.on('window_items', remember)
+      bot._client.on('set_slot', remember)
       bot.once('spawn', () => spawned.add(username))
       for (const event of ['error', 'kicked', 'end', 'death']) {
         bot.on(event, info => {
@@ -340,6 +346,65 @@ class Controller {
     return view
   }
 
+  async inventoryClick ({ x, y, z, material, right }) {
+    if (this.bots.length !== 2 || typeof right !== 'boolean' ||
+        ![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid click fixture')
+    const [actor, observer] = this.bots
+    const inventory = actor.inventory
+    const target = new Vec3(x, y, z)
+    const otherHand = () => observer.entities[actor.entity.id]?.equipment[0]
+    const ready = item => item?.name === 'diamond' && item.count === 5
+    await this.waitUntil(() => actor.quickBarSlot === 0 && ready(actor.heldItem) && ready(otherHand()) &&
+      actor.game.gameMode === 'survival' && !actor.currentWindow && !inventory.selectedItem &&
+      actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.6 &&
+      observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.6 &&
+      this.bots.every(bot => bot.blockAt(target)?.name === 'stone'),
+      15000, 'Click inventory and platform did not synchronize')
+    await this.sleep(200)
+    this.check()
+    const slot = actor.QUICK_BAR_START
+    const stateId = this.inventoryStates.get(actor)
+    if (slot !== 36 || inventory.id !== 0 || !Number.isInteger(stateId) ||
+        !ready(inventory.slots[slot])) throw new Error('Expected synchronized slot 36')
+    const mouseButton = right ? 1 : 0
+    const held = inventory.slots[slot]
+    const describe = item => ({ item: item?.name ?? 'air', count: item?.count ?? 0 })
+    // Mineflayer syncs carriedItem on window_items. Also accept standalone cursor corrections.
+    const cursor = packet => { inventory.selectedItem = held.constructor.fromNotch(packet.contents) }
+    actor._client.on('set_cursor_item', cursor)
+    const read = () => {
+      if (!observer.entities[actor.entity.id] || actor.currentWindow || actor.quickBarSlot !== 0) {
+        throw new Error('Inventory or selected slot changed during click')
+      }
+      return { actor: describe(inventory.slots[slot]), observer: describe(otherHand()), carried: describe(inventory.selectedItem) }
+    }
+    try {
+      // Use Mineflayer's click prediction. Protocol 777 represents an empty changed slot as null.
+      inventory.acceptClick({ slot, mouseButton, mode: 0, windowId: 0, item: held })
+      const predicted = right ? 3 : 5
+      if (inventory.selectedItem?.count !== predicted || (inventory.slots[slot]?.count ?? 0) !== 5 - predicted) {
+        throw new Error('Unexpected pickup prediction')
+      }
+      const plain = item => item
+        ? { itemId: item.type, itemCount: item.count, components: [], removeComponents: [] }
+        : null
+      actor._client.write('window_click', {
+        windowId: 0, stateId, slot, mouseButton, mode: 0,
+        changedSlots: [{ location: slot, item: plain(inventory.slots[slot]) }],
+        cursorItem: plain(inventory.selectedItem)
+      })
+      await this.sleep(900)
+      this.check()
+      const result = read()
+      await this.sleep(400)
+      this.check()
+      if (JSON.stringify(result) !== JSON.stringify(read())) throw new Error('Click did not settle')
+      return result
+    } finally {
+      actor._client.off('set_cursor_item', cursor)
+    }
+  }
+
   async playerCommand ({ x, y, z, material, alias }) {
     if (this.bots.length !== 2 || typeof alias !== 'boolean' ||
         ![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid command fixture')
@@ -516,6 +581,7 @@ class Controller {
           case 'drop': result = await this.dropItem(message); break
           case 'change-mode': result = await this.changeMode(message); break
           case 'player-command': result = await this.playerCommand(message); break
+          case 'inventory-click': result = await this.inventoryClick(message); break
         case 'break': result = await this.breakBlock(message); break
         case 'break-write': result = await this.breakBlock(message, [-1, 1, 2, 4]); break
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break
