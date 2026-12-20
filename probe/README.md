@@ -70,7 +70,9 @@ At NORMAL, `drop_cancel` cancels the event and `drop_replace` changes the
 drop to two emeralds. The normal and whole-stack controls leave it alone.
 
 The `sprint_*` cases send Mineflayer sprint actions while Alice is
-stationary. Bob checks her sprint metadata independently of Alice's
+stationary. Check that both players are grounded and Bob sees Alice at
+the new position. Recheck 650 ms later before sending the action.
+Bob checks her sprint metadata independently of Alice's
 control state. For stop cases, compare both clients and a scheduled
 Java read after the press and again after the release.
 

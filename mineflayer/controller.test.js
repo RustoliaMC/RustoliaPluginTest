@@ -59,7 +59,8 @@ for (const veto of [true, false]) {
     const { controller, bots: [actor, observer] } = await fixture(false, false)
     actor.entity.id = 7
     let held = false
-    observer.entities = { 7: { metadata: [2] } }
+    for (const bot of [actor, observer]) bot.entity.onGround = true
+    observer.entities = { 7: { metadata: [2], position: actor.entity.position.clone() } }
     actor.getControlState = () => held
     actor.setControlState = (key, value) => {
       assert.equal(key, 'sprint')
@@ -72,6 +73,20 @@ for (const veto of [true, false]) {
     }
   })
 }
+
+test('skip the sprint action when clients lose the settled baseline', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  for (const bot of [actor, observer]) bot.entity.onGround = true
+  actor.entity.id = 7
+  observer.entities = { 7: { metadata: [0], position: actor.entity.position.clone() } }
+  actor.getControlState = () => false
+  let selected = false
+  actor.setControlState = () => { selected = true }
+  controller.sleep = async () => { actor.entity.onGround = false }
+  const reply = await controller.request(request('sprint', { ...target, start: true }))
+  assert.equal(reply.ok, false)
+  assert.equal(selected, false)
+})
 
 for (const update of [true, false]) {
   test('experience records packet delivery and other player isolation ' + update, async () => {

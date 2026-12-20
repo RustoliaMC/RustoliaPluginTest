@@ -325,11 +325,16 @@ class Controller {
     const target = new Vec3(x, y, z)
     const remote = () => observer.entities[actor.entity.id]
     const sprinting = entity => ((entity.metadata[0] ?? 0) & 8) !== 0
-    await this.waitUntil(() => actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.08 &&
+    const settled = () => actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.08 &&
       observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.08 &&
-      this.bots.every(bot => bot.blockAt(target)?.name === material) && remote() &&
-      (!start || !sprinting(remote())) && actor.getControlState('sprint') !== start,
-      15000, 'Initial sprint state or platform was not synchronized')
+      this.bots.every(bot => bot.entity.onGround && bot.blockAt(target)?.name === material) && remote() &&
+      remote().position.distanceTo(actor.entity.position) < 0.08 &&
+      (!start || !sprinting(remote())) && actor.getControlState('sprint') === !start
+    await this.waitUntil(settled, 15000, 'Initial sprint state or platform was not synchronized')
+    // Avoid sending the action in the same client tick as the setup teleport acknowledgement.
+    await this.sleep(650)
+    this.check()
+    if (!settled()) throw new Error('Unstable sprint baseline')
     actor.setControlState('sprint', start)
     const read = () => {
       this.check()
