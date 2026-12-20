@@ -116,6 +116,13 @@ queries, the backing attachment, effective entries, callbacks and a
 direct yes or no message to Alice. Bob must receive neither the node
 nor the message. Repeat each Java read once both clients have settled.
 
+The `hands.*` cases replace an occupied main hand and offhand after
+a real selection. Check each setter separately for exceptions and read
+back through both inventory and equipment interfaces, immediately and
+in another player task. Compare the actor's inventory and both hands
+on the observer. Legacy setters must preserve the offhand. Boolean
+overload checks cover changes to the items. They do not test sound.
+
 The `extra.*` tests compare the three extra player inventory slots in
 offhand, body and saddle order. Check the array, indices 40–42,
 equipment slots and all 36 storage slots immediately and later via
