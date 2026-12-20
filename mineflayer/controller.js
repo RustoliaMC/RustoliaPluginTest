@@ -318,6 +318,34 @@ class Controller {
     return {}
   }
 
+  async sprint ({ x, y, z, material, start }) {
+    if (this.bots.length !== 2 || typeof start !== 'boolean' || ![x, y, z].every(Number.isSafeInteger) ||
+        material !== 'stone') throw new Error('Invalid sprint fixture')
+    const [actor, observer] = this.bots
+    const target = new Vec3(x, y, z)
+    const remote = () => observer.entities[actor.entity.id]
+    const sprinting = entity => ((entity.metadata[0] ?? 0) & 8) !== 0
+    await this.waitUntil(() => actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.08 &&
+      observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.08 &&
+      this.bots.every(bot => bot.blockAt(target)?.name === material) && remote() &&
+      (!start || !sprinting(remote())) && actor.getControlState('sprint') !== start,
+      15000, 'Initial sprint state or platform was not synchronized')
+    actor.setControlState('sprint', start)
+    const read = () => {
+      this.check()
+      const entity = remote()
+      if (!entity) throw new Error('Observer lost the sprinter')
+      return { actor_input: actor.getControlState('sprint'), observer: sprinting(entity) }
+    }
+    await this.sleep(900)
+    const view = read()
+    await this.sleep(350)
+    if (view.actor_input !== start || JSON.stringify(view) !== JSON.stringify(read())) {
+      throw new Error('Sprint state did not settle')
+    }
+    return view
+  }
+
   async sneak ({ x, y, z, material }) {
     if (this.bots.length !== 2) throw new Error('Join first')
     if (![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid stone fixture')
@@ -719,6 +747,7 @@ class Controller {
         case 'swap-hands': result = await this.swapHands(); break
         case 'swap-tagged': result = await this.swapHands(true); break
         case 'sneak': result = await this.sneak(message); break
+        case 'sprint': result = await this.sprint(message); break
           case 'ender-place': result = await this.placeChest(message, 'ender_chest'); break
           case 'ender-open': result = await this.openChest(message, 'ender_chest'); break
           case 'chest-place': result = await this.placeChest(message, 'chest'); break

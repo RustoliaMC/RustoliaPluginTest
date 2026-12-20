@@ -54,6 +54,25 @@ async function fixture (correct, broadcast) {
   return { controller, bots, packets }
 }
 
+for (const veto of [true, false]) {
+  test('separate sprint control from observer metadata on release ' + veto, async () => {
+    const { controller, bots: [actor, observer] } = await fixture(false, false)
+    actor.entity.id = 7
+    let held = false
+    observer.entities = { 7: { metadata: [2] } }
+    actor.getControlState = () => held
+    actor.setControlState = (key, value) => {
+      assert.equal(key, 'sprint')
+      held = value
+      observer.entities[7].metadata[0] = value || veto ? 8 : 2
+    }
+    for (const start of [true, false]) {
+      const reply = await controller.request(request('sprint', { ...target, start }))
+      assert.deepEqual(reply.result, { actor_input: start, observer: start || veto })
+    }
+  })
+}
+
 for (const update of [true, false]) {
   test('experience records packet delivery and other player isolation ' + update, async () => {
     const { controller, bots: [actor, observer] } = await fixture(false, false)

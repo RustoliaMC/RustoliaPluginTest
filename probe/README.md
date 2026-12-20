@@ -69,6 +69,11 @@ and total diamond count. Both clients observe the hand and dropped entities.
 At NORMAL, `drop_cancel` cancels the event and `drop_replace` changes the
 drop to two emeralds. The normal and whole-stack controls leave it alone.
 
+The `sprint_*` cases send Mineflayer sprint actions while Alice is
+stationary. Bob checks her sprint metadata independently of Alice's
+control state. For stop cases, compare both clients and a scheduled
+Java read after the press and again after the release.
+
 The `xp_*` cases compare grants, levels, progress, lifetime totals, point
 conversion and client-only displays. Each fresh player starts at zero.
 Alice selects the next hotbar slot. Her entity task invokes one method,

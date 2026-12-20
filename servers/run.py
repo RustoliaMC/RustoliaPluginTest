@@ -25,6 +25,7 @@ SLOT_MODES = ("slot_allow", "slot_cancel")
 SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace", "swap_data")
 PLACE_MODES = ("place_allow", "place_cancel", "place_deny", "place_snapshot")
 SNEAK_MODES = ("sneak_allow", "sneak_cancel")
+SPRINT_MODES = ("sprint_allow", "sprint_cancel", "sprint_restore", "sprint_stop", "sprint_veto")
 ENDER_MODES = ("ender_allow", "ender_cancel")
 CHEST_MODES = ("chest_allow", "chest_cancel", "chest_reason", "chest_view")
 DISCONNECT_MODES = ("disconnect_idle", "disconnect_chest")
@@ -41,7 +42,7 @@ INTERACT_MODES = ("interact_allow", "interact_hit", "interact_cancel", "interact
                   "interact_deny", "interact_block")
 WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
-         *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
+         *SNEAK_MODES, *SPRINT_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
          *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
@@ -140,6 +141,25 @@ def observe_inventory(server, bots, run, *, swap, tagged=False):
             return {"events": events, "server_slot": item["selected"], "server_hand": item["hand"],
                     "actor_slot": view["selected"], "actor": view["actor"], "observer": view["observer"],
                     "corrections": view["corrections"]}
+
+
+def observe_sprint(server, bots, run, target, mode):
+    events, states = [], []
+    for start in ([True, False] if mode in ("sprint_stop", "sprint_veto") else [True]):
+        view = bots.request("sprint", 30, **target, start=start)
+        server.send(f"rpt inspect {run}")
+        deadline = monotonic() + 30
+        while True:
+            item = marker(server.receive(deadline))
+            if not item or item.get("run") != run:
+                continue
+            if item["type"] == "sprint_event":
+                keys = ("priority", "proposed", "before", "cancelled", "owned", "handlers")
+                events.append(dict(start=start, **{k: item[k] for k in keys}))
+            elif item["type"] == "sprint_inspected":
+                states.append(dict(server=item["sprinting"], actor_input=view["actor_input"], observer=view["observer"]))
+                break
+    return dict(events=events, states=states)
 
 
 def observe_sneak(server, bots, run, target):
@@ -447,6 +467,8 @@ def observe(server, bots, mode, run):
         return observe_interact(server, bots, run, target, mode)
     if mode in SNEAK_MODES:
         return observe_sneak(server, bots, run, target)
+    if mode in SPRINT_MODES:
+        return observe_sprint(server, bots, run, target, mode)
     place = mode in PLACE_MODES
     action = "place" if place else "break"
     if mode in WRITE_MODES:
