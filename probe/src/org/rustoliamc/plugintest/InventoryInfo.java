@@ -19,7 +19,7 @@ final class InventoryInfo {
         "info_replace_full", "info_replace_over", "info_replace_storage", "info_replace_trim");
     private static final Set<String> MODES = Set.of("info_owners", "info_viewers", "info_location", "info_limit",
         "info_lower", "info_negative", "info_zero", "info_previous", "info_contents", "info_iterator",
-        "info_offset", "info_reverse");
+        "info_offset", "info_reverse", "info_roundtrip", "info_iterable");
 
     static boolean supports(String mode) {
         return MODES.contains(mode) || REPLACE.contains(mode) || ITERATE.contains(mode);
@@ -56,6 +56,32 @@ final class InventoryInfo {
             + ",\"live\":" + holder(actor, () -> base.getHolder(false)) + "}";
     }
 
+    private static String fromHolder(Inventory original, InventoryHolder holder) {
+        if (holder == null) return "\"no_holder\"";
+        var found = holder.getInventory();
+        return original == found ? "\"same\"" : found == null ? "\"null\"" : "\"other\"";
+    }
+
+    private static String roundTrip(Player actor, PlayerInventory inventory) {
+        Inventory base = inventory;
+        return "{\"actor\":" + attempt(() -> fromHolder(inventory, actor))
+            + ",\"player\":" + attempt(() -> fromHolder(inventory, inventory.getHolder()))
+            + ",\"base\":" + attempt(() -> fromHolder(inventory, base.getHolder())) + "}";
+    }
+
+    private static String iterable(InventoryHolder holder) {
+        Iterable<ItemStack> items = holder.getInventory();
+        if (items == null) return "\"null\"";
+        var occupied = new TreeMap<Integer, ItemStack>();
+        int slot = 0;
+        for (var stack : items) {
+            if (slot >= 64) return "\"overflow\"";
+            if (stack != null) occupied.put(slot, stack);
+            ++slot;
+        }
+        return "{\"length\":" + slot + ",\"occupied\":" + StorageProbe.entries(occupied) + "}";
+    }
+
     private static String contents(PlayerInventory inventory) {
         var stacks = inventory.getContents();
         if (stacks == null) return "\"null\"";
@@ -88,6 +114,8 @@ final class InventoryInfo {
     private static String read(Player player, PlayerInventory inventory, String mode) {
         return attempt(() -> switch (mode) {
             case "info_owners" -> owners(player, inventory);
+            case "info_roundtrip" -> roundTrip(player, inventory);
+            case "info_iterable" -> iterable(player);
             case "info_viewers" -> {
                 var viewers = inventory.getViewers();
                 if (viewers == null) yield "\"null\"";

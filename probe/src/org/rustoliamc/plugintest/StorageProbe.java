@@ -23,7 +23,7 @@ final class StorageProbe implements Listener {
     private static final Set<String> MODES = Set.of("storage_merge", "storage_full", "storage_remove",
         "storage_any", "storage_exact", "storage_material", "storage_slot", "storage_clear", "storage_lookup",
         "storage_assign", "storage_limit", "storage_invalid", "storage_nullfirst", "storage_nullarray",
-        "storage_contents", "storage_blank", "storage_one");
+        "storage_contents", "storage_blank", "storage_one", "storage_equipment");
     private record Session(Player actor, String run, String mode, AtomicBoolean selected) {}
     private final RustoliaProbe plugin;
     private volatile Session active;
@@ -144,7 +144,7 @@ final class StorageProbe implements Listener {
             + ",\"short\":" + inv.containsAtLeast(diamond(3), 9) + "}";
     }
 
-    private static String apply(PlayerInventory inv, String mode) {
+    private static String apply(Player actor, PlayerInventory inv, String mode) {
         try {
             return switch (mode) {
                 case "storage_merge", "storage_full" -> entries(inv.addItem(diamond(5), stick(2)));
@@ -177,6 +177,7 @@ final class StorageProbe implements Listener {
                 case "storage_material" -> { inv.remove(Material.DIAMOND); yield "\"void\""; }
                 case "storage_slot" -> { inv.clear(1); yield "\"void\""; }
                 case "storage_clear", "storage_blank", "storage_one" -> { inv.clear(); yield "\"void\""; }
+                case "storage_equipment" -> { actor.getEquipment().clear(); yield "\"void\""; }
                 default -> throw new IllegalStateException("Unknown inventory operation");
             };
         } catch (UnsupportedOperationException unsupported) {
@@ -274,7 +275,7 @@ final class StorageProbe implements Listener {
                 else if (HandEquipment.supports(s.mode)) result = HandEquipment.observe(s.actor, inv, s.mode, true);
                 else if (DropChances.supports(s.mode)) result = DropChances.observe(s.actor, s.mode, true);
                 else if (InventoryInfo.supports(s.mode)) result = InventoryInfo.observe(s.actor, inv, s.mode, true);
-                else result = apply(inv, s.mode);
+                else result = apply(s.actor, inv, s.mode);
                 plugin.emit("\"type\":\"storage_action\",\"run\":\"%s\",\"before\":%s,\"result\":%s,\"after\":%s",
                     s.run, before, result, state(inv));
                 return true;

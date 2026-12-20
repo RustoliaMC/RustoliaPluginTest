@@ -7,7 +7,7 @@ REPLACE = ("replace_empty", "replace_short", "replace_full", "replace_over", "re
 ITERATE = ("edit", "iter_first", "iter_back", "iter_start", "iter_add", "iter_remove")
 TRAVERSAL = ("iterator", "offset", "reverse", *ITERATE)
 MODES = ("owners", "viewers", "location", "limit", "lower", "negative", "zero", "previous", "contents",
-         *TRAVERSAL, *REPLACE)
+         "roundtrip", "iterable", *TRAVERSAL, *REPLACE)
 ERRORS = ("invalid", "unsupported", "bounds", "illegal_state", "exhausted")
 OWNERS = ("player", "base", "live", "snapshot")
 IDENTITY = ("actor", "other", "null")
@@ -39,6 +39,8 @@ def expected(mode):
     action = "read"
     if mode == "owners":
         value = dict.fromkeys(OWNERS, "actor")
+    elif mode == "roundtrip":
+        value = dict(actor="same", player="same", base="same")
     elif mode == "viewers":
         value = dict(count=1, actor=True)
     elif mode == "location":
@@ -70,7 +72,9 @@ def expected(mode):
         occupied = dict(ref["immediate"]["storage"])
         if ref["immediate"]["off"] != "air":
             occupied["40"] = ref["immediate"]["off"]
-        if mode == "contents" or mode in REPLACE:
+        if mode == "iterable":
+            value = dict(length=43, occupied=occupied)
+        elif mode == "contents" or mode in REPLACE:
             value = dict(size=43, contents=dict(length=43, occupied=occupied))
         else:
             value = dict(visited=42 if mode in ("offset", "edit") else 43, indices=True, occupied=occupied)
@@ -88,6 +92,11 @@ def _value(v, mode):
         return True
     if mode == "owners":
         return isinstance(v, dict) and v.keys() == set(OWNERS) and all(x in (*IDENTITY, *ERRORS) for x in v.values())
+    if mode == "roundtrip":
+        return (isinstance(v, dict) and v.keys() == {"actor", "base", "player"}
+                and all(x in ("same", "null", "other", "no_holder", *ERRORS) for x in v.values()))
+    if mode == "iterable":
+        return v == "overflow" or storage._result(v, "contents")
     if mode == "viewers":
         return (isinstance(v, dict) and v.keys() == {"count", "actor"}
                 and type(v["count"]) is int and 0 <= v["count"] <= 10 and type(v["actor"]) is bool)
@@ -138,6 +147,8 @@ def report_fields(record):
     mode = record["mode"]
     action = {
         "owners": "Compare the player and base holders and both getHolder(boolean) results with the owner.",
+        "roundtrip": "Call InventoryHolder.getInventory on the player and both holder views. Check object identity.",
+        "iterable": "Use a Java enhanced for loop over the InventoryHolder inventory. Record every occupied slot.",
         "viewers": "Check the number of viewers and whether that list includes the player.",
         "location": "Compare the inventory location with the player's location.",
         "limit": "Check the initial maximum stack size.",

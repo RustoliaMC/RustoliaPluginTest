@@ -54,11 +54,11 @@ INFO_MODES = ("info_owners", "info_viewers", "info_location", "info_limit", "inf
               "info_zero", "info_previous", "info_contents", "info_iterator", "info_offset", "info_reverse", "info_edit",
               "info_replace_empty", "info_replace_short", "info_replace_full", "info_replace_over",
               "info_replace_storage", "info_replace_trim", "info_iter_first", "info_iter_back", "info_iter_start",
-              "info_iter_add", "info_iter_remove")
+              "info_iter_add", "info_iter_remove", "info_roundtrip", "info_iterable")
 STORAGE_MODES = ("storage_merge", "storage_full", "storage_remove", "storage_any", "storage_exact",
                  "storage_material", "storage_slot", "storage_clear", "storage_lookup",
                  "storage_assign", "storage_limit", "storage_invalid", "storage_nullfirst", "storage_nullarray",
-                 "storage_contents", "storage_blank", "storage_one")
+                 "storage_contents", "storage_blank", "storage_one", "storage_equipment")
 PERMISSION_MODES = ("perm_grant", "perm_deny", "perm_string", "perm_object", "perm_stacked", "perm_duplicate")
 VISIBILITY_MODES = ("vis_player", "vis_entity", "vis_repeat", "vis_tab", "vis_hidden")
 MENDING_MODES = ("mend_bypass", "mend_allow", "mend_direct", "mend_cancel")

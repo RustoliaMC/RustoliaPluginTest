@@ -116,6 +116,14 @@ queries, the backing attachment, effective entries, callbacks and a
 direct yes or no message to Alice. Bob must receive neither the node
 nor the message. Repeat each Java read once both clients have settled.
 
+For `info.roundtrip`, call InventoryHolder.getInventory through the
+actor and the holders returned by Inventory and PlayerInventory. Check
+identity with the player's original inventory. The `info.iterable`
+case uses Java's enhanced for loop and counts empty slots as well as
+occupied slots. These cases leave compiler-generated bridge descriptors
+unassigned. In `storage.equipment`, clear the disposable player's
+equipment and check the selected stack, offhand and other storage.
+
 The `chance.*` cases read player equipment drop chances before and
 after each group of calls and in a later player task. The named order is
 main hand, offhand, feet, legs, chest and head. Slot-based checks append

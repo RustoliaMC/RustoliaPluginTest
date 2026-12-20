@@ -2,7 +2,7 @@
 from copy import deepcopy
 
 MODES = ("merge", "full", "remove", "any", "exact", "material", "slot", "clear", "lookup",
-         "assign", "limit", "invalid", "nullfirst", "nullarray", "contents", "blank", "one")
+         "assign", "limit", "invalid", "nullfirst", "nullarray", "contents", "blank", "one", "equipment")
 NULL_INPUTS = ("invalid", "nullfirst", "nullarray")
 ITEMS = {"air", "null", "other"} | {f"{name} x{n}" for name in ("stick", "diamond") for n in range(1, 100)}
 
@@ -46,7 +46,7 @@ def expected(mode):
         after["storage"] = {"2": "stick x2"}
     elif mode == "slot":
         del slots["1"]
-    elif mode in ("clear", "blank", "one"):
+    elif mode in ("clear", "blank", "one", "equipment"):
         after = dict(storage={}, off="air")
     elif mode == "assign":
         after["storage"] = {"1": "stick x5", "2": "diamond x1"}
@@ -136,6 +136,7 @@ def report_fields(record):
         "nullarray": "Call addItem with a null ItemStack array.",
         "contents": "Check the length and occupied indices of getStorageContents.",
         "clear": "Call clear with no arguments.",
+        "equipment": "Call player.getEquipment().clear() with no arguments.",
         "blank": "Call clear with no arguments.",
         "one": "Call clear with no arguments.",
         "lookup": "Compare first, all, contains, containsAtLeast and firstEmpty for diamond stacks."
