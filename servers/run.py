@@ -29,9 +29,10 @@ ENDER_MODES = ("ender_allow", "ender_cancel")
 CHEST_MODES = ("chest_allow", "chest_cancel", "chest_reason", "chest_view")
 DISCONNECT_MODES = ("disconnect_idle", "disconnect_chest")
 DROP_MODES = ("drop_allow", "drop_cancel", "drop_stack", "drop_replace")
+GAME_MODES = ("mode_allow", "mode_cancel", "mode_same", "mode_adventure")
 WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
-         *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES)
+         *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES, *GAME_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -236,6 +237,27 @@ def observe_drop(server, bots, run, target, mode):
                         clients=view["clients"], same_entities=view["same_entities"])
 
 
+def observe_mode(server, bots, run):
+    view = bots.request("change-mode", 30)
+    server.send(f"rpt inspect {run}")
+    events, applied = [], []
+    deadline = monotonic() + 30
+    while True:
+        item = marker(server.receive(deadline))
+        if not item or item.get("run") != run:
+            continue
+        if item["type"] == "mode_event":
+            keys = ("priority", "current", "proposed", "cause", "cancelled", "owned", "handlers")
+            events.append({k: item[k] for k in keys})
+        elif item["type"] == "mode_applied":
+            applied.append(item["current"])
+        elif item["type"] == "mode_inspected":
+            if len(applied) != 1 or item["slot"] != 1:
+                raise RuntimeError("Expected exactly one request from the second hotbar slot")
+            return dict(events=events, applied=applied[0], later=item["current"], flight=item["flight"],
+                        flying=item["flying"], actor=view["actor"], observer=view["observer"], bob=view["bob"])
+
+
 def observe(server, bots, mode, run):
     """Gather evidence without treating a missing event as proof of success."""
     server.send(f"rpt prepare {run} {mode}")
@@ -257,6 +279,8 @@ def observe(server, bots, mode, run):
         return observe_disconnect(server, bots, run, target, mode)
     if mode in DROP_MODES:
         return observe_drop(server, bots, run, target, mode)
+    if mode in GAME_MODES:
+        return observe_mode(server, bots, run)
     if mode in SNEAK_MODES:
         return observe_sneak(server, bots, run, target)
     place = mode in PLACE_MODES

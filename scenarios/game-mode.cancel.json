@@ -1,0 +1,22 @@
+{
+  "id": "game-mode.cancel",
+  "title": "Veto a plugin-initiated survival transition and keep both clients in sync",
+  "driver": "game_mode",
+  "mode": "cancel",
+  "members": [
+    "org.bukkit.entity.HumanEntity#getGameMode()Lorg/bukkit/GameMode;",
+    "org.bukkit.entity.HumanEntity#setGameMode(Lorg/bukkit/GameMode;)V",
+    "org.bukkit.entity.Player#getAllowFlight()Z",
+    "org.bukkit.entity.Player#isFlying()Z",
+    "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+    "org.bukkit.event.player.PlayerGameModeChangeEvent#getCause()Lorg/bukkit/event/player/PlayerGameModeChangeEvent$Cause;",
+    "org.bukkit.event.player.PlayerGameModeChangeEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.player.PlayerGameModeChangeEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.player.PlayerGameModeChangeEvent#getNewGameMode()Lorg/bukkit/GameMode;",
+    "org.bukkit.event.player.PlayerGameModeChangeEvent#isCancelled()Z",
+    "org.bukkit.event.player.PlayerGameModeChangeEvent#setCancelled(Z)V",
+    "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+    "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+    "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I"
+  ]
+}

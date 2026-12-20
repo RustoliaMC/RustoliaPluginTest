@@ -69,6 +69,12 @@ and total diamond count. Both clients observe the hand and dropped entities.
 At NORMAL, `drop_cancel` cancels the event and `drop_replace` changes the
 drop to two emeralds. The normal and whole-stack controls leave it alone.
 
+In the `mode_*` cases Alice selects the second hotbar slot. The plugin
+requests a game mode change on her entity scheduler. Compare the immediate
+and later modes with Alice's client and Bob's player list. The cases cover
+survival, cancellation, adventure and requesting creative while already in
+creative. Only the survival request in `mode_cancel` is cancelled.
+
 In `height`, an uncancelled break changes the highest stone in the column
 from Y=201 to Y=199. The plugin compares the default and four live heightmaps
 at LOWEST and again on the owning region. It checks Y and block lookups by

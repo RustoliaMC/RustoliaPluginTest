@@ -340,6 +340,31 @@ class Controller {
     return view
   }
 
+  async changeMode () {
+    if (this.bots.length !== 2) throw new Error('Join first')
+    const [actor, observer] = this.bots
+    const modes = ['survival', 'creative', 'adventure', 'spectator']
+    const named = value => typeof value === 'number' ? modes[value] : value
+    const observed = () => named(observer.players.Alice?.gamemode)
+    await this.waitUntil(() => actor.quickBarSlot === 0 && actor.game.gameMode === 'creative' &&
+      observer.game.gameMode === 'creative' && observed() === 'creative', 15000, 'Initial game modes missing')
+    const read = () => {
+      const value = { actor: actor.game.gameMode, observer: observed(), bob: observer.game.gameMode }
+      if (Object.values(value).some(v => !modes.includes(v))) throw new Error('Missing game mode in player list')
+      return value
+    }
+    actor.setQuickBarSlot(1)
+    await this.sleep(1100)
+    this.check()
+    const result = read()
+    await this.sleep(350)
+    this.check()
+    if (actor.quickBarSlot !== 1 || JSON.stringify(result) !== JSON.stringify(read())) {
+      throw new Error('Game mode or selected slot did not settle')
+    }
+    return result
+  }
+
   async dropItem ({ x, y, z, material, stack }) {
     if (this.bots.length !== 2 || typeof stack !== 'boolean' ||
         ![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid drop fixture')
@@ -447,6 +472,7 @@ class Controller {
         case 'join': result = await this.join(message.port); break
           case 'disconnect': result = await this.disconnectAlice(message); break
           case 'drop': result = await this.dropItem(message); break
+          case 'change-mode': result = await this.changeMode(); break
         case 'break': result = await this.breakBlock(message); break
         case 'break-write': result = await this.breakBlock(message, [-1, 1, 2, 4]); break
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break
