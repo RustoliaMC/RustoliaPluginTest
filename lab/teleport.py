@@ -19,9 +19,10 @@ def expected(mode):
         target = "redirected" if mode == "replace" and not first else "requested"
         events.append({"priority": priority, "cause": "COMMAND" if mode == "cause" else "PLUGIN",
                        "from": "start", "to": target, "cancelled": cancelled and not first,
-                       "owned": True, "handlers": True, "position": True, "block": True, "explicit_position": True,
-                       "explicit_block": True, "orientation": False, "relative": False, "dismount": True})
-    return dict(events=events, success=not cancelled, after=len(events), location=location,
+                       "owned": True, "handlers": True})
+    post = [] if cancelled else [{"cause": events[0]["cause"], "from": "start", "to": location,
+                                 "owned": True, "handlers": True, "after": len(events)}]
+    return dict(events=events, post=post, player_events=0, success=not cancelled, after=len(events), location=location,
                 actor=location, observer=location, bob="bob")
 
 
@@ -30,10 +31,12 @@ def validate(observations, mode):
     if set(observations) != {"canvas", "rustolia"}:
         raise ValueError("Expected a teleport pair")
     event = control["events"][0]
+    post = expected("allow")["post"][0]
     for side in observations.values():
         if (not isinstance(side, dict) or side.keys() != control.keys()
                 or any(type(side[k]) is not type(control[k]) for k in control)
                 or any(side[k] not in POSITIONS for k in ("location", "actor", "observer", "bob"))
+                or not 0 <= side["player_events"] <= 8 or len(side["post"]) > 8
                 or not 0 <= side["after"] <= len(side["events"]) <= 16):
             raise ValueError("Invalid teleport observations")
         for row in side["events"]:
@@ -42,6 +45,12 @@ def validate(observations, mode):
                     or row["priority"] not in PHASES or row["cause"] not in CAUSES
                     or row["from"] not in POSITIONS or row["to"] not in POSITIONS):
                 raise ValueError("Invalid teleport callback")
+        for row in side["post"]:
+            if (not isinstance(row, dict) or row.keys() != post.keys()
+                    or any(type(row[k]) is not type(post[k]) for k in post)
+                    or row["cause"] not in CAUSES or row["from"] not in POSITIONS or row["to"] not in POSITIONS
+                    or not 0 <= row["after"] <= len(side["events"])):
+                raise ValueError("Invalid post teleport callback")
     if observations["canvas"] != control:
         raise ValueError("Canvas teleport control failed")
     return "match" if observations["rustolia"] == control else "difference"
@@ -55,9 +64,9 @@ def execute(bundle, work, mode, accept_eula):
 def report_fields(record):
     mode = record["mode"]
     rule = {
-        "allow": "Leave PlayerTeleportEvent unchanged.",
+        "allow": "Leave EntityTeleportAsyncEvent unchanged.",
         "cause": "Pass TeleportCause.COMMAND to teleportAsync.",
-        "cancel": "At NORMAL cancel PlayerTeleportEvent.",
+        "cancel": "At NORMAL cancel EntityTeleportAsyncEvent.",
         "replace": "At NORMAL call setTo with a destination two blocks east and one north of the start.",
     }[mode]
     left, right = (record["observations"][k] for k in ("canvas", "rustolia"))

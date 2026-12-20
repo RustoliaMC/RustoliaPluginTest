@@ -360,16 +360,20 @@ def observe_transfer(server, bots, run, target, mode):
 
 def observe_teleport(server, bots, run, target):
     view = bots.request("teleport", 30, **target)
-    events, completion = [], None
+    events, post, player_events, completion = [], [], 0, None
     deadline = monotonic() + 30
     while True:
         row = marker(server.receive(deadline))
         if not row or row.get("run") != run:
             continue
         if row["type"] == "teleport_event":
-            fields = ("priority", "cause", "from", "to", "cancelled", "owned", "handlers",
-                      "position", "block", "explicit_position", "explicit_block", "orientation", "relative", "dismount")
+            fields = ("priority", "cause", "from", "to", "cancelled", "owned", "handlers")
             events.append({k: row[k] for k in fields})
+        elif row["type"] == "teleport_post":
+            fields = ("cause", "from", "to", "owned", "handlers")
+            post.append(dict(after=len(events), **{k: row[k] for k in fields}))
+        elif row["type"] == "teleport_player":
+            player_events += 1
         elif row["type"] == "teleport_done":
             if completion is not None:
                 raise RuntimeError("Duplicate teleport completion")
@@ -378,8 +382,8 @@ def observe_teleport(server, bots, run, target):
         elif row["type"] == "teleport_inspected":
             if completion is None:
                 raise RuntimeError("Unexpected teleport inspection")
-            return dict(events=events, **completion, location=row["location"], actor=view["actor"],
-                        observer=view["observer"], bob=view["bob"])
+            return dict(events=events, post=post, player_events=player_events, **completion,
+                        location=row["location"], actor=view["actor"], observer=view["observer"], bob=view["bob"])
 
 
 def observe(server, bots, mode, run):

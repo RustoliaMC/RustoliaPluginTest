@@ -24,10 +24,12 @@ class Teleport(unittest.TestCase):
 
     def test_invalid_markers_and_control(self):
         ref = teleport.expected("allow")
-        missed = {**ref, "events": [], "after": 0}
+        missed = {**ref, "events": [], "post": [], "after": 0}
         self.assertEqual(teleport.validate(dict(canvas=ref, rustolia=missed), "allow"), "difference")
         with self.assertRaisesRegex(ValueError, "control"):
             teleport.validate(dict(canvas=missed, rustolia=ref), "allow")
+        for key, value in (("post", []), ("player_events", 1)):
+            self.assertEqual(teleport.validate(dict(canvas=ref, rustolia={**ref, key: value}), "allow"), "difference")
         for k, v in (("from", "private"), ("cause", "text"), ("owned", 1), ("other", 3)):
             side = deepcopy(ref)
             side["events"][0][k] = v
@@ -40,6 +42,9 @@ class Teleport(unittest.TestCase):
             ref = teleport.expected(mode)
             bots.request.return_value = {k: ref[k] for k in ("actor", "observer", "bob")}
             lines = ["RPT " + json.dumps(dict(run="a", type="teleport_event", **e)) for e in ref["events"]]
+            for post in ref["post"]:
+                row = {k: v for k, v in post.items() if k != "after"}
+                lines.append("RPT " + json.dumps(dict(run="a", type="teleport_post", **row)))
             done = "RPT " + json.dumps(dict(run="a", type="teleport_done", success=ref["success"]))
             inspect = "RPT " + json.dumps(dict(run="a", type="teleport_inspected", location=ref["location"]))
             server.receive.side_effect = lines + [done, inspect]

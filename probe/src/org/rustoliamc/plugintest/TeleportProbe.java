@@ -1,5 +1,7 @@
 package org.rustoliamc.plugintest;
 
+import io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent;
+import io.canvasmc.canvas.event.EntityTeleportAsyncEvent;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Bukkit;
@@ -7,6 +9,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -29,6 +32,7 @@ final class TeleportProbe implements Listener {
 
     private final RustoliaProbe plugin;
     private volatile Session active;
+    private boolean registered;
 
     TeleportProbe(RustoliaProbe plugin) {
         this.plugin = plugin;
@@ -44,6 +48,14 @@ final class TeleportProbe implements Listener {
 
     void prepare(Player actor, String run, String mode) {
         if (actor.getInventory().getHeldItemSlot() != 0) throw new IllegalStateException("Expected slot zero");
+        if (!registered) {
+            Bukkit.getPluginManager().registerEvents(new AsyncEvents(), plugin);
+            registered = true;
+        }
+        if (!listening(PlayerTeleportEvent.getHandlerList()) || !listening(EntityTeleportAsyncEvent.getHandlerList())
+                || !listening(EntityPostTeleportAsyncEvent.getHandlerList())) {
+            throw new IllegalStateException("Teleport listener registration missing");
+        }
         active = new Session(actor, run, mode, actor.getLocation(), new AtomicBoolean());
     }
 
@@ -71,42 +83,68 @@ final class TeleportProbe implements Listener {
         });
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void first(PlayerTeleportEvent event) { observe(event, "LOWEST"); }
-
-    @EventHandler(priority = EventPriority.NORMAL)
-    public void normal(PlayerTeleportEvent event) { observe(event, "NORMAL"); }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onlyActive(PlayerTeleportEvent event) { observe(event, "HIGH_IGNORE"); }
+    private boolean listening(HandlerList handlers) {
+        for (var listener : handlers.getRegisteredListeners()) {
+            if (listener.getPlugin() == plugin) return true;
+        }
+        return false;
+    }
 
     @EventHandler(priority = EventPriority.MONITOR)
-    public void last(PlayerTeleportEvent event) { observe(event, "MONITOR"); }
-
-    @SuppressWarnings("removal") // Include the legacy dismount flag on the pinned API.
-    private void observe(PlayerTeleportEvent event, String priority) {
+    public void playerTeleport(PlayerTeleportEvent event) {
         var s = active;
-        if (s == null || !s.requested.get()) return;
-        try {
-            var player = event.getPlayer();
-            if (!s.actor.getUniqueId().equals(player.getUniqueId())) return;
-            if (priority.equals("NORMAL")) {
-                if (s.mode.equals("teleport_cancel")) event.setCancelled(true);
-                if (s.mode.equals("teleport_replace")) event.setTo(s.start.clone().add(2, 0, -1));
+        if (s != null && s.requested.get() && s.actor.getUniqueId().equals(event.getPlayer().getUniqueId())) {
+            plugin.emit("\"type\":\"teleport_player\",\"run\":\"%s\"", s.run);
+        }
+    }
+
+    // Register these listeners only when the async teleport fixture is requested.
+    private final class AsyncEvents implements Listener {
+        @EventHandler(priority = EventPriority.LOWEST)
+        public void first(EntityTeleportAsyncEvent event) { observe(event, "LOWEST"); }
+
+        @EventHandler(priority = EventPriority.NORMAL)
+        public void normal(EntityTeleportAsyncEvent event) { observe(event, "NORMAL"); }
+
+        @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+        public void onlyActive(EntityTeleportAsyncEvent event) { observe(event, "HIGH_IGNORE"); }
+
+        @EventHandler(priority = EventPriority.MONITOR)
+        public void last(EntityTeleportAsyncEvent event) { observe(event, "MONITOR"); }
+
+        private void observe(EntityTeleportAsyncEvent event, String priority) {
+            var s = active;
+            if (s == null || !s.requested.get()) return;
+            try {
+                if (!s.actor.getUniqueId().equals(event.getEntity().getUniqueId())) return;
+                if (priority.equals("NORMAL")) {
+                    if (s.mode.equals("teleport_cancel")) event.setCancelled(true);
+                    if (s.mode.equals("teleport_replace")) event.setTo(s.start.clone().add(2, 0, -1));
+                }
+                plugin.emit("\"type\":\"teleport_event\",\"run\":\"%s\",\"priority\":\"%s\",\"cause\":\"%s\","
+                    + "\"from\":\"%s\",\"to\":\"%s\",\"cancelled\":%b,\"owned\":%b,\"handlers\":%b",
+                    s.run, priority, event.getCause().name(), s.position(event.getFrom()), s.position(event.getTo()),
+                    event.isCancelled(), Bukkit.isOwnedByCurrentRegion(s.actor),
+                    event.getHandlers() == EntityTeleportAsyncEvent.getHandlerList());
+            } catch (RuntimeException | LinkageError e) {
+                plugin.failed(s.run, e);
             }
-            plugin.emit("\"type\":\"teleport_event\",\"run\":\"%s\",\"priority\":\"%s\",\"cause\":\"%s\","
-                + "\"from\":\"%s\",\"to\":\"%s\",\"cancelled\":%b,\"owned\":%b,\"handlers\":%b,"
-                + "\"position\":%b,\"block\":%b,\"explicit_position\":%b,\"explicit_block\":%b,"
-                + "\"orientation\":%b,\"relative\":%b,\"dismount\":%b",
-                s.run, priority, event.getCause().name(), s.position(event.getFrom()), s.position(event.getTo()),
-                event.isCancelled(), Bukkit.isOwnedByCurrentRegion(player),
-                event.getHandlers() == PlayerTeleportEvent.getHandlerList(),
-                event.hasChangedPosition(), event.hasChangedBlock(),
-                event.hasExplicitlyChangedPosition(), event.hasExplicitlyChangedBlock(),
-                event.hasChangedOrientation(), !event.getRelativeTeleportationFlags().isEmpty(),
-                event.willDismountPlayer());
-        } catch (RuntimeException | LinkageError e) {
-            plugin.failed(s.run, e);
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR)
+        public void finished(EntityPostTeleportAsyncEvent event) {
+            var s = active;
+            if (s == null || !s.requested.get()) return;
+            try {
+                if (!s.actor.getUniqueId().equals(event.getEntity().getUniqueId())) return;
+                plugin.emit("\"type\":\"teleport_post\",\"run\":\"%s\",\"cause\":\"%s\","
+                    + "\"from\":\"%s\",\"to\":\"%s\",\"owned\":%b,\"handlers\":%b",
+                    s.run, event.getCause().name(), s.position(event.getFrom()), s.position(event.getTo()),
+                    Bukkit.isOwnedByCurrentRegion(s.actor),
+                    event.getHandlers() == EntityPostTeleportAsyncEvent.getHandlerList());
+            } catch (RuntimeException | LinkageError e) {
+                plugin.failed(s.run, e);
+            }
         }
     }
 

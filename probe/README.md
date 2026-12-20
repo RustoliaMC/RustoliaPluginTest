@@ -74,6 +74,8 @@ task requests a destination three blocks east, in the same loaded chunk.
 Test the default cause, an explicit command cause, cancellation or a new
 destination two blocks east and one north. Record event order, the future
 result, the next scheduled position read and the positions on both clients.
+Check listener registration before the request. Track Canvas pre- and
+post-teleport events separately from Bukkit PlayerTeleportEvent.
 
 The `click_*` cases give a Survival player five diamonds in hotbar slot
 zero and request a full inventory update before the click. Mineflayer uses
