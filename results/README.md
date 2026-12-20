@@ -1,12 +1,13 @@
 # Verified Java behaviors
 
-**11 matched Canvas** and **1 differed** in the latest verified observation of each scenario. Each row identifies the revision tested. These counts describe behavioral checks, not complete API parity.
+**12 matched Canvas** and **1 differed** in the latest verified observation of each scenario. Each row identifies the revision tested. These counts describe behavioral checks, not complete API parity.
 
 | Scenario | Outcome | Rustolia | Test code | Date (UTC) | Tracking |
 | --- | --- | --- | --- | --- | --- |
-| block-break.allow | match | [3d59fbcc](https://github.com/RustoliaMC/Rustolia/commit/3d59fbcc630cdfea717c33743044f00d142c666e) | [bacbb734](https://github.com/RustoliaMC/RustoliaPluginTest/tree/bacbb7343e2016bce4b681790200c2fac85d5408e4e6c933ee6631cd39daa3e0) | 2026-12-20 | — |
-| block-break.cancel | match | [3d59fbcc](https://github.com/RustoliaMC/Rustolia/commit/3d59fbcc630cdfea717c33743044f00d142c666e) | [bacbb734](https://github.com/RustoliaMC/RustoliaPluginTest/tree/bacbb7343e2016bce4b681790200c2fac85d5408e4e6c933ee6631cd39daa3e0) | 2026-12-20 | — |
-| block-break.restore | match | [3d59fbcc](https://github.com/RustoliaMC/Rustolia/commit/3d59fbcc630cdfea717c33743044f00d142c666e) | [bacbb734](https://github.com/RustoliaMC/RustoliaPluginTest/tree/bacbb7343e2016bce4b681790200c2fac85d5408e4e6c933ee6631cd39daa3e0) | 2026-12-20 | — |
+| block-break.allow | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [c8e61476](https://github.com/RustoliaMC/RustoliaPluginTest/tree/c8e61476a236f443b0f0c83d5c6f3b55af4cfdd8118462418ad421d5c866a929) | 2026-12-20 | — |
+| block-break.cancel | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [c8e61476](https://github.com/RustoliaMC/RustoliaPluginTest/tree/c8e61476a236f443b0f0c83d5c6f3b55af4cfdd8118462418ad421d5c866a929) | 2026-12-20 | — |
+| block-break.height | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [c8e61476](https://github.com/RustoliaMC/RustoliaPluginTest/tree/c8e61476a236f443b0f0c83d5c6f3b55af4cfdd8118462418ad421d5c866a929) | 2026-12-20 | — |
+| block-break.restore | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [c8e61476](https://github.com/RustoliaMC/RustoliaPluginTest/tree/c8e61476a236f443b0f0c83d5c6f3b55af4cfdd8118462418ad421d5c866a929) | 2026-12-20 | — |
 | block-place.allow | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [4cde0f2d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/4cde0f2dcf0908b170b0c15749bbeb8b7df112a2e9efed8c9d0b44be590ed8fb) | 2026-12-20 | — |
 | block-place.cancel | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [4cde0f2d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/4cde0f2dcf0908b170b0c15749bbeb8b7df112a2e9efed8c9d0b44be590ed8fb) | 2026-12-20 | — |
 | block-place.deny | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [4cde0f2d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/4cde0f2dcf0908b170b0c15749bbeb8b7df112a2e9efed8c9d0b44be590ed8fb) | 2026-12-20 | — |
