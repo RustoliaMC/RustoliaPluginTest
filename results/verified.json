@@ -18884,6 +18884,1374 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 2,
       "verified_at": "2026-12-20T15:05:56.615962+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "permission.allow",
+      "driver": "permission",
+      "harness": "d95056a606f0659ae43857c996004fa610bbee6d9b49cde350a709ffa262ffe5",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.permissions.Permissible#addAttachment(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;Z)Lorg/bukkit/permissions/PermissionAttachment;",
+        "org.bukkit.permissions.Permissible#getEffectivePermissions()Ljava/util/Set;",
+        "org.bukkit.permissions.Permissible#hasPermission(Ljava/lang/String;)Z",
+        "org.bukkit.permissions.Permissible#hasPermission(Lorg/bukkit/permissions/Permission;)Z",
+        "org.bukkit.permissions.Permissible#isPermissionSet(Ljava/lang/String;)Z",
+        "org.bukkit.permissions.Permissible#isPermissionSet(Lorg/bukkit/permissions/Permission;)Z",
+        "org.bukkit.permissions.Permission#<init>(Ljava/lang/String;Lorg/bukkit/permissions/PermissionDefault;)V",
+        "org.bukkit.permissions.PermissionAttachment#getPermissible()Lorg/bukkit/permissions/Permissible;",
+        "org.bukkit.permissions.PermissionAttachment#getPermissions()Ljava/util/Map;",
+        "org.bukkit.permissions.PermissionAttachment#getPlugin()Lorg/bukkit/plugin/Plugin;",
+        "org.bukkit.permissions.PermissionAttachment#getRemovalCallback()Lorg/bukkit/permissions/PermissionRemovedExecutor;",
+        "org.bukkit.permissions.PermissionAttachment#remove()Z",
+        "org.bukkit.permissions.PermissionAttachment#setRemovalCallback(Lorg/bukkit/permissions/PermissionRemovedExecutor;)V",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getAttachment()Lorg/bukkit/permissions/PermissionAttachment;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getPermissible()Lorg/bukkit/permissions/Permissible;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getPermission()Ljava/lang/String;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getValue()Z",
+        "org.bukkit.permissions.PermissionDefault#FALSE:Lorg/bukkit/permissions/PermissionDefault;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "grant",
+      "observations": {
+        "canvas": {
+          "events": [
+            {
+              "owned": true,
+              "owner": true,
+              "same": true,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": [
+                "yes"
+              ],
+              "immediate": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "later": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "observer": [],
+              "result": "added"
+            },
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "later": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "observer": [],
+              "result": "true"
+            }
+          ]
+        },
+        "rustolia": {
+          "events": [
+            {
+              "owned": true,
+              "owner": true,
+              "same": true,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": [
+                "yes"
+              ],
+              "immediate": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "later": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "observer": [],
+              "result": "added"
+            },
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "later": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "observer": [],
+              "result": "true"
+            }
+          ]
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6295b49604de73104fa69baade077cd20d90ea0b5a165e3d81dff5e313cfd6e2",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T15:13:03.517272+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "permission.string",
+      "driver": "permission",
+      "harness": "d95056a606f0659ae43857c996004fa610bbee6d9b49cde350a709ffa262ffe5",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.permissions.Permissible#addAttachment(Lorg/bukkit/plugin/Plugin;)Lorg/bukkit/permissions/PermissionAttachment;",
+        "org.bukkit.permissions.Permissible#getEffectivePermissions()Ljava/util/Set;",
+        "org.bukkit.permissions.Permissible#hasPermission(Ljava/lang/String;)Z",
+        "org.bukkit.permissions.Permissible#hasPermission(Lorg/bukkit/permissions/Permission;)Z",
+        "org.bukkit.permissions.Permissible#isPermissionSet(Ljava/lang/String;)Z",
+        "org.bukkit.permissions.Permissible#isPermissionSet(Lorg/bukkit/permissions/Permission;)Z",
+        "org.bukkit.permissions.Permission#<init>(Ljava/lang/String;Lorg/bukkit/permissions/PermissionDefault;)V",
+        "org.bukkit.permissions.PermissionAttachment#getPermissible()Lorg/bukkit/permissions/Permissible;",
+        "org.bukkit.permissions.PermissionAttachment#getPermissions()Ljava/util/Map;",
+        "org.bukkit.permissions.PermissionAttachment#getPlugin()Lorg/bukkit/plugin/Plugin;",
+        "org.bukkit.permissions.PermissionAttachment#getRemovalCallback()Lorg/bukkit/permissions/PermissionRemovedExecutor;",
+        "org.bukkit.permissions.PermissionAttachment#setPermission(Ljava/lang/String;Z)V",
+        "org.bukkit.permissions.PermissionAttachment#setRemovalCallback(Lorg/bukkit/permissions/PermissionRemovedExecutor;)V",
+        "org.bukkit.permissions.PermissionAttachment#unsetPermission(Ljava/lang/String;)V",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getAttachment()Lorg/bukkit/permissions/PermissionAttachment;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getPermissible()Lorg/bukkit/permissions/Permissible;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getPermission()Ljava/lang/String;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getValue()Z",
+        "org.bukkit.permissions.PermissionDefault#FALSE:Lorg/bukkit/permissions/PermissionDefault;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "string",
+      "observations": {
+        "canvas": {
+          "events": [],
+          "steps": [
+            {
+              "actor": [
+                "yes"
+              ],
+              "immediate": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "later": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "observer": [],
+              "result": "added"
+            },
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": null,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "later": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": null,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "observer": [],
+              "result": "unset"
+            }
+          ]
+        },
+        "rustolia": {
+          "events": [],
+          "steps": [
+            {
+              "actor": [
+                "yes"
+              ],
+              "immediate": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "later": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "observer": [],
+              "result": "added"
+            },
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": null,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "later": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": null,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "observer": [],
+              "result": "unset"
+            }
+          ]
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6295b49604de73104fa69baade077cd20d90ea0b5a165e3d81dff5e313cfd6e2",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T15:14:35.466113+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "permission.object",
+      "driver": "permission",
+      "harness": "d95056a606f0659ae43857c996004fa610bbee6d9b49cde350a709ffa262ffe5",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.permissions.Permissible#addAttachment(Lorg/bukkit/plugin/Plugin;)Lorg/bukkit/permissions/PermissionAttachment;",
+        "org.bukkit.permissions.Permissible#getEffectivePermissions()Ljava/util/Set;",
+        "org.bukkit.permissions.Permissible#hasPermission(Ljava/lang/String;)Z",
+        "org.bukkit.permissions.Permissible#hasPermission(Lorg/bukkit/permissions/Permission;)Z",
+        "org.bukkit.permissions.Permissible#isPermissionSet(Ljava/lang/String;)Z",
+        "org.bukkit.permissions.Permissible#isPermissionSet(Lorg/bukkit/permissions/Permission;)Z",
+        "org.bukkit.permissions.Permission#<init>(Ljava/lang/String;Lorg/bukkit/permissions/PermissionDefault;)V",
+        "org.bukkit.permissions.PermissionAttachment#getPermissible()Lorg/bukkit/permissions/Permissible;",
+        "org.bukkit.permissions.PermissionAttachment#getPermissions()Ljava/util/Map;",
+        "org.bukkit.permissions.PermissionAttachment#getPlugin()Lorg/bukkit/plugin/Plugin;",
+        "org.bukkit.permissions.PermissionAttachment#getRemovalCallback()Lorg/bukkit/permissions/PermissionRemovedExecutor;",
+        "org.bukkit.permissions.PermissionAttachment#setPermission(Lorg/bukkit/permissions/Permission;Z)V",
+        "org.bukkit.permissions.PermissionAttachment#setRemovalCallback(Lorg/bukkit/permissions/PermissionRemovedExecutor;)V",
+        "org.bukkit.permissions.PermissionAttachment#unsetPermission(Lorg/bukkit/permissions/Permission;)V",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getAttachment()Lorg/bukkit/permissions/PermissionAttachment;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getPermissible()Lorg/bukkit/permissions/Permissible;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getPermission()Ljava/lang/String;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getValue()Z",
+        "org.bukkit.permissions.PermissionDefault#FALSE:Lorg/bukkit/permissions/PermissionDefault;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "object",
+      "observations": {
+        "canvas": {
+          "events": [],
+          "steps": [
+            {
+              "actor": [
+                "yes"
+              ],
+              "immediate": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "later": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "observer": [],
+              "result": "added"
+            },
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": null,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "later": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": null,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "observer": [],
+              "result": "unset"
+            }
+          ]
+        },
+        "rustolia": {
+          "events": [],
+          "steps": [
+            {
+              "actor": [
+                "yes"
+              ],
+              "immediate": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "later": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "observer": [],
+              "result": "added"
+            },
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": null,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "later": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": null,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "observer": [],
+              "result": "unset"
+            }
+          ]
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6295b49604de73104fa69baade077cd20d90ea0b5a165e3d81dff5e313cfd6e2",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T15:16:14.647995+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "permission.deny",
+      "driver": "permission",
+      "harness": "d95056a606f0659ae43857c996004fa610bbee6d9b49cde350a709ffa262ffe5",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.permissions.Permissible#addAttachment(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;Z)Lorg/bukkit/permissions/PermissionAttachment;",
+        "org.bukkit.permissions.Permissible#getEffectivePermissions()Ljava/util/Set;",
+        "org.bukkit.permissions.Permissible#hasPermission(Ljava/lang/String;)Z",
+        "org.bukkit.permissions.Permissible#hasPermission(Lorg/bukkit/permissions/Permission;)Z",
+        "org.bukkit.permissions.Permissible#isPermissionSet(Ljava/lang/String;)Z",
+        "org.bukkit.permissions.Permissible#isPermissionSet(Lorg/bukkit/permissions/Permission;)Z",
+        "org.bukkit.permissions.Permissible#removeAttachment(Lorg/bukkit/permissions/PermissionAttachment;)V",
+        "org.bukkit.permissions.Permission#<init>(Ljava/lang/String;Lorg/bukkit/permissions/PermissionDefault;)V",
+        "org.bukkit.permissions.PermissionAttachment#getPermissible()Lorg/bukkit/permissions/Permissible;",
+        "org.bukkit.permissions.PermissionAttachment#getPermissions()Ljava/util/Map;",
+        "org.bukkit.permissions.PermissionAttachment#getPlugin()Lorg/bukkit/plugin/Plugin;",
+        "org.bukkit.permissions.PermissionAttachment#getRemovalCallback()Lorg/bukkit/permissions/PermissionRemovedExecutor;",
+        "org.bukkit.permissions.PermissionAttachment#setRemovalCallback(Lorg/bukkit/permissions/PermissionRemovedExecutor;)V",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getAttachment()Lorg/bukkit/permissions/PermissionAttachment;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getPermissible()Lorg/bukkit/permissions/Permissible;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getPermission()Ljava/lang/String;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getValue()Z",
+        "org.bukkit.permissions.PermissionDefault#FALSE:Lorg/bukkit/permissions/PermissionDefault;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "deny",
+      "observations": {
+        "canvas": {
+          "events": [
+            {
+              "owned": true,
+              "owner": true,
+              "same": true,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": false,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": false,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": false
+              },
+              "later": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": false,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": false,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": false
+              },
+              "observer": [],
+              "result": "added"
+            },
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "later": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "observer": [],
+              "result": "removed"
+            }
+          ]
+        },
+        "rustolia": {
+          "events": [
+            {
+              "owned": true,
+              "owner": true,
+              "same": true,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": false,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": false,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": false
+              },
+              "later": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": false,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": false,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": false
+              },
+              "observer": [],
+              "result": "added"
+            },
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "later": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "observer": [],
+              "result": "removed"
+            }
+          ]
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6295b49604de73104fa69baade077cd20d90ea0b5a165e3d81dff5e313cfd6e2",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T15:17:45.871549+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "permission.stacked",
+      "driver": "permission",
+      "harness": "d95056a606f0659ae43857c996004fa610bbee6d9b49cde350a709ffa262ffe5",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.permissions.Permissible#addAttachment(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;Z)Lorg/bukkit/permissions/PermissionAttachment;",
+        "org.bukkit.permissions.Permissible#getEffectivePermissions()Ljava/util/Set;",
+        "org.bukkit.permissions.Permissible#hasPermission(Ljava/lang/String;)Z",
+        "org.bukkit.permissions.Permissible#hasPermission(Lorg/bukkit/permissions/Permission;)Z",
+        "org.bukkit.permissions.Permissible#isPermissionSet(Ljava/lang/String;)Z",
+        "org.bukkit.permissions.Permissible#isPermissionSet(Lorg/bukkit/permissions/Permission;)Z",
+        "org.bukkit.permissions.Permission#<init>(Ljava/lang/String;Lorg/bukkit/permissions/PermissionDefault;)V",
+        "org.bukkit.permissions.PermissionAttachment#getPermissible()Lorg/bukkit/permissions/Permissible;",
+        "org.bukkit.permissions.PermissionAttachment#getPermissions()Ljava/util/Map;",
+        "org.bukkit.permissions.PermissionAttachment#getPlugin()Lorg/bukkit/plugin/Plugin;",
+        "org.bukkit.permissions.PermissionAttachment#getRemovalCallback()Lorg/bukkit/permissions/PermissionRemovedExecutor;",
+        "org.bukkit.permissions.PermissionAttachment#remove()Z",
+        "org.bukkit.permissions.PermissionAttachment#setRemovalCallback(Lorg/bukkit/permissions/PermissionRemovedExecutor;)V",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getAttachment()Lorg/bukkit/permissions/PermissionAttachment;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getPermissible()Lorg/bukkit/permissions/Permissible;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getPermission()Ljava/lang/String;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getValue()Z",
+        "org.bukkit.permissions.PermissionDefault#FALSE:Lorg/bukkit/permissions/PermissionDefault;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "stacked",
+      "observations": {
+        "canvas": {
+          "events": [
+            {
+              "owned": true,
+              "owner": true,
+              "same": true,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": false,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": false,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": false
+              },
+              "later": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": false,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": false,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": false
+              },
+              "observer": [],
+              "result": "added"
+            },
+            {
+              "actor": [
+                "yes"
+              ],
+              "immediate": {
+                "attachment": "prior",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "later": {
+                "attachment": "prior",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "observer": [],
+              "result": "true"
+            }
+          ]
+        },
+        "rustolia": {
+          "events": [
+            {
+              "owned": true,
+              "owner": true,
+              "same": true,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": false,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": false,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": false
+              },
+              "later": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": false,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": false,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": false
+              },
+              "observer": [],
+              "result": "added"
+            },
+            {
+              "actor": [
+                "yes"
+              ],
+              "immediate": {
+                "attachment": "prior",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "later": {
+                "attachment": "prior",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": false,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "observer": [],
+              "result": "true"
+            }
+          ]
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6295b49604de73104fa69baade077cd20d90ea0b5a165e3d81dff5e313cfd6e2",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T15:19:23.531559+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "permission.duplicate",
+      "driver": "permission",
+      "harness": "d95056a606f0659ae43857c996004fa610bbee6d9b49cde350a709ffa262ffe5",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.permissions.Permissible#addAttachment(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;Z)Lorg/bukkit/permissions/PermissionAttachment;",
+        "org.bukkit.permissions.Permissible#getEffectivePermissions()Ljava/util/Set;",
+        "org.bukkit.permissions.Permissible#hasPermission(Ljava/lang/String;)Z",
+        "org.bukkit.permissions.Permissible#hasPermission(Lorg/bukkit/permissions/Permission;)Z",
+        "org.bukkit.permissions.Permissible#isPermissionSet(Ljava/lang/String;)Z",
+        "org.bukkit.permissions.Permissible#isPermissionSet(Lorg/bukkit/permissions/Permission;)Z",
+        "org.bukkit.permissions.Permission#<init>(Ljava/lang/String;Lorg/bukkit/permissions/PermissionDefault;)V",
+        "org.bukkit.permissions.PermissionAttachment#getPermissible()Lorg/bukkit/permissions/Permissible;",
+        "org.bukkit.permissions.PermissionAttachment#getPermissions()Ljava/util/Map;",
+        "org.bukkit.permissions.PermissionAttachment#getPlugin()Lorg/bukkit/plugin/Plugin;",
+        "org.bukkit.permissions.PermissionAttachment#getRemovalCallback()Lorg/bukkit/permissions/PermissionRemovedExecutor;",
+        "org.bukkit.permissions.PermissionAttachment#remove()Z",
+        "org.bukkit.permissions.PermissionAttachment#setRemovalCallback(Lorg/bukkit/permissions/PermissionRemovedExecutor;)V",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getAttachment()Lorg/bukkit/permissions/PermissionAttachment;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getPermissible()Lorg/bukkit/permissions/Permissible;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getPermission()Ljava/lang/String;",
+        "org.bukkit.permissions.PermissionAttachmentInfo#getValue()Z",
+        "org.bukkit.permissions.PermissionDefault#FALSE:Lorg/bukkit/permissions/PermissionDefault;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "duplicate",
+      "observations": {
+        "canvas": {
+          "events": [
+            {
+              "owned": true,
+              "owner": true,
+              "same": true,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": [
+                "yes"
+              ],
+              "immediate": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "later": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "observer": [],
+              "result": "added"
+            },
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "later": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "observer": [],
+              "result": "true"
+            },
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "later": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "observer": [],
+              "result": "false"
+            }
+          ]
+        },
+        "rustolia": {
+          "events": [
+            {
+              "owned": true,
+              "owner": true,
+              "same": true,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": [
+                "yes"
+              ],
+              "immediate": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "later": {
+                "attachment": "selected",
+                "count": 1,
+                "effective": true,
+                "info_player": true,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": true,
+                "object_set": true,
+                "owner": true,
+                "player": true,
+                "set": true,
+                "string": true
+              },
+              "observer": [],
+              "result": "added"
+            },
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "later": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "observer": [],
+              "result": "true"
+            },
+            {
+              "actor": [
+                "no"
+              ],
+              "immediate": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "later": {
+                "attachment": "none",
+                "count": 0,
+                "effective": null,
+                "info_player": false,
+                "isolated": true,
+                "listener": true,
+                "mapped": true,
+                "object": false,
+                "object_set": false,
+                "owner": true,
+                "player": true,
+                "set": false,
+                "string": false
+              },
+              "observer": [],
+              "result": "false"
+            }
+          ]
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6295b49604de73104fa69baade077cd20d90ea0b5a165e3d81dff5e313cfd6e2",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T15:21:01.142273+00:00"
     }
   ],
   "schema": 1
