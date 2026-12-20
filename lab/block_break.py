@@ -42,3 +42,56 @@ def validate(observations, mode):
 def execute(bundle, work, mode, accept_eula):
     from servers.run import run_pair
     return run_pair(bundle, work, mode, accept_eula)
+
+
+def report_fields(record):
+    """Summarize client, world and listener evidence without diagnosing the cause."""
+    cancel = record["mode"] == "cancel"
+    action = "after BlockBreakEvent cancellation" if cancel else "after an uncancelled BlockBreakEvent"
+    expected = record["observations"]["canvas"]
+    actual = record["observations"]["rustolia"]
+    rows = []
+    impact = []
+    title = None
+    for key, label, subject in (("actor", "Alice's client", "The mining client"),
+                                ("observer", "Bob's client", "The observing client"),
+                                ("world", "Bukkit world", "The Bukkit world")):
+        left, right = expected[key], actual[key]
+        if left != right:
+            title = title or f"{subject} reports {right} {action}"
+            impact.append(f"{label} reports `{right}` on Rustolia and `{left}` on Canvas {action}.")
+            right = f"**`{right}`**"
+        else:
+            right = f"`{right}`"
+        rows.append(f"| {label} | `{left}` | {right} |")
+
+    left, right = expected["events"], actual["events"]
+    rows.append(f"| Listener callbacks | {len(left)} | {len(right)} |")
+    if left != right:
+        # Show the first divergence even if the two sequences have equal lengths.
+        i = next((i for i, pair in enumerate(zip(left, right)) if pair[0] != pair[1]),
+                 min(len(left), len(right)))
+
+        def describe(events):
+            if i == len(events):
+                return "No callback"
+            e = events[i]
+            cancelled = "cancelled" if e["cancelled"] else "active"
+            owned = "owning region" if e["owned"] else "outside owning region"
+            return f"`{e['priority']}` · {e['player']} · `{e['material']}` · {cancelled} · {owned}"
+
+        rows.append(f"| Callback {i + 1} | {describe(left)} | {describe(right)} |")
+        title = title or f"BlockBreakEvent listener delivery differs in the {record['mode']} scenario"
+        impact.append(f"The plugin first observes a difference at callback {i + 1} "
+                      f"in the `{record['case']}` scenario.")
+
+    behavior = ("Cancel the event at `NORMAL` with `setCancelled(true)`."
+                if cancel else "Leave the event uncancelled.")
+    steps = [
+        "1. Load RustoliaProbe on each clean server. Connect Alice and Bob in creative mode.",
+        "2. Observe `BlockBreakEvent` at every priority, including a second `HIGH` listener "
+        "with `ignoreCancelled = true`. " + behavior,
+        "3. Have Alice break a stone block while Bob watches the same block.",
+        "4. Compare the callbacks, the final block state on both clients and the Bukkit read on the owning region.",
+    ]
+    return dict(title=title, impact=" ".join(impact), rows="\n".join(rows), steps="\n".join(steps))

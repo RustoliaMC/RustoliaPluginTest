@@ -154,26 +154,20 @@ def draft(db, case_id, revision):
         raise ValueError("A confirmed difference at that exact revision is required")
     r = matches[-1]
     validate_record(r)
-    root = "https://github.com/RustoliaMC/RustoliaPluginTest"
     path = state_path() / "drafts" / f"{case_id}-{revision}.md"
     if path.exists():
         raise ValueError(f"Review existing draft at {path}")
-    lines = [
-        f"## Java plugin incompatibility in `{case_id}`", "",
-        f"- Rustolia `{revision}`",
-        f"- Canvas `{r['canvas']}` on Minecraft {BASE['minecraft']}",
-        f"- [Reproduction source]({root}/tree/{r['harness']})",
-        f"- Identical probe SHA-256 `{r['probe']}`",
-        f"- Reproduced in {r['trials']} consecutive paired trials", "",
-        "## Reproduce", "",
-        f"Follow the [paired build instructions]({root}/blob/{r['harness']}/servers/README.md) "
-        "at the specified revisions, then run the scenario in the prepared Linux environment.", "",
-        "```sh", f'python3 lab.py run {case_id} --bundle "$BUNDLE" --accept-eula', "```", "",
-        "## Observations", "",
-        "Canvas provides the reference. Rustolia used the same Java plugin and player inputs.", "",
-        "```json", json.dumps(r["observations"], indent=2), "```", "",
-    ]
-    save(path, "\n".join(lines))
+    template = (ROOT / "templates/rustolia-bug.md").read_text("utf8")
+    body = template.format(
+        **driver(r).report_fields(r),
+        source="https://github.com/RustoliaMC/RustoliaPluginTest",
+        case_id=case_id, rustolia=revision, canvas=r["canvas"], harness=r["harness"],
+        trials=r["trials"], probe=r["probe"], date=r["verified_at"][:10],
+        minecraft=BASE["minecraft"], protocol=BASE["protocol"],
+        members="\n".join(f"- `{key}`" for key in r["members"]),
+        observations=json.dumps(r["observations"], indent=2),
+    )
+    save(path, body)
     return path
 
 

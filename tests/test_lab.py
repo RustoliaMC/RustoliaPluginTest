@@ -103,9 +103,39 @@ class LocalLab(unittest.TestCase):
         self.assertIn("issues/42", (self.folder / "README.md").read_text("utf8"))
         with patch("lab.evidence.state_path", return_value=self.folder):
             report = evidence.draft(self.db, "block-break.cancel", "a" * 40)
-            self.assertNotIn("private diagnostic", report.read_text("utf8"))
+            body = report.read_text("utf8")
+            self.assertNotIn("private diagnostic", body)
+            self.assertIn("[Java API] The mining client reports air after BlockBreakEvent cancellation", body)
+            self.assertIn("| Alice's client | `stone` | **`air`** |", body)
+            self.assertIn("3 consecutive paired trials", body)
+            self.assertIn("python3 lab.py run block-break.cancel", body)
+            self.assertIn(f"/blob/{result['harness']}/scenarios/block-break.cancel.json", body)
+            self.assertIn(result["canvas"], body)
+            self.assertIn(result["probe"], body)
+            self.assertIn("setCancelled(Z)V", body)
+            self.assertNotIn(str(self.folder), body)
+            self.assertEqual(json.loads(body.split("```json")[1].split("```")[0]), result["observations"])
             with self.assertRaisesRegex(ValueError, "existing draft"):
                 evidence.draft(self.db, "block-break.cancel", "a" * 40)
+
+    def test_issue_identifies_changed_or_missing_callbacks_without_client_drift(self):
+        for missing in (False, True):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory(dir=self.folder) as directory:
+                events = block_break.expected("allow")["events"]
+                if missing:
+                    events.pop()
+                else:
+                    events[-1]["owned"] = False
+                for _ in range(3):
+                    rid = self.trial(change={"events": events})
+                evidence.verify(self.db, rid)
+                with patch("lab.evidence.state_path", return_value=Path(directory)):
+                    body = evidence.draft(self.db, "block-break.allow", "a" * 40).read_text("utf8")
+                self.assertIn("Callback 7", body)
+                self.assertIn("No callback" if missing else "outside owning region", body)
+                self.assertIn("Leave the event uncancelled", body)
+                self.assertNotIn("setCancelled(true)", body)
+                self.assertIn("BlockBreakEvent listener delivery differs", body)
 
     def test_match_never_produces_a_bug_draft(self):
         self.trial()

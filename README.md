@@ -2,7 +2,7 @@
 
 Can a Java plugin built for Canvas run unchanged on Rustolia? This project compares the same plugin JAR on both servers and records what the plugin and two players observe. It covers the public Java plugin API. NMS, CraftBukkit internals and native Rust or WASM plugins are outside the scope.
 
-**[Verified results](results/README.md)** · [Scenario definitions](scenarios/) · [Runbook](docs/agent.md) · [Server builds](servers/README.md)
+**[Verified results](results/README.md)** · [Scenario definitions](scenarios/) · [Runbook](docs/agent.md) · [Server builds](servers/README.md) · [Rustolia bug report template](templates/rustolia-bug.md)
 
 ## What gets tested
 
