@@ -340,14 +340,21 @@ class Controller {
     return view
   }
 
-  async changeMode () {
-    if (this.bots.length !== 2) throw new Error('Join first')
+  async changeMode ({ x, y, z, material }) {
+    if (this.bots.length !== 2 || ![x, y, z].every(Number.isSafeInteger) ||
+        material !== 'stone') throw new Error('Invalid game mode fixture')
     const [actor, observer] = this.bots
+    const target = new Vec3(x, y, z)
     const modes = ['survival', 'creative', 'adventure', 'spectator']
     const named = value => typeof value === 'number' ? modes[value] : value
     const observed = () => named(observer.players.Alice?.gamemode)
-    await this.waitUntil(() => actor.quickBarSlot === 0 && actor.game.gameMode === 'creative' &&
-      observer.game.gameMode === 'creative' && observed() === 'creative', 15000, 'Initial game modes missing')
+    await this.waitUntil(() => actor.quickBarSlot === 0 && observed() === 'creative' &&
+      actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.6 &&
+      observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.6 &&
+      this.bots.every(bot => bot.game.gameMode === 'creative' && bot.blockAt(target)?.name === 'stone'),
+    15000, 'Initial game modes or platform missing')
+    await this.sleep(200)
+    this.check()
     const read = () => {
       const value = { actor: actor.game.gameMode, observer: observed(), bob: observer.game.gameMode }
       if (Object.values(value).some(v => !modes.includes(v))) throw new Error('Missing game mode in player list')
@@ -472,7 +479,7 @@ class Controller {
         case 'join': result = await this.join(message.port); break
           case 'disconnect': result = await this.disconnectAlice(message); break
           case 'drop': result = await this.dropItem(message); break
-          case 'change-mode': result = await this.changeMode(); break
+          case 'change-mode': result = await this.changeMode(message); break
         case 'break': result = await this.breakBlock(message); break
         case 'break-write': result = await this.breakBlock(message, [-1, 1, 2, 4]); break
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break

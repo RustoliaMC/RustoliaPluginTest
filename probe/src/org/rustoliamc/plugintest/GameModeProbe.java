@@ -14,7 +14,7 @@ import org.bukkit.event.player.PlayerItemHeldEvent;
 /** A real slot change requests a game mode change on the player's scheduler. */
 final class GameModeProbe implements Listener {
     private static final Set<String> MODES = Set.of("mode_allow", "mode_cancel", "mode_same", "mode_adventure");
-    private record Session(Player actor, String run, String mode, AtomicBoolean triggered) {}
+    private record Session(Player actor, String run, String mode, AtomicBoolean triggered, AtomicBoolean inCall) {}
     private final RustoliaProbe plugin;
     private volatile Session active;
 
@@ -34,7 +34,7 @@ final class GameModeProbe implements Listener {
         if (player.getGameMode() != GameMode.CREATIVE || player.getInventory().getHeldItemSlot() != 0) {
             throw new IllegalStateException("Expected a fresh creative player in slot zero");
         }
-        active = new Session(player, run, mode, new AtomicBoolean());
+        active = new Session(player, run, mode, new AtomicBoolean(), new AtomicBoolean());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -53,7 +53,12 @@ final class GameModeProbe implements Listener {
                 case "mode_adventure" -> GameMode.ADVENTURE;
                 default -> GameMode.SURVIVAL;
             };
-            session.actor.setGameMode(proposed);
+            session.inCall.set(true);
+            try {
+                session.actor.setGameMode(proposed);
+            } finally {
+                session.inCall.set(false);
+            }
             plugin.emit("\"type\":\"mode_applied\",\"run\":\"%s\",\"current\":\"%s\"", session.run,
                 session.actor.getGameMode().name());
             return true;
@@ -82,10 +87,11 @@ final class GameModeProbe implements Listener {
             if (!player.getUniqueId().equals(session.actor.getUniqueId())) return;
             if (session.mode.equals("mode_cancel") && priority.equals("NORMAL")) event.setCancelled(true);
             plugin.emit("\"type\":\"mode_event\",\"run\":\"%s\",\"priority\":\"%s\",\"current\":\"%s\","
-                + "\"proposed\":\"%s\",\"cause\":\"%s\",\"cancelled\":%b,\"owned\":%b,\"handlers\":%b",
+                + "\"proposed\":\"%s\",\"cause\":\"%s\",\"cancelled\":%b,\"owned\":%b,"
+                + "\"handlers\":%b,\"during_call\":%b",
                 session.run, priority, player.getGameMode().name(), event.getNewGameMode().name(),
                 event.getCause().name(), event.isCancelled(), Bukkit.isOwnedByCurrentRegion(player),
-                event.getHandlers() == PlayerGameModeChangeEvent.getHandlerList());
+                event.getHandlers() == PlayerGameModeChangeEvent.getHandlerList(), session.inCall.get());
         } catch (RuntimeException | LinkageError e) {
             plugin.failed(session.run, e);
         }

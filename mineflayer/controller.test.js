@@ -64,11 +64,25 @@ for (const [name, code] of [['creative', 1], ['survival', 0], ['adventure', 2]])
       actor.game.gameMode = name
       observer.players.Alice.gamemode = code
     }
-    const reply = await controller.request(request('change-mode'))
+    const reply = await controller.request(request('change-mode', target))
     assert.deepEqual(reply.result, { actor: name, observer: name, bob: 'creative' })
     assert.equal(actor.quickBarSlot, 1)
   })
 }
+
+test('require the game mode platform before changing slots', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  actor.quickBarSlot = 0
+  observer.players = { Alice: { gamemode: 1 } }
+  observer.block = 'air'
+  controller.waitUntil = async predicate => {
+    assert.equal(predicate(), false)
+    observer.block = 'stone'
+    assert.equal(predicate(), true)
+  }
+  actor.setQuickBarSlot = slot => { actor.quickBarSlot = slot }
+  assert.equal((await controller.request(request('change-mode', target))).ok, true)
+})
 
 for (const mode of ['allow', 'stack', 'cancel', 'replace']) {
   test(`drop key debits the local stack before the server can correct it, mode=${mode}`, async () => {

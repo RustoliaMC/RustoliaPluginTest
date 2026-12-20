@@ -18,7 +18,7 @@ def expected(mode):
             if cancel and phase == "HIGH_IGNORE":
                 continue
             events.append(dict(priority=phase, current="CREATIVE", proposed=target, cause="PLUGIN",
-                               cancelled=cancel and phase != "LOWEST", owned=True, handlers=True))
+                               cancelled=cancel and phase != "LOWEST", owned=True, handlers=True, during_call=True))
     return dict(events=events, applied=current, later=current, flight=current == "CREATIVE", flying=False,
                 actor=current.lower(), observer=current.lower(), bob="creative")
 

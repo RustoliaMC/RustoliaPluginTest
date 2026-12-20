@@ -29,6 +29,9 @@ class GameMode(unittest.TestCase):
         self.assertEqual(game_mode.validate(dict(canvas=ref, rustolia=wrong), "same"), "difference")
         with self.assertRaisesRegex(ValueError, "control"):
             game_mode.validate(dict(canvas=wrong, rustolia=ref), "same")
+        delayed = deepcopy(changed)
+        delayed["events"][0]["during_call"] = False
+        self.assertEqual(game_mode.validate(dict(canvas=changed, rustolia=delayed), "allow"), "difference")
         for k, v in (("cause", "private"), ("priority", "x"), ("owned", 1), ("unexpected", "path")):
             candidate = deepcopy(changed)
             candidate["events"][0][k] = v
@@ -46,7 +49,8 @@ class GameMode(unittest.TestCase):
             for n, slot in ((1, 1), (0, 1), (2, 1), (1, 0)):
                 server.receive.side_effect = lines + [request] * n + ["RPT " + json.dumps(dict(**final, slot=slot))]
                 if n == 1 and slot == 1:
-                    self.assertEqual(observe_mode(server, bots, "a"), ref)
+                    self.assertEqual(observe_mode(server, bots, "a", dict(x=1)), ref)
+                    bots.request.assert_called_with("change-mode", 30, x=1)
                 else:
                     with self.assertRaises(RuntimeError):
-                        observe_mode(server, bots, "a")
+                        observe_mode(server, bots, "a", dict(x=1))

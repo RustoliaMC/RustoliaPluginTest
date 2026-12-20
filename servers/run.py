@@ -237,8 +237,8 @@ def observe_drop(server, bots, run, target, mode):
                         clients=view["clients"], same_entities=view["same_entities"])
 
 
-def observe_mode(server, bots, run):
-    view = bots.request("change-mode", 30)
+def observe_mode(server, bots, run, target):
+    view = bots.request("change-mode", 30, **target)
     server.send(f"rpt inspect {run}")
     events, applied = [], []
     deadline = monotonic() + 30
@@ -247,7 +247,7 @@ def observe_mode(server, bots, run):
         if not item or item.get("run") != run:
             continue
         if item["type"] == "mode_event":
-            keys = ("priority", "current", "proposed", "cause", "cancelled", "owned", "handlers")
+            keys = ("priority", "current", "proposed", "cause", "cancelled", "owned", "handlers", "during_call")
             events.append({k: item[k] for k in keys})
         elif item["type"] == "mode_applied":
             applied.append(item["current"])
@@ -280,7 +280,7 @@ def observe(server, bots, mode, run):
     if mode in DROP_MODES:
         return observe_drop(server, bots, run, target, mode)
     if mode in GAME_MODES:
-        return observe_mode(server, bots, run)
+        return observe_mode(server, bots, run, target)
     if mode in SNEAK_MODES:
         return observe_sneak(server, bots, run, target)
     place = mode in PLACE_MODES
