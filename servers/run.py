@@ -64,9 +64,12 @@ STORAGE_MODES = ("storage_merge", "storage_full", "storage_remove", "storage_any
                  "storage_material", "storage_slot", "storage_clear", "storage_lookup",
                  "storage_assign", "storage_limit", "storage_invalid", "storage_nullfirst", "storage_nullarray",
                  "storage_contents", "storage_blank", "storage_one", "storage_equipment")
+VIEW_WRITE_MODES = ("viewwrite_selected", "viewwrite_inactive", "viewwrite_storage", "viewwrite_offhand",
+                    "viewwrite_clear", "viewwrite_empty", "viewwrite_open", "viewwrite_opendirect",
+                    "viewwrite_rename", "viewwrite_property", "viewwrite_direct")
 SEEDED_MODES = (*HAND_MODES, *CHANCE_MODES, *PERSONAL_MODES)
 READBACK_MODES = (*INFO_MODES, *ARMOR_MODES, *EXTRA_MODES, *SEEDED_MODES)
-INVENTORY_MODES = (*STORAGE_MODES, *INDEX_WRITE_MODES, *READBACK_MODES)
+INVENTORY_MODES = (*STORAGE_MODES, *INDEX_WRITE_MODES, *READBACK_MODES, *VIEW_WRITE_MODES)
 PERMISSION_MODES = ("perm_grant", "perm_deny", "perm_string", "perm_object", "perm_stacked", "perm_duplicate")
 VISIBILITY_MODES = ("vis_player", "vis_entity", "vis_repeat", "vis_tab", "vis_hidden")
 MENDING_MODES = ("mend_bypass", "mend_allow", "mend_direct", "mend_cancel")
@@ -620,7 +623,7 @@ def observe_storage(server, bots, run, target, mode):
     from lab import extra, inventory_info, player_storage, storage_write
     indexed = mode in INDEX_WRITE_MODES
     armor = mode in ARMOR_MODES
-    if mode in SEEDED_MODES:
+    if mode in SEEDED_MODES or mode in VIEW_WRITE_MODES:
         before = player_storage.initial("contents")
     elif mode in EXTRA_MODES:
         before = extra.initial(mode.removeprefix("extra_"))

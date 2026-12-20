@@ -124,6 +124,13 @@ occupied slots. These cases leave compiler-generated bridge descriptors
 unassigned. In `storage.equipment`, clear the disposable player's
 equipment and check the selected stack, offhand and other storage.
 
+The `viewwrite.*` cases change one raw slot on the personal survival
+view. Compare indexed storage and offhand contents in two player tasks
+with the actor's inventory and the observer's view of both hands.
+Separate cases try to reopen the personal view, set a legacy title or
+update a furnace property on the crafting menu. These cases check the
+outcome and player inventory. They do not assert menu packets or events.
+
 The `personal.*` cases inspect the survival player's own crafting
 view after a natural hotbar change. Compare inventory identity, sizes,
 menu presence, raw slot mapping, conversions, slot types and items in
