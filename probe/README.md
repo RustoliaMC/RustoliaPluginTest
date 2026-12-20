@@ -153,6 +153,11 @@ saddle have no visible slots in the player menu. The pinned client
 maps updates for inventory indices 41 and 42 into window slots 41 and
 42, so its hotbar is unreliable for those writes. Include exceptions
 from overlong arrays and writes just outside the player inventory.
+The additional indexed offhand control, EquipmentSlot writes and
+null-padded arrays use indexed reads and getExtraContents for
+confirmation. This isolates each write from empty equipment slot
+getter behavior. The original cases still compare both sets of
+equipment getters.
 
 The `hotbar.*` cases start with a natural selection from slot 0 to 1.
 Wait for the actor and observer to agree before requesting a selection

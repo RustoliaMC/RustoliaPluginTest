@@ -49,7 +49,10 @@ CHANCE_MODES = ("chance_named", "chance_slots", "chance_legacy",
 HAND_MODES = ("hands_watch", "hands_inventory", "hands_equipment", "hands_slots", "hands_quiet",
               "hands_audible", "hands_silent", "hands_normal", "hands_legacy", "hands_old")
 EXTRA_MODES = ("extra_blank", "extra_read", "extra_single", "extra_reset", "extra_full", "extra_long",
-               "extra_body", "extra_saddle", "extra_lower", "extra_upper")
+               "extra_body", "extra_saddle", "extra_lower", "extra_upper",
+               "extra_index_off", "extra_player_off", "extra_player_body", "extra_player_saddle",
+               "extra_equipment_off", "extra_equipment_body", "extra_equipment_saddle",
+               "extra_padpair", "extra_padfull", "extra_emptyfull")
 ARMOR_MODES = ("armor_empty", "armor_index", "armor_named", "armor_wear", "armor_quiet", "armor_slots",
                "armor_equip", "armor_silent", "armor_array", "armor_outfit", "armor_namedfalse", "armor_slotfalse")
 INFO_MODES = ("info_owners", "info_viewers", "info_location", "info_limit", "info_lower", "info_negative",

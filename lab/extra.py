@@ -3,7 +3,20 @@ from copy import deepcopy
 
 from . import player_storage as storage
 
+FOCUSED = {
+    "index_off": "Call PlayerInventory.setItem with index 40 and two diamonds.",
+    "player_off": "Call PlayerInventory.setItem with OFF_HAND and two diamonds.",
+    "player_body": "Call PlayerInventory.setItem with BODY and two diamonds.",
+    "player_saddle": "Call PlayerInventory.setItem with SADDLE and three sticks.",
+    "equipment_off": "Call EntityEquipment.setItem with OFF_HAND and two diamonds.",
+    "equipment_body": "Call EntityEquipment.setItem with BODY and two diamonds.",
+    "equipment_saddle": "Call EntityEquipment.setItem with SADDLE and three sticks.",
+    "padpair": "Pass two entries to setExtraContents, five sticks and null.",
+    "padfull": "Pass three entries to setExtraContents, five sticks and two nulls.",
+    "emptyfull": "Pass an array of three null entries to setExtraContents.",
+}
 STEPS = {
+    **FOCUSED,
     "blank": "Leave all three extra slots empty.",
     "read": "Inspect the offhand with empty body and saddle slots.",
     "single": "Call setExtraContents with five sticks in the only array entry.",
@@ -23,23 +36,30 @@ ERRORS = ("array_bounds", "bounds", "invalid", "unsupported", "missing")
 def initial(mode):
     if mode not in STEPS:
         raise ValueError("Unexpected extra slot mode")
-    return dict(storage={}, off="diamond x4" if mode in ("read", "single", "long", "reset") else "air")
+    seeded = ("read", "single", "long", "reset", "padpair", "padfull", "emptyfull")
+    return dict(storage={}, off="diamond x4" if mode in seeded else "air")
 
 
 def expected(mode):
     before = initial(mode)
+    target = mode.rsplit("_", 1)[-1]
     occupied = {
+        "off": ["diamond x2", "null", "null"],
+        "padpair": ["stick x5", "null", "null"],
+        "padfull": ["stick x5", "null", "null"],
         "read": ["diamond x4", "null", "null"],
         "single": ["stick x5", "null", "null"],
         "full": ["stick x5", "diamond x2", "stick x3"],
         "body": ["null", "diamond x2", "null"],
         "saddle": ["null", "null", "stick x3"],
         "long": ["diamond x4", "null", "null"],
-    }.get(mode, ["null"] * 3)
+    }.get(target, ["null"] * 3)
     equipment = ["air" if item == "null" else item for item in occupied]
     off = equipment[0]
     after = dict(storage={}, off=off)
-    value = dict(indexed=occupied, extra=occupied.copy(), inventory=equipment, equipment=equipment.copy(), offhand=off)
+    value = dict(indexed=occupied, extra=occupied.copy())
+    if mode not in FOCUSED:
+        value.update(inventory=equipment, equipment=equipment.copy(), offhand=off)
     action = "read" if mode in READS else {
         "lower": "array_bounds", "upper": "array_bounds", "long": "invalid"
     }.get(mode, "accepted")
@@ -51,11 +71,14 @@ def _reading(x):
     return x in ERRORS or storage._item(x)
 
 
-def _value(value):
-    if (not isinstance(value, dict) or value.keys() != {"indexed", "extra", "inventory", "equipment", "offhand"}
-            or not _reading(value["offhand"])):
+def _value(value, mode):
+    groups = ("indexed",) if mode in FOCUSED else ("indexed", "inventory", "equipment")
+    keys = {*groups, "extra"}
+    if mode not in FOCUSED:
+        keys.add("offhand")
+    if not isinstance(value, dict) or value.keys() != keys or ("offhand" in keys and not _reading(value["offhand"])):
         return False
-    for name in ("indexed", "inventory", "equipment"):
+    for name in groups:
         items = value[name]
         if not isinstance(items, list) or len(items) != 3 or not all(_reading(item) for item in items):
             return False
@@ -77,7 +100,7 @@ def validate(observations, mode):
         result = side["result"]
         actions = ("read",) if mode in READS else ("accepted", *ERRORS)
         if (not isinstance(result, dict) or result.keys() != {"action", "value"} or result["action"] not in actions
-                or not _value(result["value"]) or not _value(side["readback"])):
+                or not _value(result["value"], mode) or not _value(side["readback"], mode)):
             raise ValueError("Invalid extra slot readback")
     if observations["canvas"] != ref:
         raise ValueError("Canvas extra slot control failed")
@@ -101,6 +124,7 @@ def report_fields(record):
                     "1. " + setup + " Have another player watch.",
                     "2. Select slot 1 from slot 0. Use a player task after the event.",
                     "3. " + STEPS[mode],
-                    "4. Compare indices 40 to 42, extra contents and equipment. Repeat in a later task.",
+                    ("4. Compare indices 40 to 42 and extra contents. Repeat in a later task." if mode in FOCUSED else
+                     "4. Compare indices 40 to 42, extra contents and equipment. Repeat in a later task."),
                     "5. Inspect both hands from each client."
                 ]))

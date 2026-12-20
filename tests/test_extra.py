@@ -17,12 +17,33 @@ class ExtraTest(unittest.TestCase):
             self.assertEqual(ref["actor_off"], ref["observer_off"])
             self.assertEqual(ref["later"]["off"], ref["observer_off"])
             wrong = deepcopy(ref)
-            wrong["readback"]["equipment"][2] = "missing"
+            wrong["readback"]["indexed" if mode in extra.FOCUSED else "equipment"][2] = "missing"
             pair = dict(canvas=ref, rustolia=wrong)
             self.assertEqual(extra.validate(pair, mode), "difference")
             self.assertIn("readback", extra.report_fields(dict(mode=mode, observations=pair))["rows"])
             with self.assertRaisesRegex(ValueError, "control"):
                 extra.validate(dict(canvas=wrong, rustolia=ref), mode)
+
+    def test_indexed_confirmation_is_separate_from_slot_getters(self):
+        for mode in extra.FOCUSED:
+            ref = extra.expected(mode)
+            self.assertEqual(ref["result"]["action"], "accepted")
+            self.assertEqual(set(ref["readback"]), {"indexed", "extra"})
+            if mode.endswith("_off"):
+                self.assertEqual(ref["observer_off"], "diamond x2")
+            elif mode.startswith("pad") or mode == "emptyfull":
+                self.assertEqual(ref["before"]["off"], "diamond x4")
+                self.assertEqual(ref["actor_off"], "air" if mode == "emptyfull" else "stick x5")
+            else:
+                self.assertEqual(ref["readback"]["extra"], extra.expected(mode.split("_")[1])["readback"]["extra"])
+            for wrong in ({"indexed": [], "extra": []}, {"indexed": ["null"] * 3},
+                          extra.expected("blank")["readback"], {"indexed": ["null"] * 3, "extra": ["trace"]}):
+                with self.assertRaises(ValueError):
+                    extra.validate(dict(canvas=ref, rustolia=dict(ref, readback=wrong)), mode)
+        broad = extra.expected("blank")
+        with self.assertRaises(ValueError):
+            extra.validate(dict(canvas=broad, rustolia=dict(broad, readback=extra.expected("emptyfull")["readback"])),
+                           "blank")
 
     def test_slot_order_and_rejection(self):
         self.assertEqual(extra.expected("blank")["readback"]["indexed"], ["null"] * 3)
