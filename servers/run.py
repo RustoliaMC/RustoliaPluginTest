@@ -42,6 +42,8 @@ POTION_MODES = ("potion_add", "potion_cancel", "potion_remove", "potion_veto",
 SPEED_MODES = tuple(mode.replace("potion_", "potion_speed_") for mode in POTION_MODES)
 INDEX_WRITE_MODES = ("writes_single", "writes_forward", "writes_reverse", "writes_repeat", "writes_split",
                      "writes_light", "writes_paced", "writes_empty")
+EXTRA_MODES = ("extra_blank", "extra_read", "extra_single", "extra_reset", "extra_full", "extra_long",
+               "extra_body", "extra_saddle", "extra_lower", "extra_upper")
 ARMOR_MODES = ("armor_empty", "armor_index", "armor_named", "armor_wear", "armor_quiet", "armor_slots",
                "armor_equip", "armor_silent", "armor_array", "armor_outfit", "armor_namedfalse", "armor_slotfalse")
 INFO_MODES = ("info_owners", "info_viewers", "info_location", "info_limit", "info_lower", "info_negative",
@@ -68,7 +70,7 @@ MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *HOTBAR_MODES, *SW
          *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES,
          *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES, *SPEED_MODES,
          "scheduled_slot", "scheduled_empty", "scheduled_index", "empty_hands", *PERMISSION_MODES, *STORAGE_MODES,
-         *INDEX_WRITE_MODES, *INFO_MODES, *ARMOR_MODES)
+         *INDEX_WRITE_MODES, *INFO_MODES, *ARMOR_MODES, *EXTRA_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -595,10 +597,12 @@ def observe_permission(server, bots, run, target, mode):
 
 
 def observe_storage(server, bots, run, target, mode):
-    from lab import inventory_info, player_storage, storage_write
+    from lab import extra, inventory_info, player_storage, storage_write
     indexed = mode in INDEX_WRITE_MODES
     armor = mode in ARMOR_MODES
-    if armor:
+    if mode in EXTRA_MODES:
+        before = extra.initial(mode.removeprefix("extra_"))
+    elif armor:
         before = player_storage.initial("blank")
     elif indexed:
         before = storage_write.initial()
@@ -612,6 +616,10 @@ def observe_storage(server, bots, run, target, mode):
     view = bots.request("storage", 30, **target, before=before, **timing)
     server.send(f"rpt inspect {run}")
     result = {k: view[k] for k in ("actor", "actor_hand", "observer", "observer_off")}
+    if mode in EXTRA_MODES:
+        # Mineflayer maps hidden inventory indices 41 and 42 to visible window slots.
+        # Compare storage in Java and use clients only for hand observations here.
+        result["actor_off"] = result.pop("actor")["off"]
     if armor:
         result.update(armor=view["armor"], observer_armor=view["observer_armor"])
     deadline = monotonic() + 30
@@ -626,7 +634,7 @@ def observe_storage(server, bots, run, target, mode):
                 result.update(before=row["before"], immediate=row["after"], result=row["result"])
             else:
                 result["later"] = row["state"]
-                if mode in INFO_MODES or armor:
+                if mode in INFO_MODES or armor or mode in EXTRA_MODES:
                     result["readback"] = row["readback"]
             break
     return storage_write.summarize(result, mode.removeprefix("writes_")) if indexed else result
@@ -740,7 +748,8 @@ def observe(server, bots, mode, run):
         return observe_scheduled_slot(server, bots, run, target, mode != "scheduled_slot", mode == "scheduled_index")
     if mode == "empty_hands":
         return observe_empty_hands(server, bots, run, target)
-    if mode in STORAGE_MODES or mode in INDEX_WRITE_MODES or mode in INFO_MODES or mode in ARMOR_MODES:
+    if (mode in STORAGE_MODES or mode in INDEX_WRITE_MODES or mode in INFO_MODES
+            or mode in ARMOR_MODES or mode in EXTRA_MODES):
         return observe_storage(server, bots, run, target, mode)
     if mode in PERMISSION_MODES:
         return observe_permission(server, bots, run, target, mode)

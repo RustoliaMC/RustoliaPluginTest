@@ -116,6 +116,15 @@ queries, the backing attachment, effective entries, callbacks and a
 direct yes or no message to Alice. Bob must receive neither the node
 nor the message. Repeat each Java read once both clients have settled.
 
+The `extra.*` tests compare the three extra player inventory slots in
+offhand, body and saddle order. Check the array, indices 40–42,
+equipment slots and all 36 storage slots immediately and later via
+Java. Use both Mineflayer clients for hand observations. The body and
+saddle have no visible slots in the player menu. The pinned client
+maps updates for inventory indices 41 and 42 into window slots 41 and
+42, so its hotbar is unreliable for those writes. Include exceptions
+from overlong arrays and writes just outside the player inventory.
+
 The `hotbar.*` cases start with a natural selection from slot 0 to 1.
 Wait for the actor and observer to agree before requesting a selection
 from Java. On the player's scheduler call `setHeldItemSlot` with a valid

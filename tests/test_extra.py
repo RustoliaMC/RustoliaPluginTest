@@ -1,0 +1,69 @@
+from copy import deepcopy
+import json
+import unittest
+from unittest.mock import Mock
+
+from lab import extra
+from servers.run import EXTRA_MODES, observe_storage
+
+
+class ExtraTest(unittest.TestCase):
+    def test_pairs(self):
+        self.assertEqual(set(EXTRA_MODES), {"extra_" + mode for mode in extra.MODES})
+        for mode in extra.MODES:
+            ref = extra.expected(mode)
+            self.assertEqual(extra.validate(dict(canvas=ref, rustolia=ref), mode), "match")
+            self.assertEqual(ref["result"]["value"], ref["readback"])
+            self.assertEqual(ref["actor_off"], ref["observer_off"])
+            self.assertEqual(ref["later"]["off"], ref["observer_off"])
+            wrong = deepcopy(ref)
+            wrong["readback"]["equipment"][2] = "missing"
+            pair = dict(canvas=ref, rustolia=wrong)
+            self.assertEqual(extra.validate(pair, mode), "difference")
+            self.assertIn("readback", extra.report_fields(dict(mode=mode, observations=pair))["rows"])
+            with self.assertRaisesRegex(ValueError, "control"):
+                extra.validate(dict(canvas=wrong, rustolia=ref), mode)
+
+    def test_slot_order_and_rejection(self):
+        self.assertEqual(extra.expected("blank")["readback"]["indexed"], ["null"] * 3)
+        self.assertEqual(extra.expected("blank")["readback"]["inventory"], ["air"] * 3)
+        self.assertEqual(extra.expected("read")["readback"]["extra"], ["diamond x4", "null", "null"])
+        self.assertEqual(extra.expected("full")["readback"]["extra"], ["stick x5", "diamond x2", "stick x3"])
+        self.assertEqual(extra.expected("body")["readback"]["indexed"], ["null", "diamond x2", "null"])
+        self.assertEqual(extra.expected("saddle")["readback"]["equipment"], ["air", "air", "stick x3"])
+        self.assertEqual(extra.expected("reset")["actor_off"], "air")
+        self.assertEqual(extra.expected("single")["actor_off"], "stick x5")
+        for mode in ("lower", "upper", "long"):
+            ref = extra.expected(mode)
+            self.assertEqual(ref["result"]["action"], "invalid" if mode == "long" else "array_bounds")
+            self.assertEqual(ref["immediate"], ref["before"])
+            side = deepcopy(ref)
+            side["result"]["action"] = "bounds"
+            self.assertEqual(extra.validate(dict(canvas=ref, rustolia=side), mode), "difference")
+
+    def test_reject_private_data(self):
+        ref = extra.expected("read")
+        for key, value in (("extra", ["private"]), ("inventory", []), ("offhand", [True]),
+                           ("equipment", ["null", False, "null"]), ("indexed", [1, 2, 3])):
+            bad = deepcopy(ref)
+            bad["readback"][key] = value
+            with self.assertRaisesRegex(ValueError, "readback"):
+                extra.validate(dict(canvas=ref, rustolia=bad), "read")
+        for bad in (dict(ref, actor_off="null"), dict(ref, observer_off="private"),
+                    dict(ref, before=extra.initial("blank"))):
+            with self.assertRaisesRegex(ValueError, "setup"):
+                extra.validate(dict(canvas=ref, rustolia=bad), "read")
+
+    def test_hidden_indices_are_not_window_indices(self):
+        ref = extra.expected("full")
+        server, bots = Mock(), Mock()
+        bots.request.return_value = dict(actor=dict(storage={"5": "diamond x2", "6": "stick x3"}, off="stick x5"),
+                                         actor_hand="air", observer="air", observer_off="stick x5")
+        server.receive.side_effect = [
+            "RPT " + json.dumps(dict(type="storage_action", run="a", before=ref["before"],
+                                     result=ref["result"], after=ref["immediate"])),
+            "RPT " + json.dumps(dict(type="storage_inspected", run="a", state=ref["later"], readback=ref["readback"]))
+        ]
+        self.assertEqual(observe_storage(server, bots, "a", {}, "extra_full"), ref)
+        bots.request.assert_called_once_with("storage", 30, before=ref["before"])
+        server.send.assert_called_once_with("rpt inspect a")
