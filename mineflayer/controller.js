@@ -222,7 +222,8 @@ class Controller {
     return { actor: actor.heldItem?.name ?? 'air', observer: remote().heldItem?.name ?? 'air' }
   }
 
-  async startHotbar () {
+  async startHotbar ({ reply } = {}) {
+    if (reply !== undefined && !['reply', 'noreply', 'repeat'].includes(reply)) throw new Error('Unknown reply mode')
     const [actor, observer] = this.bots
     if (!observer || this.hotbarWatch) throw new Error('Expected two players and no selection in progress')
     await this.waitUntil(() => {
@@ -234,6 +235,25 @@ class Controller {
     const other = []
     const received = packet => packets.push(packet.slot)
     const nearby = packet => other.push(packet.slot)
+    const sent = []
+    const withheld = []
+    const client = actor._client
+    const write = client.write
+    const ownWrite = Object.hasOwn(client, 'write')
+    if (reply) {
+      // Observe the real response after Mineflayer updates its selected slot.
+      // The no-reply control drops only the response for slot zero.
+      client.write = function (name, packet, ...args) {
+        if (name === 'held_item_slot') {
+          if (reply === 'noreply' && packet.slotId === 0) {
+            withheld.push(packet.slotId)
+            return
+          }
+          sent.push(packet.slotId)
+        }
+        return write.call(this, name, packet, ...args)
+      }
+    }
     actor._client.on('held_item_slot', received)
     observer._client.on('held_item_slot', nearby)
     const stack = item => {
@@ -242,15 +262,21 @@ class Controller {
       return item.name + ' x' + item.count
     }
     this.hotbarWatch = {
+      begin: () => {
+        if (reply === 'repeat') client.write('held_item_slot', { slotId: 1 })
+      },
       read: () => {
         const entity = observer.entities[actor.entity.id]
         if (!entity) throw new Error('Lost player during hotbar change')
         return { actor: stack(actor.heldItem), observer: stack(entity.heldItem), selected: actor.quickBarSlot,
-          otherSlot: observer.quickBarSlot, packets: [...packets], other: [...other] }
+          otherSlot: observer.quickBarSlot, packets: [...packets], other: [...other],
+          ...(reply ? { sent: [...sent], withheld: [...withheld] } : {}) }
       },
       stop: () => {
         actor._client.off('held_item_slot', received)
         observer._client.off('held_item_slot', nearby)
+        if (reply && ownWrite) client.write = write
+        if (reply && !ownWrite) delete client.write
       }
     }
     return before
@@ -260,6 +286,7 @@ class Controller {
     const watch = this.hotbarWatch
     if (!watch) throw new Error('Missing hotbar monitor')
     try {
+      watch.begin()
       await this.sleep(1100)
       this.check()
       const view = watch.read()
@@ -1082,7 +1109,7 @@ class Controller {
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break
         case 'place': result = await this.placeBlock(message); break
         case 'select-slot': result = await this.selectSlot(); break
-        case 'hotbar-start': result = await this.startHotbar(); break
+        case 'hotbar-start': result = await this.startHotbar(message); break
         case 'hotbar-finish': result = await this.finishHotbar(); break
         case 'alternate-slot': result = await this.alternateSlot(message); break
         case 'swap-hands': result = await this.swapHands(); break

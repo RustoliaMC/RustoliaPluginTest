@@ -28,6 +28,28 @@ class HotbarTest(unittest.TestCase):
         self.assertEqual(hotbar.expected("watch")["immediate"]["action"], "read")
         self.assertEqual(hotbar.expected("same")["immediate"]["action"], "accepted")
 
+    def test_selection_reply_controls(self):
+        for mode, sent, withheld in [("reply", [0], []), ("noreply", [], [0]), ("repeat", [1], [])]:
+            ref = hotbar.expected(mode)
+            server, bots = Mock(), Mock()
+            bots.request.side_effect = [ref["before"], ref["client"]]
+            records = [dict(type="slot_event", **e) for e in ref["events"]]
+            records += [dict(type="hotbar_now", **ref["immediate"]), dict(type="slot_event", **ref["events"][0]),
+                        dict(type="hotbar_later", **ref["later"])]
+            del records[4]["callbacks"]
+            server.receive.side_effect = ["RPT " + json.dumps(dict(run="a", **r)) for r in records]
+            side = observe_hotbar(server, bots, "a", "hotbar_" + mode)
+            self.assertEqual(bots.request.call_args_list[0].kwargs, {"reply": mode})
+            self.assertEqual((side["client"]["sent"], side["client"]["withheld"]), (sent, withheld))
+            self.assertEqual((side["immediate"]["callbacks"], len(side["events"])), (4, 5))
+            self.assertEqual(hotbar.validate(dict(canvas=ref, rustolia=side), mode), "difference")
+            for key, field, invalid in [("client", "sent", [False]), ("client", "withheld", [9]),
+                                        ("immediate", "callbacks", 6), ("client", "packets", [4])]:
+                bad = deepcopy(side)
+                bad[key][field] = invalid
+                with self.assertRaises(ValueError):
+                    hotbar.validate(dict(canvas=ref, rustolia=bad), mode)
+
     def test_events_and_settled_selection(self):
         ref = hotbar.expected("middle")
         side = deepcopy(ref)

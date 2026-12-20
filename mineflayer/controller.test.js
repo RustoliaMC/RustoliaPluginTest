@@ -10,7 +10,7 @@ const target = { x: 7, y: 201, z: -9, material: 'stone' }
 const point = new Vec3(target.x, target.y, target.z)
 const request = (action, fields = {}) => JSON.stringify({ id: 1, action, ...fields })
 
-test('separate the initial player selection from plugin slot packets', async () => {
+async function hotbarFixture () {
   const { controller, bots: [actor, observer] } = await fixture(false, false)
   actor.entity.id = 5
   actor.QUICK_BAR_START = 36
@@ -26,6 +26,11 @@ test('separate the initial player selection from plugin slot packets', async () 
     actor.heldItem = observer.entities[5].heldItem = actor.inventory.slots[36 + slot]
   }
   controller.sleep = async () => {}
+  return { controller, actor, observer }
+}
+
+test('separate the initial player selection from plugin slot packets', async () => {
+  const { controller, actor, observer } = await hotbarFixture()
   const initial = await controller.request(request('hotbar-start'))
   assert.deepEqual(initial.result, { actor: 'diamond', observer: 'diamond', selected: 1, corrections: [] })
   actor.quickBarSlot = 8
@@ -38,6 +43,41 @@ test('separate the initial player selection from plugin slot packets', async () 
   })
   for (const bot of [actor, observer]) assert.equal(bot._client.listenerCount('held_item_slot'), 0)
   await assert.rejects(controller.finishHotbar(), /monitor/)
+})
+
+test('record, withhold or repeat a slot reply without interfering with other packets', async () => {
+  for (const reply of ['reply', 'noreply', 'repeat']) {
+    const { controller, actor } = await hotbarFixture()
+    const writes = []
+    const write = function (name, packet) {
+      assert.equal(this, actor._client)
+      writes.push([name, packet])
+    }
+    actor._client.write = write
+    const initial = await controller.request(request('hotbar-start', { reply }))
+    assert.equal(initial.result.selected, 1)
+    actor._client.write('other', { id: 12 })
+    if (reply !== 'repeat') {
+      actor._client.emit('held_item_slot', { slot: 0 })
+      actor.setQuickBarSlot(0)
+      actor._client.write('held_item_slot', { slotId: 0 })
+    }
+    const { result } = await controller.request(request('hotbar-finish'))
+    assert.deepEqual(result.sent, reply === 'noreply' ? [] : [reply === 'reply' ? 0 : 1])
+    assert.deepEqual(result.withheld, reply === 'noreply' ? [0] : [])
+    assert.deepEqual(writes, [['other', { id: 12 }], ...result.sent.map(slotId => ['held_item_slot', { slotId }])])
+    assert.equal(actor._client.write, write)
+  }
+})
+
+test('restore outgoing traffic after an interrupted selection check', async () => {
+  const { controller, actor } = await hotbarFixture()
+  const write = actor._client.write
+  await controller.startHotbar({ reply: 'noreply' })
+  controller.sleep = async () => { throw new Error('Disconnected') }
+  await assert.rejects(controller.finishHotbar(), /Disconnected/)
+  assert.equal(actor._client.write, write)
+  assert.equal(actor._client.listenerCount('held_item_slot'), 0)
 })
 
 test('watch a server close on the original window without sending a client close', async () => {

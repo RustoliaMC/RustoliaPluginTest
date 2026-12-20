@@ -1,7 +1,9 @@
 """Programmatic selection after a settled, independently observed player input."""
 from . import held_slot, player_storage
 
-TARGETS = {"watch": None, "first": 0, "middle": 4, "last": 8, "same": 1, "negative": -1, "over": 9}
+TARGETS = {"watch": None, "first": 0, "middle": 4, "last": 8, "same": 1, "negative": -1, "over": 9,
+           "reply": 0, "noreply": 0, "repeat": None}
+REPLIES = {"reply": ([0], []), "noreply": ([], [0]), "repeat": ([1], [])}
 MODES = tuple(TARGETS)
 ITEMS = {0: "stick x1", 1: "diamond x1", 4: "stick x4", 8: "diamond x8"}
 
@@ -14,12 +16,17 @@ def expected(mode):
     slot = requested if valid else 1
     hand = ITEMS[slot]
     action = "read" if requested is None else "accepted" if valid else "invalid"
-    return dict(before=dict(actor="diamond", observer="diamond", selected=1, corrections=[]),
-                events=held_slot.expected("allow")["events"],
-                immediate=dict(selected=slot, hand=hand, action=action),
-                later=dict(selected=slot, hand=hand, action="read"),
-                client=dict(actor=hand, observer=hand, selected=slot, otherSlot=0,
-                            packets=[slot] if valid else [], other=[]))
+    result = dict(before=dict(actor="diamond", observer="diamond", selected=1, corrections=[]),
+                  events=held_slot.expected("allow")["events"],
+                  immediate=dict(selected=slot, hand=hand, action=action),
+                  later=dict(selected=slot, hand=hand, action="read"),
+                  client=dict(actor=hand, observer=hand, selected=slot, otherSlot=0,
+                              packets=[slot] if valid else [], other=[]))
+    if mode in REPLIES:
+        sent, withheld = REPLIES[mode]
+        result["client"].update(sent=sent.copy(), withheld=withheld.copy())
+        result["immediate"]["callbacks"] = len(result["events"])
+    return result
 
 
 def _slot(value):
@@ -56,10 +63,16 @@ def validate(observations, mode):
             raise ValueError("Invalid client selection evidence")
         for k in ("immediate", "later"):
             step = side[k]
-            actions = ("read",) if k == "later" or mode == "watch" else ("accepted", "invalid", "bounds", "unsupported")
+            actions = ("read",) if k == "later" or TARGETS[mode] is None else ("accepted", "invalid", "bounds", "unsupported")
             if (not isinstance(step, dict) or step.keys() != ref[k].keys() or step["action"] not in actions
                     or not _slot(step["selected"]) or not player_storage._item(step["hand"])):
                 raise ValueError("Invalid player task evidence")
+        if mode in REPLIES:
+            count = side["immediate"]["callbacks"]
+            if (type(count) is not int or not 4 <= count <= len(events)
+                    or any(not _packets(client[k]) or client[k] != ref["client"][k] for k in ("sent", "withheld"))
+                    or client["packets"] != ref["client"]["packets"]):
+                raise ValueError("Unconfirmed selection exchange or callback count")
     if observations["canvas"] != ref:
         raise ValueError("Canvas programmatic selection control failed")
     return "match" if observations["rustolia"] == ref else "difference"
@@ -73,6 +86,9 @@ def execute(bundle, work, mode, accept_eula):
 def report_fields(record):
     requested = TARGETS[record["mode"]]
     call = "Keep the current selection." if requested is None else f"Call setHeldItemSlot({requested})."
+    call += {"reply": " Let Mineflayer send the slot back.",
+             "noreply": " Withhold Mineflayer's reply for slot zero.",
+             "repeat": " Have the client send slot one again."}.get(record["mode"], "")
     left, right = (record["observations"][k] for k in ("canvas", "rustolia"))
     rows = [f"| {k} | {left[k]} | {right[k]} |" for k in sorted(left) if left[k] != right[k]]
     return dict(title=f"Player hotbar selection differs during {record['mode']}",

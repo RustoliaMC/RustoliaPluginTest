@@ -138,6 +138,12 @@ from Java. On the player's scheduler call `setHeldItemSlot` with a valid
 slot, the same slot, or an out-of-range index. Compare incoming selection
 packets on each client, held counts, Java reads and any extra callbacks.
 Use `hotbar.watch` to check the setup without a plugin write.
+Compare `hotbar.reply` and `hotbar.noreply` to isolate the client's
+reply to a plugin switch back to slot zero. The latter withholds that
+outgoing selection while allowing Mineflayer to process the incoming
+packet normally. In `hotbar.repeat` a client sends its current slot
+again after a read-only task. Require the expected packet exchange on
+both servers and count callbacks before and after the first task read.
 
 The `armor.*` cases use an empty player inventory, a real slot selection
 and two player tasks. Compare indices 36–39, armor arrays, named getters
