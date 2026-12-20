@@ -181,6 +181,65 @@ class Controller {
     }
   }
 
+  async enderChest ({ x, y, z, material }) {
+    if (this.bots.length !== 2) throw new Error('Join first')
+    if (![x, y, z].every(Number.isSafeInteger) || material !== 'ender_chest') throw new Error('Invalid chest fixture')
+    const chest = new Vec3(x, y, z)
+    const [alice, bob] = this.bots
+    const ready = (bot, pos) => !bot.currentWindow && bot.game.gameMode === 'creative' &&
+      bot.entity.position.distanceTo(pos) < 0.6 && bot.blockAt(chest)?.name === material
+    await this.waitUntil(
+      () => ready(alice, chest.offset(0.5, -1, 3.5)) && ready(bob, chest.offset(3.5, -1, 0.5)),
+      15000, 'Ender chest or player positions did not synchronize'
+    )
+    const use = async (bot, other, direction, cursorX, cursorZ) => {
+      await bot.lookAt(chest.offset(cursorX, 0.5, cursorZ), true)
+      await this.sleep(150)
+      const sequence = bot._nextSequence()
+      let acknowledged = false
+      let opened = null
+      let otherClosed = !other.currentWindow
+      const ack = packet => { if (packet.sequenceId >= sequence) acknowledged = true }
+      const open = window => { opened = window }
+      const leak = () => { otherClosed = false }
+      bot._client.on('acknowledge_player_digging', ack)
+      bot.on('windowOpen', open)
+      other.on('windowOpen', leak)
+      try {
+        bot._client.write('block_place', {
+          hand: 'main_hand', location: chest, direction, cursorX, cursorY: 0.5, cursorZ,
+          insideBlock: false, worldBorderHit: false, sequence
+        })
+        await this.waitUntil(() => acknowledged, 5500, 'Chest interaction not acknowledged')
+        await this.sleep(1100)
+        this.check()
+        if (bot.currentWindow !== opened && (bot.currentWindow || opened)) {
+          throw new Error('Chest window did not settle or receive slot data')
+        }
+        const item = opened?.slots[0]
+        const result = {
+          opened: !!opened,
+          item: item?.name ?? 'air',
+          count: item?.count ?? 0,
+          size: opened?.inventoryStart ?? 0,
+          rest_empty: !opened || opened.slots.slice(1, opened.inventoryStart).every(slot => !slot),
+          other_closed: otherClosed && !other.currentWindow
+        }
+        if (opened) await bot.closeWindow(opened)
+        await this.sleep(400)
+        this.check()
+        return result
+      } finally {
+        bot._client.off('acknowledge_player_digging', ack)
+        bot.off('windowOpen', open)
+        other.off('windowOpen', leak)
+      }
+    }
+    const first = await use(alice, bob, 3, 0.5, 0.9375)
+    const second = await use(bob, alice, 5, 0.9375, 0.5)
+    return { clients: [first, second] }
+  }
+
   async sneak ({ x, y, z, material }) {
     if (this.bots.length !== 2) throw new Error('Join first')
     if (![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid stone fixture')
@@ -261,6 +320,7 @@ class Controller {
         case 'swap-hands': result = await this.swapHands(); break
         case 'swap-tagged': result = await this.swapHands(true); break
         case 'sneak': result = await this.sneak(message); break
+        case 'ender-chest': result = await this.enderChest(message); break
         case 'quit': result = this.quit(); break
         default: throw new Error('Unknown client action')
       }

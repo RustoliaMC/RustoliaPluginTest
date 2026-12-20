@@ -1,0 +1,32 @@
+{
+  "id": "ender-chest.cancel",
+  "title": "Deny the first player's ender chest access while the second player opens it",
+  "driver": "ender_chest",
+  "mode": "cancel",
+  "members": [
+    "org.bukkit.entity.HumanEntity#getEnderChest()Lorg/bukkit/inventory/Inventory;",
+    "org.bukkit.entity.HumanEntity#getOpenInventory()Lorg/bukkit/inventory/InventoryView;",
+    "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+    "org.bukkit.event.inventory.InventoryCloseEvent#getReason()Lorg/bukkit/event/inventory/InventoryCloseEvent$Reason;",
+    "org.bukkit.event.inventory.InventoryEvent#getInventory()Lorg/bukkit/inventory/Inventory;",
+    "org.bukkit.event.inventory.InventoryEvent#getView()Lorg/bukkit/inventory/InventoryView;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+    "org.bukkit.event.inventory.InventoryOpenEvent#setCancelled(Z)V",
+    "org.bukkit.inventory.Inventory#contains(Lorg/bukkit/Material;)Z",
+    "org.bukkit.inventory.Inventory#contains(Lorg/bukkit/Material;I)Z",
+    "org.bukkit.inventory.Inventory#contains(Lorg/bukkit/inventory/ItemStack;)Z",
+    "org.bukkit.inventory.Inventory#contains(Lorg/bukkit/inventory/ItemStack;I)Z",
+    "org.bukkit.inventory.Inventory#containsAtLeast(Lorg/bukkit/inventory/ItemStack;I)Z",
+    "org.bukkit.inventory.Inventory#firstEmpty()I",
+    "org.bukkit.inventory.Inventory#getContents()[Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.Inventory#getSize()I",
+    "org.bukkit.inventory.Inventory#getType()Lorg/bukkit/event/inventory/InventoryType;",
+    "org.bukkit.inventory.Inventory#isEmpty()Z",
+    "org.bukkit.inventory.Inventory#setItem(ILorg/bukkit/inventory/ItemStack;)V",
+    "org.bukkit.inventory.InventoryView#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+    "org.bukkit.inventory.InventoryView#getTopInventory()Lorg/bukkit/inventory/Inventory;",
+    "org.bukkit.inventory.InventoryView#getType()Lorg/bukkit/event/inventory/InventoryType;"
+  ]
+}

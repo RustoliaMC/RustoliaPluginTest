@@ -29,6 +29,12 @@ The server console accepts `rpt prepare <run-id> <mode>` and
 or hyphens for each trial. Run one trial at a time. Wait for the client
 observations and final inspection before preparing the next trial.
 
+In `ender_allow` and `ender_cancel`, both players use the same ender chest
+in turn. Alice has two diamonds and Bob has three emeralds. Each player's
+entity scheduler prepares and inspects their private inventory. Compare
+both windows, Java views, open and close callbacks and the stored contents.
+In the second mode, cancel only Alice's open at NORMAL.
+
 In `height`, an uncancelled break changes the highest stone in the column
 from Y=201 to Y=199. The plugin compares the default and four live heightmaps
 at LOWEST and again on the owning region. It checks Y and block lookups by

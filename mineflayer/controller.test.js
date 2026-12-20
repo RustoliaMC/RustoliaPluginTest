@@ -124,6 +124,42 @@ test('reject invalid ports before creating clients', async () => {
   assert.match((await controller.request(request('join', { port: 0 }))).error, /port/)
 })
 
+for (const cancel of [true, false]) {
+  test(`two users open and close one ender chest independently, denial=${cancel}`, async () => {
+    const { controller, bots } = await fixture(false, false)
+    const actions = []
+    bots.forEach((bot, i) => {
+      bot.block = 'ender_chest'
+      bot.currentWindow = null
+      bot.closeWindow = async window => {
+        assert.equal(window, bot.currentWindow)
+        actions.push('close ' + i)
+        bot.currentWindow = null
+      }
+      bot._client.write = (name, packet) => {
+        assert.equal(name, 'block_place')
+        assert.equal(packet.hand, 'main_hand')
+        assert.equal(packet.direction, i ? 5 : 3)
+        assert.ok(packet.location.equals(point))
+        actions.push('open ' + i)
+        if (!cancel || i) {
+          const slots = Array(63).fill(null)
+          slots[0] = i ? { name: 'emerald', count: 3 } : { name: 'diamond', count: 2 }
+          slots[27] = { name: 'stick', count: 1 }
+          bot.currentWindow = { slots, inventoryStart: 27 }
+          bot.emit('windowOpen', bot.currentWindow)
+        }
+        bot._client.emit('acknowledge_player_digging', { sequenceId: packet.sequence })
+      }
+    })
+    const { result } = await controller.request(request('ender-chest', { ...point, material: 'ender_chest' }))
+    assert.deepEqual(actions, cancel ? ['open 0', 'open 1', 'close 1'] : ['open 0', 'close 0', 'open 1', 'close 1'])
+    assert.deepEqual(result.clients.map(x => x.item), [cancel ? 'air' : 'diamond', 'emerald'])
+    assert.ok(result.clients.every(x => x.rest_empty && x.other_closed))
+    assert.ok(bots.every(bot => bot.listenerCount('windowOpen') === 0))
+  })
+}
+
 for (const flags of [0, 2, 8]) {
   test(`only the observer sneak flag counts, shared flags ${flags}`, async () => {
     const { controller, bots: [actor, observer] } = await fixture(false, false)
