@@ -113,6 +113,17 @@ class LocalLab(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "confirmed difference"):
             evidence.draft(self.db, "block-break.allow", "a" * 40)
 
+    def test_sha256_test_repository_and_sha1_upstream(self):
+        self.trial()
+        last = self.trial()
+        with self.db:
+            self.db.execute("UPDATE runs SET harness=?", ("d" * 64,))
+        record = evidence.verify(self.db, last)
+        self.assertEqual(len(record["harness"]), 64)
+        self.assertEqual(len(record["rustolia"]), 40)
+        with self.assertRaises(ValueError):
+            evidence.validate_record(dict(record, harness="d" * 63))
+
     def test_cli_run_with_mocked_observation(self):
         (self.folder / "Probe.jar").write_bytes(b"offline")
         data = {**BASE, "rustolia": "a" * 40, "probe_sha256": evidence.sha(b"offline")}

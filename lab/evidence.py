@@ -70,8 +70,9 @@ def validate_record(record):
               "verified_at", "outcome", "trials", "observations", "issue", "pr"}
     if set(record) != fields:
         raise ValueError("Unexpected fields in public record")
-    for key in ("rustolia", "canvas", "harness", "probe"):
-        if not re.fullmatch("[a-f0-9]{64}" if key == "probe" else "[a-f0-9]{40}", record[key]):
+    # RustoliaPluginTest uses SHA-256 Git objects. Rustolia and Canvas use SHA-1.
+    for key, lengths in (("rustolia", (40,)), ("canvas", (40,)), ("harness", (40, 64)), ("probe", (64,))):
+        if len(record[key]) not in lengths or not re.fullmatch("[a-f0-9]+", record[key]):
             raise ValueError("Expected complete revision or digest")
     if record["canvas"] != BASE["canvas"]:
         raise ValueError("Unexpected reference revision")
