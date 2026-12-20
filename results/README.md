@@ -1,8 +1,8 @@
 # Verified Java behaviors
 
-**66 matched Canvas** and **24 differed** in the latest verified observation of each scenario. Each row identifies the revision tested.
+**66 matched Canvas** and **25 differed** in the latest verified observation of each scenario. Each row identifies the revision tested.
 
-The rows below represent **204 paired trials**. Their scenarios reference **374 distinct API declarations** across **75 Java types**. Each match applies only to the behavior exercised.
+The rows below represent **207 paired trials**. Their scenarios reference **375 distinct API declarations** across **75 Java types**. Each match applies only to the behavior exercised.
 
 | Scenario | Outcome | Rustolia | Test code | Date (UTC) | Tracking |
 | --- | --- | --- | --- | --- | --- |
@@ -85,6 +85,7 @@ The rows below represent **204 paired trials**. Their scenarios reference **374 
 | sprint.allow | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [53eda836](https://github.com/RustoliaMC/RustoliaPluginTest/tree/53eda836e2a941b5eff1f0164e0eb9bdc1c0a34416fb6565f264b468b3fcfe19) | 2026-12-20 | — |
 | sprint.cancel | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [53eda836](https://github.com/RustoliaMC/RustoliaPluginTest/tree/53eda836e2a941b5eff1f0164e0eb9bdc1c0a34416fb6565f264b468b3fcfe19) | 2026-12-20 | — |
 | sprint.restore | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [53eda836](https://github.com/RustoliaMC/RustoliaPluginTest/tree/53eda836e2a941b5eff1f0164e0eb9bdc1c0a34416fb6565f264b468b3fcfe19) | 2026-12-20 | — |
+| storage.merge | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [6a14b1fd](https://github.com/RustoliaMC/RustoliaPluginTest/tree/6a14b1fd4c506a34c10bf8f15eb01ce2fb365f52d4b73efbf664f3b378e6cdbe) | 2026-12-20 | [#26](https://github.com/RustoliaMC/Rustolia/issues/26) [PR 27](https://github.com/RustoliaMC/Rustolia/pull/27) |
 | swap-hands.allow | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d781429d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910) | 2026-12-20 | — |
 | swap-hands.cancel | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d781429d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910) | 2026-12-20 | — |
 | swap-hands.data | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d781429d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910) | 2026-12-20 | — |
