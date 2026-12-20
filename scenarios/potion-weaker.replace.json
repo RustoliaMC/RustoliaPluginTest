@@ -1,6 +1,6 @@
 {
   "id": "potion-weaker.replace",
-  "title": "Force a weaker effect through setOverride",
+  "title": "Check the return value and active amplifier after setOverride on weaker invisibility",
   "driver": "potion",
   "mode": "force",
   "members": [

@@ -1,6 +1,6 @@
 {
   "id": "speed-weaker.replace",
-  "title": "Force a weaker Speed effect through setOverride",
+  "title": "Check the return value and active amplifier after setOverride on weaker Speed",
   "driver": "potion",
   "mode": "speed_force",
   "members": [

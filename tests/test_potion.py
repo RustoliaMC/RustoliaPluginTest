@@ -15,7 +15,7 @@ class Potion(unittest.TestCase):
             end = ref["steps"][-1]
             self.assertEqual(end["later"]["has"], mode not in ("cancel", "remove"))
             if mode in ("weaker", "prevent", "force", "stronger"):
-                self.assertEqual(end["later"]["effect"]["amplifier"], int(mode in ("weaker", "stronger")))
+                self.assertEqual(end["later"]["effect"]["amplifier"], int(mode in ("weaker", "stronger", "force")))
                 self.assertEqual(ref["events"][-1]["override"], mode in ("force", "stronger"))
             for k, v in (("observer_clear", False), ("actor_flag", not end["actor_flag"]),
                          ("result", "unsupported"), ("later", dict(end["later"], count=13))):
@@ -24,6 +24,25 @@ class Potion(unittest.TestCase):
                 pair = dict(canvas=ref, rustolia=side)
                 self.assertEqual(potion.validate(pair, mode), "difference")
                 self.assertIn(k, potion.report_fields(dict(mode=mode, observations=pair))["rows"])
+
+    def test_accepting_a_weaker_infinite_effect_preserves_the_active_amplifier(self):
+        for prefix in ("", "speed_"):
+            mode = prefix + "force"
+            ref = potion.expected(mode)
+            self.assertEqual(potion.expected(prefix + "weaker")["steps"][1]["result"], "false")
+            self.assertEqual(ref["steps"][1]["result"], "true")
+            changed = [e for e in ref["events"] if e["action"] == "CHANGED"]
+            self.assertEqual([e["override"] for e in changed], [False, True, True, True])
+            self.assertEqual(changed[-1]["new"]["amplifier"], 0)
+            for key in ("actor", "immediate", "later"):
+                side = deepcopy(ref)
+                read = side["steps"][1][key]
+                effect = read if key == "actor" else read["effect"]
+                self.assertEqual(effect["amplifier"], 1)
+                effect["amplifier"] = 0
+                self.assertEqual(potion.validate(dict(canvas=ref, rustolia=side), mode), "difference")
+                with self.assertRaisesRegex(ValueError, "control"):
+                    potion.validate(dict(canvas=side, rustolia=ref), mode)
 
     def test_flag_is_distinct_from_the_immediate_effect_collection(self):
         ref = potion.expected("remove")

@@ -40,12 +40,14 @@ def expected(mode):
             events.append(dict(step=step, priority=priority, action=action, plugin=True, source=False, modified=True,
                                old=description(active, speed), new=description(new, speed), override=override,
                                cancelled=cancel and priority != "LOWEST", owned=True, handlers=True))
-        applied = not cancel and override is not False
+        accepted = not cancel and override is not False
         # On Canvas the effect collection changes before the entity flag is refreshed.
         previous_flag = not speed and active is not None
-        if applied:
+        # With equal infinite durations, forcing the weaker change returns
+        # true but leaves the stronger amplifier in the collection and on the client.
+        if accepted and not (step == 2 and mode == "force"):
             active = new
-        result = "void" if remove else str(applied).lower()
+        result = "void" if remove else str(accepted).lower()
         packet = None if active is None else dict(amplifier=active, duration=-1)
         immediate = dict(state(active, speed), invisible=previous_flag)
         steps.append(dict(result=result, immediate=immediate, later=state(active, speed), actor=packet,
