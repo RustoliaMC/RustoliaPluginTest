@@ -8116,6 +8116,342 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
       "verified_at": "2026-12-20T12:44:28.359553+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "teleport.allow",
+      "driver": "teleport",
+      "harness": "8c146982d3d006912ecac42ac1cbed556b02fdb23a7fed2077c91bf494fb826b",
+      "issue": 21,
+      "members": [
+        "io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent#getCause()Lorg/bukkit/event/player/PlayerTeleportEvent$TeleportCause;",
+        "io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent#getFrom()Lorg/bukkit/Location;",
+        "io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent#getTo()Lorg/bukkit/Location;",
+        "io.canvasmc.canvas.event.EntityTeleportAsyncEvent#getCause()Lorg/bukkit/event/player/PlayerTeleportEvent$TeleportCause;",
+        "io.canvasmc.canvas.event.EntityTeleportAsyncEvent#getFrom()Lorg/bukkit/Location;",
+        "io.canvasmc.canvas.event.EntityTeleportAsyncEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "io.canvasmc.canvas.event.EntityTeleportAsyncEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "io.canvasmc.canvas.event.EntityTeleportAsyncEvent#getTo()Lorg/bukkit/Location;",
+        "io.canvasmc.canvas.event.EntityTeleportAsyncEvent#isCancelled()Z",
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Location#add(DDD)Lorg/bukkit/Location;",
+        "org.bukkit.Location#clone()Lorg/bukkit/Location;",
+        "org.bukkit.Location#getWorld()Lorg/bukkit/World;",
+        "org.bukkit.Location#getX()D",
+        "org.bukkit.Location#getY()D",
+        "org.bukkit.Location#getZ()D",
+        "org.bukkit.entity.Entity#getLocation()Lorg/bukkit/Location;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.Entity#teleportAsync(Lorg/bukkit/Location;)Ljava/util/concurrent/CompletableFuture;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.HandlerList#getRegisteredListeners()[Lorg/bukkit/plugin/RegisteredListener;",
+        "org.bukkit.event.entity.EntityEvent#getEntity()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerTeleportEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V",
+        "org.bukkit.plugin.RegisteredListener#getPlugin()Lorg/bukkit/plugin/Plugin;"
+      ],
+      "mode": "allow",
+      "observations": {
+        "canvas": {
+          "actor": "requested",
+          "after": 4,
+          "bob": "bob",
+          "events": [
+            {
+              "cancelled": false,
+              "cause": "PLUGIN",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "to": "requested"
+            },
+            {
+              "cancelled": false,
+              "cause": "PLUGIN",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "to": "requested"
+            },
+            {
+              "cancelled": false,
+              "cause": "PLUGIN",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "to": "requested"
+            },
+            {
+              "cancelled": false,
+              "cause": "PLUGIN",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "to": "requested"
+            }
+          ],
+          "location": "requested",
+          "observer": "requested",
+          "player_events": 0,
+          "post": [
+            {
+              "after": 4,
+              "cause": "PLUGIN",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "to": "requested"
+            }
+          ],
+          "post_seen": true,
+          "success": true
+        },
+        "rustolia": {
+          "actor": "requested",
+          "after": 4,
+          "bob": "bob",
+          "events": [
+            {
+              "cancelled": false,
+              "cause": "PLUGIN",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "to": "requested"
+            },
+            {
+              "cancelled": false,
+              "cause": "PLUGIN",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "to": "requested"
+            },
+            {
+              "cancelled": false,
+              "cause": "PLUGIN",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "to": "requested"
+            },
+            {
+              "cancelled": false,
+              "cause": "PLUGIN",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "to": "requested"
+            }
+          ],
+          "location": "requested",
+          "observer": "requested",
+          "player_events": 0,
+          "post": [
+            {
+              "after": 4,
+              "cause": "PLUGIN",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "to": "requested"
+            }
+          ],
+          "post_seen": false,
+          "success": true
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "dc52355c171bad505ebd0675c615e3102e5e1602d554cce4ded658ade11009de",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T12:58:55.308267+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "teleport.cause",
+      "driver": "teleport",
+      "harness": "8c146982d3d006912ecac42ac1cbed556b02fdb23a7fed2077c91bf494fb826b",
+      "issue": 21,
+      "members": [
+        "io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent#getCause()Lorg/bukkit/event/player/PlayerTeleportEvent$TeleportCause;",
+        "io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent#getFrom()Lorg/bukkit/Location;",
+        "io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent#getTo()Lorg/bukkit/Location;",
+        "io.canvasmc.canvas.event.EntityTeleportAsyncEvent#getCause()Lorg/bukkit/event/player/PlayerTeleportEvent$TeleportCause;",
+        "io.canvasmc.canvas.event.EntityTeleportAsyncEvent#getFrom()Lorg/bukkit/Location;",
+        "io.canvasmc.canvas.event.EntityTeleportAsyncEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "io.canvasmc.canvas.event.EntityTeleportAsyncEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "io.canvasmc.canvas.event.EntityTeleportAsyncEvent#getTo()Lorg/bukkit/Location;",
+        "io.canvasmc.canvas.event.EntityTeleportAsyncEvent#isCancelled()Z",
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Location#add(DDD)Lorg/bukkit/Location;",
+        "org.bukkit.Location#clone()Lorg/bukkit/Location;",
+        "org.bukkit.Location#getWorld()Lorg/bukkit/World;",
+        "org.bukkit.Location#getX()D",
+        "org.bukkit.Location#getY()D",
+        "org.bukkit.Location#getZ()D",
+        "org.bukkit.entity.Entity#getLocation()Lorg/bukkit/Location;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.Entity#teleportAsync(Lorg/bukkit/Location;Lorg/bukkit/event/player/PlayerTeleportEvent$TeleportCause;)Ljava/util/concurrent/CompletableFuture;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.HandlerList#getRegisteredListeners()[Lorg/bukkit/plugin/RegisteredListener;",
+        "org.bukkit.event.entity.EntityEvent#getEntity()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerTeleportEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V",
+        "org.bukkit.plugin.RegisteredListener#getPlugin()Lorg/bukkit/plugin/Plugin;"
+      ],
+      "mode": "cause",
+      "observations": {
+        "canvas": {
+          "actor": "requested",
+          "after": 4,
+          "bob": "bob",
+          "events": [
+            {
+              "cancelled": false,
+              "cause": "COMMAND",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "to": "requested"
+            },
+            {
+              "cancelled": false,
+              "cause": "COMMAND",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "to": "requested"
+            },
+            {
+              "cancelled": false,
+              "cause": "COMMAND",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "to": "requested"
+            },
+            {
+              "cancelled": false,
+              "cause": "COMMAND",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "to": "requested"
+            }
+          ],
+          "location": "requested",
+          "observer": "requested",
+          "player_events": 0,
+          "post": [
+            {
+              "after": 4,
+              "cause": "COMMAND",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "to": "requested"
+            }
+          ],
+          "post_seen": true,
+          "success": true
+        },
+        "rustolia": {
+          "actor": "requested",
+          "after": 4,
+          "bob": "bob",
+          "events": [
+            {
+              "cancelled": false,
+              "cause": "COMMAND",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "to": "requested"
+            },
+            {
+              "cancelled": false,
+              "cause": "COMMAND",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "to": "requested"
+            },
+            {
+              "cancelled": false,
+              "cause": "COMMAND",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "to": "requested"
+            },
+            {
+              "cancelled": false,
+              "cause": "COMMAND",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "to": "requested"
+            }
+          ],
+          "location": "requested",
+          "observer": "requested",
+          "player_events": 0,
+          "post": [
+            {
+              "after": 4,
+              "cause": "COMMAND",
+              "from": "start",
+              "handlers": true,
+              "owned": true,
+              "to": "requested"
+            }
+          ],
+          "post_seen": false,
+          "success": true
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "dc52355c171bad505ebd0675c615e3102e5e1602d554cce4ded658ade11009de",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T13:01:08.300996+00:00"
     }
   ],
   "schema": 1
