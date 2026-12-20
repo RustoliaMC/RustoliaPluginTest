@@ -1,0 +1,67 @@
+from copy import deepcopy
+import json
+import unittest
+from unittest.mock import Mock
+
+from lab import inventory_info as info
+from servers.run import INFO_MODES, observe_storage
+
+
+class InventoryInfoTest(unittest.TestCase):
+    def test_pairs(self):
+        self.assertEqual(set(INFO_MODES), {"info_" + m for m in info.MODES})
+        for mode in info.MODES:
+            ref = info.expected(mode)
+            self.assertEqual(info.validate(dict(canvas=ref, rustolia=ref), mode), "match")
+            side = deepcopy(ref)
+            side["readback"]["value"] = "unsupported"
+            pair = dict(canvas=ref, rustolia=side)
+            self.assertEqual(info.validate(pair, mode), "difference")
+            self.assertIn("readback", info.report_fields(dict(observations=pair, mode=mode))["rows"])
+            with self.assertRaisesRegex(ValueError, "control"):
+                info.validate(dict(canvas=side, rustolia=ref), mode)
+
+    def test_shape_and_position(self):
+        contents = info.expected("contents")["result"]["value"]
+        self.assertEqual(contents["size"], 43)
+        self.assertEqual(contents["contents"]["occupied"]["40"], "diamond x4")
+        fwd = info.expected("iterator")["result"]["value"]
+        self.assertEqual(fwd, info.expected("reverse")["result"]["value"])
+        self.assertEqual(fwd, dict(visited=43, indices=True, occupied=contents["contents"]["occupied"]))
+        self.assertEqual(info.expected("offset")["result"]["value"], dict(fwd, visited=42))
+        ref = info.expected("edit")
+        self.assertEqual(ref["before"]["storage"]["1"], "diamond x3")
+        self.assertEqual(ref["result"]["value"]["occupied"]["1"], "stick x5")
+        self.assertEqual((ref["actor_hand"], ref["observer"]), ("stick x5", "stick x5"))
+        self.assertEqual(info.validate(dict(canvas=ref, rustolia=dict(ref, observer="diamond x3")), "edit"),
+                         "difference")
+
+    def test_metadata(self):
+        self.assertEqual(info.expected("lower")["result"], dict(action="accepted", value=16))
+        self.assertEqual(info.expected("negative")["result"], dict(action="invalid", value=99))
+        ref = info.expected("owners")
+        partial = deepcopy(ref)
+        partial["result"]["value"]["live"] = "unsupported"
+        self.assertEqual(info.validate(dict(canvas=ref, rustolia=partial), "owners"), "difference")
+        for mode, value in (("limit", True), ("location", "private"), ("owners", {"base": "actor"}),
+                            ("iterator", dict(visited=43, indices=1, occupied={})),
+                            ("contents", dict(size=False, contents="null")), ("viewers", dict(count=True, actor=True))):
+            ref = info.expected(mode)
+            side = deepcopy(ref)
+            side["result"]["value"] = value
+            with self.assertRaisesRegex(ValueError, "evidence"):
+                info.validate(dict(canvas=ref, rustolia=side), mode)
+
+    def test_later_read_after_client(self):
+        server, bots = Mock(), Mock()
+        ref = info.expected("edit")
+        bots.request.return_value = {k: ref[k] for k in ("actor", "actor_hand", "observer", "observer_off")}
+        server.receive.side_effect = [
+            "RPT " + json.dumps(dict(type="storage_action", run="a", before=ref["before"],
+                                     result=ref["result"], after=ref["immediate"])),
+            "RPT " + json.dumps(dict(type="storage_inspected", run="a", state=ref["later"],
+                                     readback=ref["readback"])),
+        ]
+        self.assertEqual(observe_storage(server, bots, "a", {}, "info_edit"), ref)
+        bots.request.assert_called_once_with("storage", 30, before=info.initial())
+        server.send.assert_called_once_with("rpt inspect a")

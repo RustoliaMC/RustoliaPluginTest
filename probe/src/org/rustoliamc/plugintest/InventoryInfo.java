@@ -1,0 +1,122 @@
+package org.rustoliamc.plugintest;
+
+import java.util.ListIterator;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Supplier;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+
+/** Player inventory metadata and traversal, observed before and after a client round trip. */
+final class InventoryInfo {
+    private static final Set<String> MODES = Set.of("info_owners", "info_viewers", "info_location", "info_limit",
+        "info_lower", "info_negative", "info_contents", "info_iterator", "info_offset", "info_reverse", "info_edit");
+
+    static boolean supports(String mode) {
+        return MODES.contains(mode);
+    }
+
+    private static String attempt(Supplier<String> call) {
+        try {
+            return call.get();
+        } catch (UnsupportedOperationException unsupported) {
+            return "\"unsupported\"";
+        } catch (IllegalArgumentException argument) {
+            return "\"invalid\"";
+        } catch (IndexOutOfBoundsException bounds) {
+            return "\"bounds\"";
+        } catch (IllegalStateException illegal) {
+            return "\"illegal_state\"";
+        } catch (java.util.NoSuchElementException exhausted) {
+            return "\"exhausted\"";
+        }
+    }
+
+    private static String holder(Player player, Supplier<InventoryHolder> get) {
+        return attempt(() -> {
+            var owner = get.get();
+            return owner == player ? "\"actor\"" : owner == null ? "\"null\"" : "\"other\"";
+        });
+    }
+
+    private static String owners(Player actor, PlayerInventory inventory) {
+        Inventory base = inventory;
+        return "{\"player\":" + holder(actor, inventory::getHolder)
+            + ",\"base\":" + holder(actor, base::getHolder)
+            + ",\"snapshot\":" + holder(actor, () -> base.getHolder(true))
+            + ",\"live\":" + holder(actor, () -> base.getHolder(false)) + "}";
+    }
+
+    private static String contents(PlayerInventory inventory) {
+        var stacks = inventory.getContents();
+        if (stacks == null) return "\"null\"";
+        var occupied = new TreeMap<Integer, ItemStack>();
+        for (int slot = 0; slot < stacks.length; slot++) {
+            if (stacks[slot] != null) occupied.put(slot, stacks[slot]);
+        }
+        return "{\"length\":" + stacks.length + ",\"occupied\":" + StorageProbe.entries(occupied) + "}";
+    }
+
+    private static String traverse(ListIterator<ItemStack> items, int start, boolean reverse) {
+        if (items == null) return "\"null\"";
+        var occupied = new TreeMap<Integer, ItemStack>();
+        int cursor = start;
+        boolean indices = true;
+        int visited = 0;
+        while (reverse ? items.hasPrevious() : items.hasNext()) {
+            if (visited >= 64) return "\"overflow\"";
+            indices &= items.nextIndex() == cursor && items.previousIndex() == cursor - 1;
+            int slot = reverse ? --cursor : cursor++;
+            var stack = reverse ? items.previous() : items.next();
+            if (stack != null) occupied.put(slot, stack);
+            ++visited;
+        }
+        indices &= items.nextIndex() == cursor && items.previousIndex() == cursor - 1;
+        return "{\"visited\":" + visited + ",\"indices\":" + indices
+            + ",\"occupied\":" + StorageProbe.entries(occupied) + "}";
+    }
+
+    private static String read(Player player, PlayerInventory inventory, String mode) {
+        return attempt(() -> switch (mode) {
+            case "info_owners" -> owners(player, inventory);
+            case "info_viewers" -> {
+                var viewers = inventory.getViewers();
+                if (viewers == null) yield "\"null\"";
+                yield "{\"count\":" + viewers.size() + ",\"actor\":" + viewers.contains(player) + "}";
+            }
+            case "info_location" -> {
+                var loc = inventory.getLocation();
+                yield loc == null ? "\"null\"" : loc.equals(player.getLocation()) ? "\"actor\"" : "\"other\"";
+            }
+            case "info_limit", "info_lower", "info_negative" -> Integer.toString(inventory.getMaxStackSize());
+            case "info_contents" -> "{\"size\":" + attempt(() -> Integer.toString(inventory.getSize()))
+                + ",\"contents\":" + attempt(() -> contents(inventory)) + "}";
+            case "info_iterator" -> traverse(inventory.iterator(), 0, false);
+            case "info_reverse" -> traverse(inventory.iterator(-1), 43, true);
+            case "info_offset", "info_edit" -> traverse(inventory.iterator(1), 1, false);
+            default -> throw new IllegalArgumentException("Unexpected inventory mode");
+        });
+    }
+
+    static String observe(Player actor, PlayerInventory inv, String mode, boolean first) {
+        if (!supports(mode)) throw new IllegalStateException("Unexpected inventory mode");
+        String action = "\"read\"";
+        if (first && (mode.equals("info_lower") || mode.equals("info_negative") || mode.equals("info_edit"))) {
+            action = attempt(() -> {
+                if (mode.equals("info_edit")) {
+                    var it = inv.iterator(1);
+                    if (!"diamond x3".equals(StorageProbe.item(it.next()))) return "\"wrong_slot\"";
+                    it.set(ItemStack.of(Material.STICK, 5));
+                } else {
+                    inv.setMaxStackSize(mode.equals("info_lower") ? 16 : -1);
+                }
+                return "\"accepted\"";
+            });
+        }
+        return "{\"action\":" + action + ",\"value\":" + read(actor, inv, mode) + "}";
+    }
+}

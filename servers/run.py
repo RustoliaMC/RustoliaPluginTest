@@ -39,6 +39,8 @@ POTION_MODES = ("potion_add", "potion_cancel", "potion_remove", "potion_veto",
 SPEED_MODES = tuple(mode.replace("potion_", "potion_speed_") for mode in POTION_MODES)
 INDEX_WRITE_MODES = ("writes_single", "writes_forward", "writes_reverse", "writes_repeat", "writes_split",
                      "writes_light", "writes_paced", "writes_empty")
+INFO_MODES = ("info_owners", "info_viewers", "info_location", "info_limit", "info_lower", "info_negative",
+              "info_contents", "info_iterator", "info_offset", "info_reverse", "info_edit")
 STORAGE_MODES = ("storage_merge", "storage_full", "storage_remove", "storage_any", "storage_exact",
                  "storage_material", "storage_slot", "storage_clear", "storage_lookup",
                  "storage_assign", "storage_limit", "storage_invalid", "storage_nullfirst", "storage_nullarray",
@@ -58,7 +60,7 @@ MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLAC
          *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES,
          *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES, *SPEED_MODES,
          "scheduled_slot", "scheduled_empty", "scheduled_index", "empty_hands", *PERMISSION_MODES, *STORAGE_MODES,
-         *INDEX_WRITE_MODES)
+         *INDEX_WRITE_MODES, *INFO_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -532,9 +534,14 @@ def observe_permission(server, bots, run, target, mode):
 
 
 def observe_storage(server, bots, run, target, mode):
-    from lab import player_storage, storage_write
+    from lab import inventory_info, player_storage, storage_write
     indexed = mode in INDEX_WRITE_MODES
-    before = storage_write.initial() if indexed else player_storage.initial(mode.removeprefix("storage_"))
+    if indexed:
+        before = storage_write.initial()
+    elif mode in INFO_MODES:
+        before = inventory_info.initial()
+    else:
+        before = player_storage.initial(mode.removeprefix("storage_"))
     timing = {"paced": True} if mode == "writes_paced" else {}
     view = bots.request("storage", 30, **target, before=before, **timing)
     server.send(f"rpt inspect {run}")
@@ -551,6 +558,8 @@ def observe_storage(server, bots, run, target, mode):
                 result.update(before=row["before"], immediate=row["after"], result=row["result"])
             else:
                 result["later"] = row["state"]
+                if mode in INFO_MODES:
+                    result["readback"] = row["readback"]
             break
     return storage_write.summarize(result, mode.removeprefix("writes_")) if indexed else result
 
@@ -657,7 +666,7 @@ def observe(server, bots, mode, run):
         return observe_scheduled_slot(server, bots, run, target, mode != "scheduled_slot", mode == "scheduled_index")
     if mode == "empty_hands":
         return observe_empty_hands(server, bots, run, target)
-    if mode in STORAGE_MODES or mode in INDEX_WRITE_MODES:
+    if mode in STORAGE_MODES or mode in INDEX_WRITE_MODES or mode in INFO_MODES:
         return observe_storage(server, bots, run, target, mode)
     if mode in PERMISSION_MODES:
         return observe_permission(server, bots, run, target, mode)

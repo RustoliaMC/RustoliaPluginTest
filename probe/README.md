@@ -108,6 +108,14 @@ queries, the backing attachment, effective entries, callbacks and a
 direct yes or no message to Alice. Bob must receive neither the node
 nor the message. Repeat each Java read once both clients have settled.
 
+The `info_*` cases use the storage controls for player inventory metadata,
+iteration and stack limits. Check all holder overloads, viewer membership,
+location, size and the 43-slot contents. Traverse forwards, from an offset
+and backwards. Check both cursor indices and the actual items, including
+the offhand at index 40. A separate iterator edit must update the selected
+item on both clients. Repeat the reads on the owning player task after
+the clients settle. Mutating calls run only once.
+
 The `writes_*` cases start with an empty inventory and offhand. Write
 slot 17 once, write the selected slot repeatedly, or fill 36 slots in
 ascending or descending order. The light fill places one stick in each

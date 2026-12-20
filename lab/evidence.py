@@ -5,7 +5,7 @@ import subprocess
 import uuid
 
 from . import (block_break, block_place, block_write, chest, disconnect, ender_chest, experience, game_mode, heights, held_slot,
-               interact, inventory_click, inventory_transfer, item_data, mending, place_snapshot, player_command,
+               interact, inventory_click, inventory_info, inventory_transfer, item_data, mending, place_snapshot, player_command,
                empty_hand, permission, player_drop, player_storage, potion, scheduled_slot, sneak, sprint,
                storage_write, swap_hands, teleport, visibility)
 from .storage import BASE, ROOT, now, save, sha, state_path
@@ -17,7 +17,8 @@ DRIVERS = {"block_break": block_break, "block_place": block_place, "held_slot": 
            "player_command": player_command, "inventory_click": inventory_click, "inventory_transfer": inventory_transfer,
            "teleport": teleport, "experience": experience, "sprint": sprint, "mending": mending,
            "visibility": visibility, "potion": potion, "scheduled_slot": scheduled_slot, "empty_hand": empty_hand,
-           "permission": permission, "player_storage": player_storage, "storage_write": storage_write}
+           "permission": permission, "player_storage": player_storage, "storage_write": storage_write,
+           "inventory_info": inventory_info}
 MIN_TRIALS = {"match": 2, "difference": 3}
 REPORT = ROOT / "results/verified.json"
 

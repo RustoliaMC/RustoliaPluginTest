@@ -1,0 +1,128 @@
+"""Compare player inventory metadata and iteration on two owning player tasks."""
+from copy import deepcopy
+
+from . import player_storage as storage
+
+MODES = ("owners", "viewers", "location", "limit", "lower", "negative", "contents",
+         "iterator", "offset", "reverse", "edit")
+ERRORS = ("invalid", "unsupported", "bounds", "illegal_state", "exhausted")
+OWNERS = ("player", "base", "live", "snapshot")
+IDENTITY = ("actor", "other", "null")
+TRAVERSAL = ("iterator", "offset", "reverse", "edit")
+
+
+def initial():
+    return storage.initial("contents")
+
+
+def expected(mode):
+    if mode not in MODES:
+        raise ValueError("Unknown inventory info mode")
+    ref = storage.expected("contents")
+    action = "read"
+    if mode == "owners":
+        value = dict.fromkeys(OWNERS, "actor")
+    elif mode == "viewers":
+        value = dict(count=1, actor=True)
+    elif mode == "location":
+        value = "actor"
+    elif mode in ("limit", "lower", "negative"):
+        action = dict(lower="accepted", negative="invalid").get(mode, "read")
+        value = 16 if mode == "lower" else 99
+    else:
+        if mode == "edit":
+            action = "accepted"
+            for k in ("immediate", "later", "actor"):
+                ref[k]["storage"]["1"] = "stick x5"
+            ref.update(observer="stick x5", actor_hand="stick x5")
+        occupied = dict(ref["immediate"]["storage"])
+        occupied["40"] = "diamond x4"
+        if mode == "contents":
+            value = dict(size=43, contents=dict(length=43, occupied=occupied))
+        else:
+            value = dict(visited=42 if mode in ("offset", "edit") else 43, indices=True, occupied=occupied)
+    ref["result"] = dict(action=action, value=value)
+    ref["readback"] = dict(action="read", value=deepcopy(value))
+    return ref
+
+
+def _size(v):
+    return type(v) is int and -1 <= v <= 100
+
+
+def _value(v, mode):
+    if v in (*ERRORS, "null"):
+        return True
+    if mode == "owners":
+        return isinstance(v, dict) and v.keys() == set(OWNERS) and all(x in (*IDENTITY, *ERRORS) for x in v.values())
+    if mode == "viewers":
+        return (isinstance(v, dict) and v.keys() == {"count", "actor"}
+                and type(v["count"]) is int and 0 <= v["count"] <= 10 and type(v["actor"]) is bool)
+    if mode == "location":
+        return v in IDENTITY
+    if mode in ("limit", "lower", "negative"):
+        return _size(v)
+    if mode == "contents":
+        if not isinstance(v, dict) or v.keys() != {"size", "contents"}:
+            return False
+        items = v["contents"]
+        return ((v["size"] in ERRORS or _size(v["size"]))
+                and (items in (*ERRORS, "null") or storage._result(items, "contents")))
+    return (mode in TRAVERSAL and (v == "overflow" or (
+        isinstance(v, dict) and v.keys() == {"visited", "indices", "occupied"}
+        and type(v["visited"]) is int and 0 <= v["visited"] <= 64
+        and type(v["indices"]) is bool and storage._slots(v["occupied"]))))
+
+
+def validate(observations, mode):
+    ref = expected(mode)
+    if set(observations) != {"canvas", "rustolia"}:
+        raise ValueError("Expected paired inventory observations")
+    for side in observations.values():
+        if (not isinstance(side, dict) or side.keys() != ref.keys() or side["before"] != initial()
+                or not all(storage._state(side[k]) for k in ("immediate", "later", "actor"))
+                or not all(storage._item(side[k]) for k in ("actor_hand", "observer", "observer_off"))):
+            raise ValueError("Invalid inventory setup or client observation")
+        for phase in ("result", "readback"):
+            allowed = ("read",)
+            if phase == "result" and mode in ("lower", "negative", "edit"):
+                allowed = ("accepted", *ERRORS) + (("wrong_slot",) if mode == "edit" else ())
+            record = side[phase]
+            if (not isinstance(record, dict) or record.keys() != {"action", "value"}
+                    or record["action"] not in allowed or not _value(record["value"], mode)):
+                raise ValueError("Invalid inventory evidence")
+    if observations["canvas"] != ref:
+        raise ValueError("Canvas inventory control failed")
+    return "match" if observations["rustolia"] == ref else "difference"
+
+
+def execute(bundle, work, mode, accept_eula):
+    from servers.run import run_pair
+    return run_pair(bundle, work, "info_" + mode, accept_eula)
+
+
+def report_fields(record):
+    mode = record["mode"]
+    action = {
+        "owners": "Compare the player and base holders and both getHolder(boolean) results with the owner.",
+        "viewers": "Check the number of viewers and whether that list includes the player.",
+        "location": "Compare the inventory location with the player's location.",
+        "limit": "Check the initial maximum stack size.",
+        "lower": "Call setMaxStackSize(16) and check the maximum stack size.",
+        "negative": "Call setMaxStackSize(-1) and check the exception and resulting limit.",
+        "contents": "Compare getSize and every index of getContents, including the offhand at slot 40.",
+        "iterator": "Walk the full inventory with iterator() and next().",
+        "reverse": "Use iterator(-1) and previous() to walk the inventory backwards.",
+        "offset": "Walk the inventory forwards from iterator(1).",
+        "edit": "Use iterator(1), next() and set() to replace the selected stack with five sticks."
+    }[mode]
+    left, right = (record["observations"][k] for k in ("canvas", "rustolia"))
+    rows = [f"| {k} | {left[k]} | {right[k]} |" for k in sorted(left) if left[k] != right[k]]
+    return dict(title=f"Player inventory {mode} differs from Canvas",
+                impact="A plugin can see different player inventory state when managing items.",
+                rows="\n".join(rows), steps="\n".join([
+                    "1. Put three diamonds in slots 1 and 8, two in 5, two sticks in 2 and four diamonds offhand.",
+                    "2. Select slot 1 from slot 0 with another player watching.",
+                    "3. Use the player's scheduler. " + action,
+                    "4. Check both clients and repeat the reads in a later player task."
+                ]))

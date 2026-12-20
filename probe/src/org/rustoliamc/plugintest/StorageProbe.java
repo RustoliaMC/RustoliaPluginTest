@@ -33,7 +33,7 @@ final class StorageProbe implements Listener {
     }
 
     static boolean supports(String mode) {
-        return MODES.contains(mode) || WRITES.contains(mode);
+        return MODES.contains(mode) || WRITES.contains(mode) || InventoryInfo.supports(mode);
     }
 
     void reset() {
@@ -106,7 +106,7 @@ final class StorageProbe implements Listener {
         active = new Session(actor, run, mode, new AtomicBoolean());
     }
 
-    private static String item(ItemStack stack) {
+    static String item(ItemStack stack) {
         if (stack == null) return "null";
         if (stack.getType() == Material.AIR) return "air";
         if (stack.getType() == Material.STICK) return "stick x" + stack.getAmount();
@@ -114,7 +114,7 @@ final class StorageProbe implements Listener {
         return "other";
     }
 
-    private static String entries(Map<Integer, ? extends ItemStack> map) {
+    static String entries(Map<Integer, ? extends ItemStack> map) {
         var result = new StringJoiner(",", "{", "}");
         new TreeMap<>(map).forEach((slot, stack) -> result.add("\"" + slot + "\":\"" + item(stack) + "\""));
         return result.toString();
@@ -263,7 +263,8 @@ final class StorageProbe implements Listener {
                     throw new IllegalStateException("Unexpected player region or selection");
                 }
                 String before = state(inv);
-                String result = apply(inv, s.mode);
+                String result = InventoryInfo.supports(s.mode)
+                    ? InventoryInfo.observe(s.actor, inv, s.mode, true) : apply(inv, s.mode);
                 plugin.emit("\"type\":\"storage_action\",\"run\":\"%s\",\"before\":%s,\"result\":%s,\"after\":%s",
                     s.run, before, result, state(inv));
                 return true;
@@ -281,7 +282,9 @@ final class StorageProbe implements Listener {
             if (!Bukkit.isOwnedByCurrentRegion(s.actor) || inv.getHeldItemSlot() != 1) {
                 throw new IllegalStateException("Lost player region or selection");
             }
-            plugin.emit("\"type\":\"storage_inspected\",\"run\":\"%s\",\"state\":%s", run, state(inv));
+            String extra = InventoryInfo.supports(s.mode)
+                ? ",\"readback\":" + InventoryInfo.observe(s.actor, inv, s.mode, false) : "";
+            plugin.emit("\"type\":\"storage_inspected\",\"run\":\"%s\",\"state\":%s%s", run, state(inv), extra);
             return true;
         }).whenComplete((ignored, failure) -> {
             if (failure != null) plugin.failed(run, failure);
