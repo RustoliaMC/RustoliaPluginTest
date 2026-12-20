@@ -19,6 +19,8 @@ import org.bukkit.inventory.ItemStack;
 /** Natural player interactions with a single ordinary chest. */
 final class ChestProbe implements Listener {
     private static final Set<String> MODES = Set.of("chest_allow", "chest_cancel", "chest_reason", "chest_view");
+    private static final Set<String> WINDOWS = Set.of("window_watch", "window_inventory", "window_player",
+        "window_reason", "window_view");
     private final RustoliaProbe plugin;
     private record Session(Player alice, Player bob, String run, String mode) {}
     private volatile Session active;
@@ -28,7 +30,7 @@ final class ChestProbe implements Listener {
     }
 
     static boolean supports(String mode) {
-        return MODES.contains(mode);
+        return MODES.contains(mode) || WINDOWS.contains(mode);
     }
 
     void reset() {
@@ -80,7 +82,9 @@ final class ChestProbe implements Listener {
             } else if (event instanceof InventoryCloseEvent close) {
                 handlers = close.getHandlers() == InventoryCloseEvent.getHandlerList()
                     && close.getEventName().equals("InventoryCloseEvent");
-                if (session.mode.equals("chest_reason")) extra = ",\"reason\":\"" + close.getReason().name() + "\"";
+                if (session.mode.equals("chest_reason") || WINDOWS.contains(session.mode)) {
+                    extra = ",\"reason\":\"" + close.getReason().name() + "\"";
+                }
             } else {
                 throw new IllegalStateException("Unexpected chest event");
             }
@@ -103,8 +107,49 @@ final class ChestProbe implements Listener {
         return session;
     }
 
+    private static String viewers(Player player) {
+        if (!Bukkit.isOwnedByCurrentRegion(player)) throw new IllegalStateException("Lost inventory owner");
+        var viewers = player.getInventory().getViewers();
+        return "{\"count\":" + viewers.size() + ",\"actor\":" + viewers.contains(player) + "}";
+    }
+
+    private static String closeWindow(Session session) {
+        var player = session.alice;
+        var inventory = player.getInventory();
+        var view = session.mode.equals("window_view") ? player.getOpenInventory() : null;
+        try {
+            switch (session.mode) {
+                case "window_watch" -> { return "\"watch\""; }
+                case "window_inventory" -> { return Integer.toString(inventory.close()); }
+                case "window_player" -> player.closeInventory();
+                case "window_reason" -> player.closeInventory(InventoryCloseEvent.Reason.CANT_USE);
+                case "window_view" -> view.close();
+                default -> throw new IllegalArgumentException("Unexpected window test");
+            }
+            return "\"void\"";
+        } catch (UnsupportedOperationException e) {
+            return "\"unsupported\"";
+        } catch (IllegalStateException e) {
+            return "\"illegal_state\"";
+        } catch (AbstractMethodError | NoSuchMethodError e) {
+            return "\"missing\"";
+        }
+    }
+
     void view(String run, String name) {
         var session = current(run);
+        if (WINDOWS.contains(session.mode)) {
+            if (!name.equals("Alice")) throw new IllegalArgumentException("Unexpected chest viewer");
+            plugin.onPlayer(session.alice, () -> {
+                String before = viewers(session.alice);
+                String action = closeWindow(session);
+                return "\"before\":" + before + ",\"action\":" + action + ",\"after\":" + viewers(session.alice);
+            }).whenComplete((sample, failure) -> {
+                if (failure != null) plugin.failed(run, failure);
+                else plugin.emit("\"type\":\"window_action\",\"run\":\"%s\",%s", run, sample);
+            });
+            return;
+        }
         if (!session.mode.equals("chest_view")) throw new IllegalStateException("Not a view test");
         Player player = switch (name) {
             case "Alice" -> session.alice;
@@ -119,6 +164,13 @@ final class ChestProbe implements Listener {
 
     void inspect(String run) {
         var session = current(run);
+        if (WINDOWS.contains(session.mode)) {
+            plugin.onPlayer(session.alice, () -> viewers(session.alice)).whenComplete((sample, failure) -> {
+                if (failure != null) plugin.failed(run, failure);
+                else plugin.emit("\"type\":\"window_later\",\"run\":\"%s\",\"later\":%s", run, sample);
+            });
+            return;
+        }
         // Read after both closes on the player schedulers, including an attempt denied before any window opened.
         var alice = plugin.onPlayer(session.alice, () -> session.alice.getOpenInventory().getType() != InventoryType.CHEST);
         var bob = plugin.onPlayer(session.bob, () -> session.bob.getOpenInventory().getType() != InventoryType.CHEST);

@@ -10,6 +10,38 @@ const target = { x: 7, y: 201, z: -9, material: 'stone' }
 const point = new Vec3(target.x, target.y, target.z)
 const request = (action, fields = {}) => JSON.stringify({ id: 1, action, ...fields })
 
+test('watch a server close on the original window without sending a client close', async () => {
+  for (const mode of ['open', 'closed', 'wrong']) {
+    const controller = new Controller()
+    controller.bots = [0, 1].map(() =>
+      Object.assign(new EventEmitter(), { _client: new EventEmitter() }))
+    const [alice, bob] = controller.bots
+    controller.sleep = async () => {}
+    const opened = { id: 3 }
+    alice.currentWindow = opened
+    controller.chestAttempt = { player: 'Alice', bot: alice, opened }
+    assert.deepEqual(controller.watchChestClose(), {})
+    assert.throws(() => controller.watchChestClose(), /viewer/)
+    if (mode !== 'open') {
+      alice.currentWindow = null
+      alice._client.emit('close_window', { windowId: mode === 'wrong' ? 2 : 3 })
+      alice.emit('windowClose', opened)
+    }
+    if (mode === 'wrong') {
+      bob._client.emit('close_window', { windowId: 0 })
+      bob.emit('windowOpen', {})
+    }
+    const count = Number(mode !== 'open')
+    assert.deepEqual(await controller.readChestClose(), {
+      packets: count, callbacks: count, matched: mode !== 'wrong', closed: mode !== 'open',
+      otherPackets: Number(mode === 'wrong'), otherClosed: mode !== 'wrong'
+    })
+    assert.equal(alice._client.listenerCount('close_window'), 0)
+    assert.equal(bob.listenerCount('windowOpen'), 0)
+    await assert.rejects(controller.readChestClose(), /monitor/)
+  }
+})
+
 async function fixture (correct, broadcast) {
   const bots = []
   const packets = []

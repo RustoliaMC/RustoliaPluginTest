@@ -28,6 +28,7 @@ SNEAK_MODES = ("sneak_allow", "sneak_cancel")
 SPRINT_MODES = ("sprint_allow", "sprint_cancel", "sprint_restore", "sprint_stop", "sprint_veto")
 ENDER_MODES = ("ender_allow", "ender_cancel")
 CHEST_MODES = ("chest_allow", "chest_cancel", "chest_reason", "chest_view")
+WINDOW_MODES = ("window_watch", "window_inventory", "window_player", "window_reason", "window_view")
 DISCONNECT_MODES = ("disconnect_idle", "disconnect_chest")
 DROP_MODES = ("drop_allow", "drop_cancel", "drop_stack", "drop_replace")
 GAME_MODES = ("mode_allow", "mode_cancel", "mode_same", "mode_adventure")
@@ -59,7 +60,7 @@ INTERACT_MODES = ("interact_allow", "interact_hit", "interact_cancel", "interact
                   "interact_deny", "interact_block")
 WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
-         *SNEAK_MODES, *SPRINT_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
+         *SNEAK_MODES, *SPRINT_MODES, *ENDER_MODES, *CHEST_MODES, *WINDOW_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
          *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES,
          *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES, *SPEED_MODES,
          "scheduled_slot", "scheduled_empty", "scheduled_index", "empty_hands", *PERMISSION_MODES, *STORAGE_MODES,
@@ -199,6 +200,36 @@ def observe_sneak(server, bots, run, target):
         elif item["type"] == "sneak_inspected":
             return dict(inputs=inputs, events=events, flags=item["flags"], server=item["sneaking"],
                         actor_input=view["actor_input"], observer=view["observer"])
+
+
+def observe_window(server, bots, run, target):
+    events = []
+
+    def collect(until):
+        deadline = monotonic() + 30
+        while True:
+            row = marker(server.receive(deadline))
+            if not row or row.get("run") != run:
+                continue
+            if row["type"] == until:
+                return row
+            if row["type"] != "chest_event":
+                raise RuntimeError("Unexpected inventory close response")
+            fields = ("player", "priority", "cancelled", "owned", "handlers", "sync")
+            if row["priority"] == "CLOSE":
+                fields += ("reason",)
+            events.append({k: row[k] for k in fields})
+
+    bots.request("chest-place", 30, **target)
+    opened = bots.request("chest-open", 15, player="Alice", **target)
+    bots.request("chest-watch", 5)
+    server.send(f"rpt view {run} Alice")
+    action = collect("window_action")
+    client = bots.request("chest-sample", 10)
+    server.send(f"rpt inspect {run}")
+    final = collect("window_later")
+    return dict(opened=opened, events=events, before=action["before"], action=action["action"],
+                after=action["after"], client=client, later=final["later"])
 
 
 def observe_chest(server, bots, run, target, mode):
@@ -647,6 +678,8 @@ def observe(server, bots, mode, run):
     target = {key: prepared[key] for key in ("x", "y", "z", "material")}
     if prepared["mode"] != mode or target["material"] != "stone":
         raise RuntimeError("unexpected block fixture")
+    if mode in WINDOW_MODES:
+        return observe_window(server, bots, run, target)
     if mode in ENDER_MODES or mode in CHEST_MODES:
         return observe_chest(server, bots, run, target, mode)
     if mode in DISCONNECT_MODES:

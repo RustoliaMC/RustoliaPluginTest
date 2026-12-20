@@ -46,6 +46,14 @@ The runner waits for a scheduled Java view sample after each interaction
 before it lets that client close the window.
 In the second mode, cancel only Alice's open at NORMAL.
 
+The `window.*` tests use the ordinary chest with Alice viewing and Bob
+watching. Leave the window alone in the control. On a player task, try
+closing via the player's inventory, the player (with and without an
+explicit reason) or the open view. Record the return value, inventory
+viewers and close callback. Neither bot attempts to close the chest.
+Record incoming close packets, the window ID match and the Mineflayer
+callback before checking the viewers again on a later task.
+
 In `chest_allow` and `chest_cancel`, Alice places a single ordinary chest.
 Check each client's empty 27-slot window, the other player's window state,
 event order, cancellation at NORMAL and final closure. Only Alice is denied

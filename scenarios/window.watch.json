@@ -1,0 +1,25 @@
+{
+  "id": "window.watch",
+  "title": "Keep a chest open through a scheduled player task",
+  "driver": "window_close",
+  "mode": "watch",
+  "members": [
+    "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+    "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+    "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+    "org.bukkit.Material#CHEST:Lorg/bukkit/Material;",
+    "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+    "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+    "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+    "org.bukkit.event.Event#getEventName()Ljava/lang/String;",
+    "org.bukkit.event.Event#isAsynchronous()Z",
+    "org.bukkit.event.inventory.InventoryOpenEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+    "org.bukkit.inventory.Inventory#getViewers()Ljava/util/List;",
+    "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V",
+    "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+  ]
+}

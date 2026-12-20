@@ -339,6 +339,51 @@ class Controller {
     return player === 'Alice' ? use(alice, bob, 3, 0.5, 0.9375) : use(bob, alice, 5, 0.9375, 0.5)
   }
 
+  watchChestClose () {
+    const [alice, bob] = this.bots
+    const attempt = this.chestAttempt
+    if (this.closeWatch || !bob || !attempt?.opened || attempt.bot !== alice ||
+        alice.currentWindow !== attempt.opened || bob.currentWindow) throw new Error('Expected one chest viewer')
+    const seen = { packets: 0, matched: true, callbacks: 0, otherPackets: 0, otherClosed: true }
+    const packet = data => {
+      seen.packets++
+      if (data.windowId !== attempt.opened.id) seen.matched = false
+    }
+    const close = window => {
+      seen.callbacks++
+      if (window !== attempt.opened) seen.matched = false
+    }
+    const other = () => { seen.otherPackets++ }
+    const leak = () => { seen.otherClosed = false }
+    alice._client.on('close_window', packet)
+    alice.on('windowClose', close)
+    bob._client.on('close_window', other)
+    bob.on('windowOpen', leak)
+    this.closeWatch = () => {
+      alice._client.off('close_window', packet)
+      alice.off('windowClose', close)
+      bob._client.off('close_window', other)
+      bob.off('windowOpen', leak)
+      if (alice.currentWindow && alice.currentWindow !== attempt.opened) throw new Error('Chest was replaced')
+      return { ...seen, closed: !alice.currentWindow, otherClosed: seen.otherClosed && !bob.currentWindow }
+    }
+    return {}
+  }
+
+  async readChestClose () {
+    if (!this.closeWatch) throw new Error('Missing chest close monitor')
+    let sample
+    try {
+      await this.sleep(1500)
+      this.check()
+    } finally {
+      const finish = this.closeWatch
+      this.closeWatch = null
+      sample = finish()
+    }
+    return sample
+  }
+
   async closeChest ({ player }) {
     const attempt = this.chestAttempt
     if (!attempt || attempt.player !== player || (attempt.bot.currentWindow ?? null) !== attempt.opened) {
@@ -989,6 +1034,8 @@ class Controller {
           case 'chest-open': result = await this.openChest(message, 'chest'); break
           case 'ender-close':
           case 'chest-close': result = await this.closeChest(message); break
+          case 'chest-watch': result = this.watchChestClose(); break
+          case 'chest-sample': result = await this.readChestClose(); break
         case 'quit': result = this.quit(); break
         default: throw new Error('Unknown client action')
       }
