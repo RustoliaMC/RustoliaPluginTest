@@ -10,6 +10,8 @@ The first two scenarios exercise a real block break and a cancelled break. Alice
 
 The hotbar scenarios check whether Alice can select a diamond instead of a stick and what happens when a listener cancels the change. They compare the event slots and cancellation flags, inventory reads on Alice's scheduler, correction packets and the item Bob sees in Alice's hand.
 
+The hand-swap scenarios compare the destinations in `PlayerSwapHandItemsEvent` with the final equipment. A listener can allow the swap, cancel it, or replace the main-hand item with an emerald and clear the off hand.
+
 The [reference](baseline.json) is Minecraft 26.3, protocol 777. The inventory has 2,174 public types, 12,842 methods, 18,589 fields and 1,188 constructors. Each overload has its own JVM descriptor. The inventory is a backlog. A passing scenario proves only the behavior it exercises.
 
 | Component | Purpose |

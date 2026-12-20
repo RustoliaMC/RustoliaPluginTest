@@ -22,7 +22,8 @@ else:
 
 EVENT_KEYS = ("priority", "player", "cancelled", "owned", "material")
 SLOT_MODES = ("slot_allow", "slot_cancel")
-MODES = ("allow", "cancel", "restore", *SLOT_MODES)
+SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace")
+MODES = ("allow", "cancel", "restore", *SLOT_MODES, *SWAP_MODES)
 # Offline profiles used by the two Mineflayer clients on the pinned reference.
 PLAYERS = [
     {"name": "Alice", "uuid": "10920508-d5d8-3eed-93d2-92f193afe7d7"},
@@ -93,8 +94,10 @@ def wait_for_joins(server):
             missing.remove(name)
 
 
-def observe_slot(server, bots, run):
-    view = bots.request("select-slot", 30)
+def observe_inventory(server, bots, run, *, swap):
+    action, kind = ("swap-hands", "swap") if swap else ("select-slot", "slot")
+    fields = ("main", "off") if swap else ("previous", "next", "selected")
+    view = bots.request(action, 30)
     server.send(f"rpt inspect {run}")
     events = []
     deadline = monotonic() + 30
@@ -102,9 +105,12 @@ def observe_slot(server, bots, run):
         item = marker(server.receive(deadline))
         if not item or item.get("run") != run:
             continue
-        if item["type"] == "slot_event":
-            events.append({k: item[k] for k in ("priority", "previous", "next", "cancelled", "owned", "selected")})
-        elif item["type"] == "slot_inspected":
+        if item["type"] == kind + "_event":
+            events.append({k: item[k] for k in ("priority", "cancelled", "owned", *fields)})
+        elif item["type"] == kind + "_inspected":
+            if swap:
+                return {"events": events, "server": [item["main"], item["off"]],
+                        "actor": view["actor"], "observer": view["observer"]}
             return {"events": events, "server_slot": item["selected"], "server_hand": item["hand"],
                     "actor_slot": view["selected"], "actor": view["actor"], "observer": view["observer"],
                     "corrections": view["corrections"]}
@@ -118,10 +124,10 @@ def observe(server, bots, mode, run):
         prepared = marker(server.receive(deadline))
         if prepared and prepared.get("run") == run and prepared["type"] == "prepared":
             break
-    if mode in SLOT_MODES:
+    if mode in SLOT_MODES or mode in SWAP_MODES:
         if prepared["mode"] != mode:
-            raise RuntimeError("unexpected hotbar fixture")
-        return observe_slot(server, bots, run)
+            raise RuntimeError("unexpected inventory fixture")
+        return observe_inventory(server, bots, run, swap=mode in SWAP_MODES)
     target = {key: prepared[key] for key in ("x", "y", "z", "material")}
     if prepared["mode"] != mode or target["material"] != "stone":
         raise RuntimeError("unexpected block break fixture")

@@ -89,6 +89,23 @@ test('reject invalid ports before creating clients', async () => {
   assert.match((await controller.request(request('join', { port: 0 }))).error, /port/)
 })
 
+test('swap uses the 26.3 action and never guesses a remote equipment update', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  actor.entity.id = 5
+  actor.heldItem = { name: 'stick' }
+  actor.inventory = { slots: { 45: { name: 'diamond' } } }
+  observer.entities = { 5: { equipment: [{ name: 'stick' }, { name: 'diamond' }] } }
+  const sent = []
+  actor._client.write = (type, packet) => {
+    sent.push({ type, packet })
+    actor.heldItem = { name: 'emerald' }
+    actor.inventory.slots[45] = null
+  }
+  const result = await controller.request(request('swap-hands'))
+  assert.deepEqual(sent, [{ type: 'block_dig', packet: { status: 7, location: new Vec3(0, 0, 0), face: 0, sequence: 0 } }])
+  assert.deepEqual(result.result, { actor: ['emerald', 'air'], observer: ['stick', 'diamond'] })
+})
+
 for (const [cancelled, update, selected, seen] of [
   [false, true, 1, 'diamond'],
   [true, false, 0, 'stick'],

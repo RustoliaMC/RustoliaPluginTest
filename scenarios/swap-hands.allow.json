@@ -1,0 +1,18 @@
+{
+  "id": "swap-hands.allow",
+  "title": "Swap a stick and a diamond using the hand-swap key",
+  "driver": "swap_hands",
+  "mode": "allow",
+  "members": [
+    "org.bukkit.event.player.PlayerSwapHandItemsEvent",
+    "org.bukkit.event.player.PlayerSwapHandItemsEvent#getMainHandItem()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.event.player.PlayerSwapHandItemsEvent#getOffHandItem()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.event.player.PlayerSwapHandItemsEvent#isCancelled()Z",
+    "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V",
+    "org.bukkit.inventory.PlayerInventory#setItemInOffHand(Lorg/bukkit/inventory/ItemStack;)V",
+    "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;"
+  ]
+}

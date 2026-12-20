@@ -1,0 +1,19 @@
+{
+  "id": "swap-hands.cancel",
+  "title": "Keep items in their original hands when a listener cancels",
+  "driver": "swap_hands",
+  "mode": "cancel",
+  "members": [
+    "org.bukkit.event.player.PlayerSwapHandItemsEvent",
+    "org.bukkit.event.player.PlayerSwapHandItemsEvent#getMainHandItem()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.event.player.PlayerSwapHandItemsEvent#getOffHandItem()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.event.player.PlayerSwapHandItemsEvent#isCancelled()Z",
+    "org.bukkit.event.player.PlayerSwapHandItemsEvent#setCancelled(Z)V",
+    "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V",
+    "org.bukkit.inventory.PlayerInventory#setItemInOffHand(Lorg/bukkit/inventory/ItemStack;)V",
+    "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;"
+  ]
+}

@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import Mock
 
 from lab import held_slot
-from servers.run import observe_slot
+from servers.run import observe_inventory
 
 
 class HeldSlot(unittest.TestCase):
@@ -42,7 +42,7 @@ class HeldSlot(unittest.TestCase):
             'INFO RPT {"run":"other","type":"slot_inspected","selected":0,"hand":"stick"}',
             'INFO RPT {"run":"mine","type":"slot_inspected","selected":1,"hand":"diamond"}',
         ]
-        result = observe_slot(server, bots, "mine")
+        result = observe_inventory(server, bots, "mine", swap=False)
         server.send.assert_called_once_with("rpt inspect mine")
         self.assertEqual(result["events"], [])
         self.assertEqual(result["server_slot"], 1)

@@ -24,10 +24,17 @@ must also be reviewed when extending the probe.
 
 ## Console and observations
 
-The server console accepts `rpt prepare <run-id> <allow|cancel|restore|slot_allow|slot_cancel>` and
+The server console accepts `rpt prepare <run-id> <mode>` and
 `rpt inspect <run-id>`. Use a fresh ID of 1–64 letters, digits, underscores
 or hyphens for each trial. Run one trial at a time. Wait for the client
 observations and final inspection before preparing the next trial.
+
+The hand-swap modes are `swap_allow`, `swap_cancel` and `swap_replace`. Alice
+starts with a stick in her main hand and a diamond in her off hand. Her client
+sends the swap action once. The replacement listener sets the main-hand
+destination to an emerald and the off-hand destination to null. Compare
+the proposed items seen by each listener with the eventual hands seen by
+both clients and the plugin.
 
 The `slot_` modes equip Alice with a stick and a diamond in slots 0 and 1.
 After both clients see the initial equipment, Alice selects slot 1.

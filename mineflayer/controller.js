@@ -136,6 +136,34 @@ class Controller {
     }
   }
 
+  async swapHands () {
+    if (this.bots.length !== 2) throw new Error('Join first')
+    const [actor, observer] = this.bots
+    const seenActor = () => observer.entities[actor.entity.id]
+    const initial = () => actor.heldItem?.name === 'stick' && actor.inventory.slots[45]?.name === 'diamond' &&
+      seenActor()?.equipment[0]?.name === 'stick' && seenActor()?.equipment[1]?.name === 'diamond'
+    await this.waitUntil(initial, 15000, 'Initial hands did not synchronize on both clients')
+    const name = item => item?.name ?? 'air'
+    const read = () => {
+      const entity = seenActor()
+      if (!entity) throw new Error('Observer lost the actor')
+      return {
+        actor: [name(actor.heldItem), name(actor.inventory.slots[45])],
+        observer: [name(entity.equipment[0]), name(entity.equipment[1])]
+      }
+    }
+    // Protocol 777 inserts CHANGE_DESTROY_DIRECTION before ABORT, so SWAP is 7.
+    // Do not predict the result locally. Both replicas need server updates.
+    actor._client.write('block_dig', { status: 7, location: new Vec3(0, 0, 0), face: 0, sequence: 0 })
+    await this.sleep(1000)
+    this.check()
+    const view = read()
+    await this.sleep(350)
+    this.check()
+    if (JSON.stringify(view) !== JSON.stringify(read())) throw new Error('Hands did not settle')
+    return view
+  }
+
   quit () {
     for (const bot of this.bots.splice(0)) bot.end('Scenario complete')
     return {}
@@ -151,6 +179,7 @@ class Controller {
         case 'join': result = await this.join(message.port); break
         case 'break': result = await this.breakBlock(message); break
         case 'select-slot': result = await this.selectSlot(); break
+        case 'swap-hands': result = await this.swapHands(); break
         case 'quit': result = this.quit(); break
         default: throw new Error('Unknown client action')
       }
