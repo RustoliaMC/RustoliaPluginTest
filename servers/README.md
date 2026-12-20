@@ -43,6 +43,12 @@ prepare a new bundle instead.
 
 ## Manual live trials
 
+To avoid repeated downloads, optionally set `RPT_MOJANG_JAR` to the absolute
+path of the vanilla server JAR already downloaded by Gradle. The runner checks
+the filename and SHA-256 in Paperclip's download metadata before copying the
+JAR into each fresh server's cache. Leave the variable unset to let Paperclip
+download the server itself.
+
 The following commands **start servers and bots**. The flag records acceptance
 of the [Minecraft EULA](https://aka.ms/MinecraftEULA) in each temporary
 world. Use it only if the operator accepts the EULA.

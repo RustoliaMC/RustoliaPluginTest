@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import shutil
 import socket
@@ -10,6 +11,7 @@ import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
 import uuid
+import zipfile
 
 if __package__:
     from .build import CANVAS, MINECRAFT, ROOT, probe_sources, sha256
@@ -115,12 +117,25 @@ def one_side(bundle, work, mode, side):
     return evidence
 
 
+def seed_paperclip_cache(directory, source):
+    """Reuse the vanilla server download only if this exact launcher expects it."""
+    with zipfile.ZipFile(directory / "canvas.jar") as jar:
+        digest, _, name = jar.read("META-INF/download-context").decode().strip().split("\t")
+    if name != f"mojang_{MINECRAFT}.jar" or sha256(source) != digest:
+        raise RuntimeError("Cached Minecraft server does not match Canvas Paperclip")
+    cache = directory / "cache"
+    cache.mkdir()
+    shutil.copyfile(source, cache / name)
+
+
 def trial(bundle, directory, mode, side):
     if side == "rustolia":
         shutil.copytree(bundle / side, directory, dirs_exist_ok=True)
         argv = ["./rustolia", "--accept-eula"]
     else:
         shutil.copyfile(bundle / "canvas.jar", directory / "canvas.jar")
+        if cached := os.environ.get("RPT_MOJANG_JAR"):
+            seed_paperclip_cache(directory, Path(cached))
         argv = ["java", "-Xmx2G", "-Dterminal.jline=false", "-Dterminal.ansi=false",
                 "-jar", "canvas.jar", "--nogui"]
     with socket.socket() as reservation:

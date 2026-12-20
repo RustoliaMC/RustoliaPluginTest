@@ -3,10 +3,29 @@ import tempfile
 import unittest
 import zipfile
 
-from servers.build import paperclip
+from servers.build import MINECRAFT, paperclip, sha256
+from servers.run import seed_paperclip_cache
 
 
 class PaperclipSelection(unittest.TestCase):
+    def test_cache_requires_pinned_content_and_name(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = Path(root)
+            source = directory / "gradle.jar"
+            source.write_bytes(b"vanilla server")
+            target = f"mojang_{MINECRAFT}.jar"
+            digest = sha256(source)
+            for name, expected in (("../other.jar", digest), (target, "0" * 64), (target, digest)):
+                with zipfile.ZipFile(directory / "canvas.jar", "w") as archive:
+                    archive.writestr("META-INF/download-context", f"{expected}\thttps://example.org/\t{name}\n")
+                if expected == digest and name == target:
+                    seed_paperclip_cache(directory, source)
+                    self.assertEqual((directory / "cache" / target).read_bytes(), source.read_bytes())
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "does not match"):
+                        seed_paperclip_cache(directory, source)
+                    self.assertFalse((directory / "cache").exists())
+
     def test_two_launchers_with_identical_main_class(self):
         with tempfile.TemporaryDirectory() as root:
             source = Path(root)
