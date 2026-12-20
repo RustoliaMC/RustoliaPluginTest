@@ -21,6 +21,11 @@ else:
     from channel import controlled
 
 EVENT_KEYS = ("priority", "player", "cancelled", "owned", "material")
+# Offline profiles used by the two Mineflayer clients on the pinned reference.
+PLAYERS = [
+    {"name": "Alice", "uuid": "10920508-d5d8-3eed-93d2-92f193afe7d7"},
+    {"name": "Bob", "uuid": "faa5dca3-c3d4-354b-ae1b-dde9e5a14b3b"},
+]
 
 
 def validate_bundle(bundle):
@@ -43,7 +48,7 @@ def validate_bundle(bundle):
 
 def properties(port):
     return (f"server-ip=127.0.0.1\nserver-port={port}\nonline-mode=false\n"
-            "enforce-secure-profile=false\nenable-rcon=false\nenable-query=false\n"
+            "white-list=true\nenforce-secure-profile=false\nenable-rcon=false\nenable-query=false\n"
             "level-seed=123456789\nlevel-name=world\ngamemode=creative\n"
             "view-distance=4\nsimulation-distance=4\nspawn-protection=0\n"
             "max-players=2\ndifficulty=peaceful\n")
@@ -142,6 +147,7 @@ def trial(bundle, directory, mode, side):
         reservation.bind(("127.0.0.1", 0))
         port = reservation.getsockname()[1]
         (directory / "server.properties").write_text(properties(port))
+        (directory / "whitelist.json").write_text(json.dumps(PLAYERS))
         (directory / "eula.txt").write_text("eula=true\n")
         (directory / "plugins").mkdir()
         shutil.copyfile(bundle / "Probe.jar", directory / "plugins/Probe.jar")

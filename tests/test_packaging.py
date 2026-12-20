@@ -4,7 +4,17 @@ import unittest
 import zipfile
 
 from servers.build import MINECRAFT, paperclip, sha256
-from servers.run import seed_paperclip_cache
+from servers.run import PLAYERS, properties, seed_paperclip_cache
+
+
+class LocalWorld(unittest.TestCase):
+    def test_only_named_loopback_clients(self):
+        settings = dict(line.split("=", 1) for line in properties(32500).splitlines())
+        self.assertEqual(settings["server-ip"], "127.0.0.1")
+        self.assertEqual(settings["white-list"], "true")
+        self.assertEqual(settings["max-players"], "2")
+        self.assertEqual([player["name"] for player in PLAYERS], ["Alice", "Bob"])
+        self.assertEqual(len({player["uuid"] for player in PLAYERS}), 2)
 
 
 class PaperclipSelection(unittest.TestCase):
