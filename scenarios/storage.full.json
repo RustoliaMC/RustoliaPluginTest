@@ -5,6 +5,7 @@
   "mode": "full",
   "members": [
     "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+    "io.papermc.paper.threadedregions.scheduler.EntityScheduler#runDelayed(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;J)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
     "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
     "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
     "org.bukkit.Material#AIR:Lorg/bukkit/Material;",

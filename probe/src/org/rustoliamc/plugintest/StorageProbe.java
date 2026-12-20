@@ -47,19 +47,52 @@ final class StorageProbe implements Listener {
         return ItemStack.of(Material.STICK, n);
     }
 
-    void prepare(Player actor, String run, String mode) {
+    private static void checkEmpty(Player actor) {
         var inv = actor.getInventory();
         if (inv.getHeldItemSlot() != 0) throw new IllegalStateException("Expected starting slot zero");
         for (int i = 0; i < 36; ++i) {
             if (inv.getItem(i) != null) throw new IllegalStateException("Expected empty storage");
         }
+    }
+
+    private CompletableFuture<Void> pause(Player actor) {
+        var ready = new CompletableFuture<Void>();
+        Runnable retired = () -> ready.completeExceptionally(new IllegalStateException("Player retired"));
+        var wait = actor.getScheduler().runDelayed(plugin, task -> ready.complete(null), retired, 20L);
+        if (wait == null) retired.run();
+        return ready;
+    }
+
+    // Keep the addItem test independent of the write failures tested by writes.forward.
+    CompletableFuture<Void> prepareFull(Player actor, String run) {
+        CompletableFuture<Void> ready = CompletableFuture.completedFuture(null);
+        for (int start = 0; start < 36; start += 9) {
+            int first = start;
+            if (first > 0) ready = ready.thenCompose(ignored -> pause(actor));
+            ready = ready.thenCompose(ignored -> plugin.onPlayer(actor, () -> {
+                if (!Bukkit.isOwnedByCurrentRegion(actor)) throw new IllegalStateException("Lost player region");
+                if (first == 0) checkEmpty(actor);
+                var inv = actor.getInventory();
+                for (int i = first; i < first + 9; i++) inv.setItem(i, i == 1 ? diamond(61) : stick(64));
+                if (first == 27) {
+                    inv.setItemInOffHand(diamond(4));
+                    active = new Session(actor, run, "storage_full", new AtomicBoolean());
+                }
+                return null;
+            }));
+        }
+        return ready;
+    }
+
+    void prepare(Player actor, String run, String mode) {
+        if (mode.equals("storage_full")) throw new IllegalStateException("Use prepareFull");
+        checkEmpty(actor);
+        var inv = actor.getInventory();
         if (WRITES.contains(mode)) {
             active = new Session(actor, run, mode, new AtomicBoolean());
             return;
         }
-        if (mode.equals("storage_full")) {
-            for (int i = 0; i < 36; ++i) inv.setItem(i, i == 1 ? diamond(61) : stick(64));
-        } else if (mode.equals("storage_merge")) {
+        if (mode.equals("storage_merge")) {
             inv.setItem(1, diamond(61));
             inv.setItem(2, stick(62));
         } else {
@@ -197,11 +230,7 @@ final class StorageProbe implements Listener {
         }).thenCompose(next -> {
             if (next == null) return CompletableFuture.completedFuture(true);
             if (!paced) return write(s, end, next);
-            var ready = new CompletableFuture<Void>();
-            Runnable retired = () -> ready.completeExceptionally(new IllegalStateException("Player retired"));
-            var wait = s.actor.getScheduler().runDelayed(plugin, task -> ready.complete(null), retired, 20L);
-            if (wait == null) retired.run();
-            return ready.thenCompose(ignored -> write(s, end, next));
+            return pause(s.actor).thenCompose(ignored -> write(s, end, next));
         });
     }
 

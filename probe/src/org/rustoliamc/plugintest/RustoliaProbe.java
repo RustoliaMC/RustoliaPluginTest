@@ -236,6 +236,9 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
             if (EnderChestProbe.supports(mode)) {
                 return ender.prepare(alice, bob, run, mode).thenApply(ignored -> trial);
             }
+            if (mode.equals("storage_full")) {
+                return storage.prepareFull(alice, run).thenApply(ignored -> trial);
+            }
             if (!HeldSlotProbe.supports(mode) && !SwapProbe.supports(mode) && !PlaceProbe.supports(mode)
                     && !InteractProbe.supports(mode)
                     && !SneakProbe.supports(mode) && !ChestProbe.supports(mode) && !DisconnectProbe.supports(mode)

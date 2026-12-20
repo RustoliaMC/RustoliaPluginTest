@@ -123,7 +123,11 @@ IllegalArgumentException from setItem.
 The `storage_*` cases compare all 36 general storage slots and the
 offhand before and after an inventory operation. Use a second player to
 observe both equipped stacks independently. Partial and full inventories
-exercise addItem and its returned leftovers. Separate removeItem and
+exercise addItem and its returned leftovers. To isolate addItem from
+the rapid writes in `writes.forward`, prepare `storage.full` in groups
+of nine with a 20 tick pause between groups. All 36 storage slots and
+the offhand must match the initial state before adding items.
+Separate removeItem and
 removeItemAnySlot runs distinguish the offhand from general storage.
 The lookup case compares exact stacks with aggregate counts. Also check
 short and oversized storage arrays, a null addItem entry and the indices

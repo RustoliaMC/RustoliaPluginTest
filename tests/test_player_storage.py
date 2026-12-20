@@ -28,6 +28,13 @@ class PlayerStorage(unittest.TestCase):
         full = storage.expected("full")
         self.assertEqual(len(full["before"]["storage"]), 36)
         self.assertEqual(full["result"], {"0": "diamond x2", "1": "stick x2"})
+        self.assertEqual(full["before"]["storage"]["1"], "diamond x61")
+        self.assertEqual(full["actor"]["storage"]["1"], "diamond x64")
+        self.assertEqual(full["actor"]["off"], "diamond x4")
+        incomplete = deepcopy(full)
+        del incomplete["before"]["storage"]["17"]
+        with self.assertRaisesRegex(ValueError, "setup"):
+            storage.validate(dict(canvas=full, rustolia=incomplete), "full")
         remove, any_slot = (storage.expected(k) for k in ("remove", "any"))
         self.assertEqual(remove["before"], any_slot["before"])
         self.assertEqual(remove["actor"]["storage"], any_slot["actor"]["storage"])

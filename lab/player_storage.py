@@ -145,7 +145,8 @@ def report_fields(record):
                 rows.append(f"| {field} / slot {slot} | {a.get(slot, 'empty')} | {b.get(slot, 'empty')} |")
     setup = {
         "merge": "Leave slot 0 empty. Put 61 diamonds in 1 and 62 sticks in 2.",
-        "full": "Put 61 diamonds in 1 and 64 sticks in each other storage slot."
+        "full": ("Put 61 diamonds in 1 and 64 sticks in each other storage slot. "
+                 "Work in groups of nine with a 20 tick pause between groups.")
     }.get(mode, "Put three diamonds each in 1 and 8, two diamonds in 5 and two sticks in 2.")
     return dict(title=f"Player inventory differs during {mode}",
                 impact="The plugin or the clients see different player inventory contents or returned values.",
