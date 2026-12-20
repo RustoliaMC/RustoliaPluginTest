@@ -5381,6 +5381,105 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
       "verified_at": "2026-12-20T11:20:08.532200+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "disconnect.idle",
+      "driver": "disconnect",
+      "harness": "3504199c682bb3da2dba2a5a41873d9bb163c2690f73b49dca8626d736f93e68",
+      "issue": 10,
+      "members": [
+        "org.bukkit.Bukkit#getOnlinePlayers()Ljava/util/Collection;",
+        "org.bukkit.Bukkit#getPlayerExact(Ljava/lang/String;)Lorg/bukkit/entity/Player;",
+        "org.bukkit.OfflinePlayer#isOnline()Z",
+        "org.bukkit.event.Event#isAsynchronous()Z",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getReason()Lorg/bukkit/event/inventory/InventoryCloseEvent$Reason;",
+        "org.bukkit.event.inventory.InventoryEvent#getInventory()Lorg/bukkit/inventory/Inventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerQuitEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerQuitEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerQuitEvent#getReason()Lorg/bukkit/event/player/PlayerQuitEvent$QuitReason;",
+        "org.bukkit.inventory.Inventory#getType()Lorg/bukkit/event/inventory/InventoryType;"
+      ],
+      "mode": "idle",
+      "observations": {
+        "canvas": {
+          "client": {
+            "chest": false,
+            "ended": true,
+            "seen": true
+          },
+          "events": [
+            {
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "reason": "DISCONNECTED",
+              "sync": true
+            },
+            {
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "reason": "DISCONNECTED",
+              "sync": true
+            },
+            {
+              "inventory": "CRAFTING",
+              "owned": true,
+              "priority": "CLOSE",
+              "reason": "UNLOADED",
+              "sync": true
+            }
+          ],
+          "server": {
+            "alice_found": false,
+            "alice_online": false,
+            "bob_found": true,
+            "bob_online": true,
+            "count": 1,
+            "listed": true
+          }
+        },
+        "rustolia": {
+          "client": {
+            "chest": false,
+            "ended": true,
+            "seen": true
+          },
+          "events": [
+            {
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "reason": "DISCONNECTED",
+              "sync": true
+            },
+            {
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "reason": "DISCONNECTED",
+              "sync": true
+            }
+          ],
+          "server": {
+            "alice_found": false,
+            "alice_online": false,
+            "bob_found": true,
+            "bob_online": true,
+            "count": 1,
+            "listed": true
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "634fb61b823a1a56e47bb3469855dea12b022b1cd3b9f5aee82863ff8b612e5f",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T11:26:19.041821+00:00"
     }
   ],
   "schema": 1
