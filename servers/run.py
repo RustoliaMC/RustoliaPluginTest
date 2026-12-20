@@ -30,12 +30,14 @@ CHEST_MODES = ("chest_allow", "chest_cancel", "chest_reason", "chest_view")
 DISCONNECT_MODES = ("disconnect_idle", "disconnect_chest")
 DROP_MODES = ("drop_allow", "drop_cancel", "drop_stack", "drop_replace")
 GAME_MODES = ("mode_allow", "mode_cancel", "mode_same", "mode_adventure")
+COMMAND_MODES = ("command_allow", "command_cancel", "command_replace", "command_alias",
+                 "command_metadata", "command_usage")
 INTERACT_MODES = ("interact_allow", "interact_hit", "interact_cancel", "interact_restore",
                   "interact_deny", "interact_block")
 WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
          *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
-         *GAME_MODES, *INTERACT_MODES)
+         *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -285,6 +287,29 @@ def observe_interact(server, bots, run, target, mode):
                         actor=view["actor"], observer=view["observer"])
 
 
+def observe_command(server, bots, run, target, mode):
+    view = bots.request("player-command", 30, **target, alias=mode == "command_alias")
+    server.send(f"rpt inspect {run}")
+    deadline = monotonic() + 30
+    events, calls = [], []
+    while True:
+        row = marker(server.receive(deadline))
+        if not row or row.get("run") != run:
+            continue
+        if row["type"] == "command_event":
+            fields = ("priority", "message", "cancelled", "owned", "handlers")
+            events.append({k: row[k] for k in fields})
+        elif row["type"] == "command_call":
+            fields = ("actor", "sender", "owned", "name", "route", "args")
+            if mode == "command_metadata":
+                fields += ("primary", "alias", "plugin", "aliases", "label", "description", "usage")
+            calls.append(dict(after=len(events), **{k: row[k] for k in fields}))
+        elif row["type"] == "inspected":
+            if row["material"] != target["material"]:
+                raise RuntimeError("Command platform changed unexpectedly")
+            return dict(events=events, calls=calls, actor=view["actor"], observer=view["observer"])
+
+
 def observe(server, bots, mode, run):
     """Gather evidence without treating a missing event as proof of success."""
     server.send(f"rpt prepare {run} {mode}")
@@ -308,6 +333,8 @@ def observe(server, bots, mode, run):
         return observe_drop(server, bots, run, target, mode)
     if mode in GAME_MODES:
         return observe_mode(server, bots, run, target)
+    if mode in COMMAND_MODES:
+        return observe_command(server, bots, run, target, mode)
     if mode in INTERACT_MODES:
         return observe_interact(server, bots, run, target, mode)
     if mode in SNEAK_MODES:

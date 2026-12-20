@@ -1,0 +1,19 @@
+{
+  "id": "player-command.metadata",
+  "title": "Read the registered command and alias metadata during execution",
+  "driver": "player_command",
+  "mode": "metadata",
+  "members": [
+    "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+    "org.bukkit.command.Command#getAliases()Ljava/util/List;",
+    "org.bukkit.command.Command#getDescription()Ljava/lang/String;",
+    "org.bukkit.command.Command#getLabel()Ljava/lang/String;",
+    "org.bukkit.command.Command#getName()Ljava/lang/String;",
+    "org.bukkit.command.Command#getUsage()Ljava/lang/String;",
+    "org.bukkit.command.CommandSender#getName()Ljava/lang/String;",
+    "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+    "org.bukkit.command.PluginCommand#getPlugin()Lorg/bukkit/plugin/Plugin;",
+    "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+    "org.bukkit.plugin.java.JavaPlugin#getCommand(Ljava/lang/String;)Lorg/bukkit/command/PluginCommand;"
+  ]
+}

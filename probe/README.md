@@ -69,6 +69,13 @@ and total diamond count. Both clients observe the hand and dropped entities.
 At NORMAL, `drop_cancel` cancels the event and `drop_replace` changes the
 drop to two emeralds. The normal and whole-stack controls leave it alone.
 
+The player command `/rptcheck Green 7` and alias `/rptalias Green 7` are for
+the `command_*` cases. The event cases compare preprocessing with the
+executor call. The alias, metadata and usage cases isolate dispatch.
+Alice sends one fixed command. Both clients listen for the probe reply.
+The report uses labels for the known arguments and replies. Unrecognized
+values appear as `other`. The `rpt` control command stays console-only.
+
 In the `interact_*` cases Alice right clicks the center of the south face of
 stone with eight dirt blocks in hand. Compare the two use results separately
 with cancellation and delivery to a listener that ignores cancelled events.

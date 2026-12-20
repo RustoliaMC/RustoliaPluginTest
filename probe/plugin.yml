@@ -7,3 +7,7 @@ commands:
   rpt:
     description: Prepare or read a disposable compatibility fixture from the server console
     usage: 'rpt prepare <run-id> <mode> or rpt view <run-id> <player> or rpt inspect <run-id>'
+  rptcheck:
+    description: Check a test player command
+    usage: 'Probe reply usage'
+    aliases: [rptalias]

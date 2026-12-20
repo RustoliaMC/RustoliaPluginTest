@@ -340,6 +340,41 @@ class Controller {
     return view
   }
 
+  async playerCommand ({ x, y, z, material, alias }) {
+    if (this.bots.length !== 2 || typeof alias !== 'boolean' ||
+        ![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid command fixture')
+    const [actor, observer] = this.bots
+    const target = new Vec3(x, y, z)
+    await this.waitUntil(() => actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.6 &&
+      observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.6 &&
+      this.bots.every(bot => bot.blockAt(target)?.name === 'stone'),
+      15000, 'Command platform missing')
+    await this.sleep(200)
+    this.check()
+    const replies = [[], []]
+    const listeners = this.bots.map((bot, index) => {
+      const observe = text => {
+        if (!text.includes('Probe reply ')) return
+        const value = text.slice('Probe reply '.length)
+        replies[index].push(['green', 'blue', 'usage'].includes(value) ? value : 'other')
+      }
+      bot.on('messagestr', observe)
+      return observe
+    })
+    try {
+      actor.chat(alias ? '/rptalias Green 7' : '/rptcheck Green 7')
+      await this.sleep(1200)
+      this.check()
+      const initial = JSON.stringify(replies)
+      await this.sleep(400)
+      this.check()
+      if (initial !== JSON.stringify(replies)) throw new Error('Command replies did not settle')
+      return { actor: replies[0], observer: replies[1] }
+    } finally {
+      this.bots.forEach((bot, i) => bot.off('messagestr', listeners[i]))
+    }
+  }
+
   async changeMode ({ x, y, z, material }) {
     if (this.bots.length !== 2 || ![x, y, z].every(Number.isSafeInteger) ||
         material !== 'stone') throw new Error('Invalid game mode fixture')
@@ -480,6 +515,7 @@ class Controller {
           case 'disconnect': result = await this.disconnectAlice(message); break
           case 'drop': result = await this.dropItem(message); break
           case 'change-mode': result = await this.changeMode(message); break
+          case 'player-command': result = await this.playerCommand(message); break
         case 'break': result = await this.breakBlock(message); break
         case 'break-write': result = await this.breakBlock(message, [-1, 1, 2, 4]); break
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break

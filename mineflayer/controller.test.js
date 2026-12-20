@@ -54,6 +54,24 @@ async function fixture (correct, broadcast) {
   return { controller, bots, packets }
 }
 
+for (const alias of [false, true]) {
+  test('send one plugin command and isolate observed replies, alias=' + alias, async () => {
+    const { controller, bots: [actor, observer] } = await fixture(false, false)
+    const sent = []
+    actor.chat = text => {
+      sent.push(text)
+      actor.emit('messagestr', 'unrelated')
+      actor.emit('messagestr', 'Probe reply green')
+      observer.emit('messagestr', 'Probe reply blue')
+      actor.emit('messagestr', 'Probe reply private data')
+    }
+    const reply = await controller.request(request('player-command', { ...target, alias }))
+    assert.deepEqual(reply.result, { actor: ['green', 'other'], observer: ['blue'] })
+    assert.deepEqual(sent, [alias ? '/rptalias Green 7' : '/rptcheck Green 7'])
+    assert.equal(actor.listenerCount('messagestr') + observer.listenerCount('messagestr'), 0)
+  })
+}
+
 for (const [name, code] of [['creative', 1], ['survival', 0], ['adventure', 2]]) {
   test(`read the game mode from both the actor and the remote list for ${name}`, async () => {
     const { controller, bots: [actor, observer] } = await fixture(false, false)
