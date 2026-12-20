@@ -104,6 +104,10 @@ scheduled by that listener, and from a second task scheduled by the first.
 Wait for both tasks and both clients before the next input. A mixed reading
 means some samples still had the previous value while others had the
 requested value. Raw per-selection values remain in the private logs.
+For `scheduled_empty`, cycle slots 0, 1 and 2 with no stacks. Check the
+slot index independently of equipment. Both clients should see an empty
+hand throughout. The first selection follows the same settling delay as
+the potion cases. Subsequent samples use 237 ms to vary tick alignment.
 
 The `xp_*` cases compare grants, levels, progress, lifetime totals, point
 conversion and client-only displays. Each fresh player starts at zero.

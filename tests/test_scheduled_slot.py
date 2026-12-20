@@ -18,6 +18,23 @@ def samples():
 
 
 class ScheduledSlot(unittest.TestCase):
+    def test_empty_slots_still_change_index(self):
+        rows = []
+        for n in range(1, timing.SAMPLES + 1):
+            rows.append((dict(number=n, before=(n - 1) % 3, before_hand="air", first=n % 3, first_hand="air",
+                              second=n % 3, second_hand="air", owned=True), dict(actor="air", observer="air")))
+        ref = timing.summarize(rows, True)
+        self.assertEqual(ref, timing.expected(True))
+        self.assertEqual(timing.validate(dict(canvas=ref, rustolia=ref), "empty"), "match")
+        rows[1][0]["first"] = 1
+        actual = timing.summarize(rows, True)
+        self.assertEqual(actual, dict(ref, first_slot="mixed"))
+        self.assertEqual(timing.validate(dict(canvas=ref, rustolia=actual), "empty"), "difference")
+        with self.assertRaisesRegex(ValueError, "Invalid"):
+            timing.validate(dict(canvas=ref, rustolia=dict(ref, first_slot="air")), "empty")
+        with self.assertRaisesRegex(ValueError, "Invalid"):
+            timing.validate(dict(canvas=ref, rustolia=ref), "scheduled")
+
     def test_observations(self):
         rows = samples()
         ref = timing.summarize(rows)

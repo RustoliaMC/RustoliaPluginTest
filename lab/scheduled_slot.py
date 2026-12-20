@@ -18,7 +18,7 @@ def _summary(values):
     return values[0] if len(set(values)) == 1 else "mixed"
 
 
-def summarize(samples):
+def summarize(samples, empty=False):
     if len(samples) != SAMPLES:
         raise ValueError("Incomplete slot samples")
     # Report whether every transition agreed, some lagged, or every one lagged.
@@ -29,29 +29,39 @@ def summarize(samples):
         if (type(row["number"]) is not int or row["number"] != index or row["owned"] is not True
                 or any(type(row[k]) is not int for k in ("before", "first", "second"))):
             raise ValueError("Invalid scheduled sample")
-        target, prior = index % 2, 1 - index % 2
+        cycle = 3 if empty else 2
+        target, prior = index % cycle, (index - 1) % cycle
+
+        def hand(item):
+            if empty:
+                return "air" if item == "air" else "unexpected"
+            return _category(item, ITEMS[prior], ITEMS[target])
+
         for field, name in (("before", "event"), ("first", "first"), ("second", "second")):
             groups[name + "_slot"].append(_category(row[field], prior, target))
-            groups[name + "_hand"].append(_category(row[field + "_hand"], ITEMS[prior], ITEMS[target]))
+            groups[name + "_hand"].append(hand(row[field + "_hand"]))
         for key in ("actor", "observer"):
-            groups[key].append(_category(view[key], ITEMS[prior], ITEMS[target]))
+            groups[key].append(hand(view[key]))
     return dict(selections=SAMPLES, **{key: _summary(values) for key, values in groups.items()})
 
 
-def expected():
-    return dict(selections=SAMPLES, event_slot="previous", event_hand="previous",
-                first_slot="requested", first_hand="requested", second_slot="requested", second_hand="requested",
-                actor="requested", observer="requested")
+def expected(empty=False):
+    after = "air" if empty else "requested"
+    return dict(selections=SAMPLES, event_slot="previous", event_hand="air" if empty else "previous",
+                first_slot="requested", first_hand=after, second_slot="requested", second_hand=after,
+                actor=after, observer=after)
 
 
 def validate(observations, mode):
-    if mode != "scheduled" or set(observations) != {"canvas", "rustolia"}:
+    if mode not in ("scheduled", "empty") or set(observations) != {"canvas", "rustolia"}:
         raise ValueError("Expected paired scheduled slot observations")
-    ref = expected()
+    ref = expected(mode == "empty")
+    allowed = {key: (("air", "unexpected") if value == "air" else CATEGORIES)
+               for key, value in ref.items() if key != "selections"}
     for side in observations.values():
         if (not isinstance(side, dict) or side.keys() != ref.keys()
                 or type(side["selections"]) is not int or side["selections"] != SAMPLES
-                or any(v not in CATEGORIES for k, v in side.items() if k != "selections")):
+                or any(side[k] not in values for k, values in allowed.items())):
             raise ValueError("Invalid scheduled slot observations")
     if observations["canvas"] != ref:
         raise ValueError("Canvas scheduled slot control failed")
@@ -60,17 +70,19 @@ def validate(observations, mode):
 
 def execute(bundle, work, mode, accept_eula):
     from servers.run import run_pair
-    return run_pair(bundle, work, "scheduled_slot", accept_eula)
+    return run_pair(bundle, work, "scheduled_empty" if mode == "empty" else "scheduled_slot", accept_eula)
 
 
 def report_fields(record):
     left, right = (record["observations"][k] for k in ("canvas", "rustolia"))
     rows = [f"| {k} | {left[k]} | {right[k]} |" for k in sorted(left) if left[k] != right[k]]
+    initial = ("Leave slots 0, 1 and 2 empty." if record.get("mode") == "empty"
+               else "Put a stick in slot zero and a diamond in slot one.")
     return dict(title="Scheduled hotbar reads differ after PlayerItemHeldEvent",
                 impact="A task scheduled by the selection listener can read a different slot or hand.",
                 rows="\n".join(rows), steps="\n".join([
-                    "1. Put a stick in slot zero and a diamond in slot one. Join a second player to watch.",
-                    "2. Alternate those slots with Mineflayer. In PlayerItemHeldEvent at MONITOR read the slot and hand.",
+                    f"1. {initial} Join a second player to watch.",
+                    "2. Cycle those slots with Mineflayer. In PlayerItemHeldEvent at MONITOR read the slot and hand.",
                     "3. Read both again in EntityScheduler.run and a second task scheduled by the first.",
                     f"4. Wait for both tasks and both clients before the next input. Check {SAMPLES} transitions.",
                     "5. Mixed means some readings returned the previous value and others the requested value."

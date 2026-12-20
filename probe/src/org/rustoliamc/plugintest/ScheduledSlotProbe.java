@@ -13,7 +13,7 @@ import org.bukkit.inventory.ItemStack;
 
 /** No further input until both tasks have reported and the two clients have been sampled. */
 final class ScheduledSlotProbe implements Listener {
-    private record Session(Player actor, String run, AtomicInteger sequence) {}
+    private record Session(Player actor, String run, AtomicInteger sequence, int cycle) {}
     private record Sample(int slot, String hand, boolean owned) {}
     private final RustoliaProbe plugin;
     private volatile Session active;
@@ -23,7 +23,7 @@ final class ScheduledSlotProbe implements Listener {
     }
 
     static boolean supports(String mode) {
-        return mode.equals("scheduled_slot");
+        return mode.equals("scheduled_slot") || mode.equals("scheduled_empty");
     }
 
     void reset() {
@@ -33,12 +33,22 @@ final class ScheduledSlotProbe implements Listener {
     void prepare(Player actor, String run, String mode) {
         var inventory = actor.getInventory();
         if (inventory.getHeldItemSlot() != 0) throw new IllegalStateException("Expected initial slot zero");
+        if (mode.equals("scheduled_empty")) {
+            for (int i = 0; i < 3; ++i) {
+                var stack = inventory.getItem(i);
+                if (stack != null && stack.getType() != Material.AIR) {
+                    throw new IllegalStateException("Expected empty hotbar");
+                }
+            }
+            active = new Session(actor, run, new AtomicInteger(), 3);
+            return;
+        }
         inventory.setItem(0, ItemStack.of(Material.STICK));
         inventory.setItem(1, ItemStack.of(Material.DIAMOND));
         if (inventory.getItemInMainHand().getType() != Material.STICK) {
             throw new IllegalStateException("Expected initial stick in hand");
         }
-        active = new Session(actor, run, new AtomicInteger());
+        active = new Session(actor, run, new AtomicInteger(), 2);
     }
 
     private static Sample read(Player player) {
@@ -54,7 +64,7 @@ final class ScheduledSlotProbe implements Listener {
         if (s == null || !s.actor.getUniqueId().equals(event.getPlayer().getUniqueId())) return;
         int number = s.sequence.incrementAndGet();
         int from = event.getPreviousSlot(), to = event.getNewSlot();
-        if (event.isCancelled() || from != 1 - (number % 2) || to != number % 2
+        if (event.isCancelled() || from != (number - 1) % s.cycle || to != number % s.cycle
                 || !Bukkit.isOwnedByCurrentRegion(s.actor)) {
             plugin.failed(s.run, new IllegalStateException("Unexpected hotbar transition"));
             return;

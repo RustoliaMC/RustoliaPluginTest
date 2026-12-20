@@ -195,6 +195,22 @@ test('check invisibility flags independently from the effect on each client', as
   }
 })
 
+test('empty slot reads include a change from one to two without equipment', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  for (const bot of [actor, observer]) bot.entity.onGround = true
+  actor.entity.id = 7
+  actor.quickBarSlot = 0
+  actor.QUICK_BAR_START = 36
+  actor.inventory = { slots: {} }
+  actor.heldItem = null
+  observer.entities = { 7: {} }
+  actor.setQuickBarSlot = slot => { actor.quickBarSlot = slot }
+  for (const slot of [1, 2, 0]) {
+    const response = await controller.request(request('alternate-slot', { ...target, slot, first: slot === 1, empty: true }))
+    assert.deepEqual(response.result, { actor: 'air', observer: 'air' })
+  }
+})
+
 test('alternating slots compare the held item on each client', async () => {
   const { controller, bots: [actor, observer] } = await fixture(false, false)
   for (const bot of [actor, observer]) bot.entity.onGround = true

@@ -189,25 +189,30 @@ class Controller {
     }
   }
 
-  async alternateSlot ({ x, y, z, material, slot, first }) {
-    if (this.bots.length !== 2 || ![0, 1].includes(slot) || typeof first !== 'boolean' ||
+  async alternateSlot ({ x, y, z, material, slot, first, empty = false }) {
+    const cycle = empty ? 3 : 2
+    if (this.bots.length !== 2 || typeof empty !== 'boolean' || typeof first !== 'boolean' ||
+        !Number.isSafeInteger(slot) || slot < 0 || slot >= cycle ||
         ![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid selection fixture')
     const [actor, observer] = this.bots
     const target = new Vec3(x, y, z)
     const remote = () => observer.entities[actor.entity.id]
     if (first) {
+      const ready = () => empty
+        ? remote() && !actor.heldItem && !remote().heldItem &&
+          [0, 1, 2].every(n => !actor.inventory.slots[actor.QUICK_BAR_START + n])
+        : actor.inventory.slots[actor.QUICK_BAR_START + 1]?.name === 'diamond' &&
+          actor.heldItem?.name === 'stick' && remote()?.heldItem?.name === 'stick'
       await this.waitUntil(() => this.bots.every(bot => bot.entity.onGround && bot.blockAt(target)?.name === material) &&
         actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.08 &&
-        observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.08 &&
-        actor.inventory.slots[actor.QUICK_BAR_START + 1]?.name === 'diamond' &&
-        actor.heldItem?.name === 'stick' && remote()?.heldItem?.name === 'stick',
+        observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.08 && ready(),
         15000, 'Hotbar or starting positions not synchronized')
-      await this.sleep(600)
+      await this.sleep(empty ? 350 : 600)
     }
     this.check()
-    if (actor.quickBarSlot !== 1 - slot) throw new Error('Unexpected selection before input')
+    if (actor.quickBarSlot !== (slot + cycle - 1) % cycle) throw new Error('Unexpected selection before input')
     actor.setQuickBarSlot(slot)
-    await this.sleep(250)
+    await this.sleep(empty ? 237 : 250)
     this.check()
     if (!remote() || actor.quickBarSlot !== slot) throw new Error('Lost player or input')
     return { actor: actor.heldItem?.name ?? 'air', observer: remote().heldItem?.name ?? 'air' }
