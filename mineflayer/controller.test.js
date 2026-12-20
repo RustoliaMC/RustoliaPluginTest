@@ -124,6 +124,23 @@ test('reject invalid ports before creating clients', async () => {
   assert.match((await controller.request(request('join', { port: 0 }))).error, /port/)
 })
 
+test('writes are read at four independent offsets on both clients', async () => {
+  const { controller, bots } = await fixture(false, true)
+  const names = ['stone', 'ender_chest', 'chest', 'barrel']
+  bots.forEach((bot, i) => {
+    const original = bot.blockAt
+    bot.blockAt = position => {
+      const index = [-1, 1, 2, 4].findIndex(dx => point.offset(dx, 0, 1).equals(position))
+      if (index < 0) return original(position)
+      return { name: i && index === 1 ? 'air' : names[index] }
+    }
+  })
+  const { result } = await controller.request(request('break-write', target))
+  assert.deepEqual(result.alice, names)
+  assert.deepEqual(result.bob, ['stone', 'air', 'chest', 'barrel'])
+  assert.equal(result.actor, 'air')
+})
+
 for (const cancel of [true, false]) {
   test(`two users open and close one ender chest independently, denial=${cancel}`, async () => {
     const { controller, bots } = await fixture(false, false)

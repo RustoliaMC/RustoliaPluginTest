@@ -26,7 +26,9 @@ SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace", "swap_data")
 PLACE_MODES = ("place_allow", "place_cancel", "place_deny", "place_snapshot")
 SNEAK_MODES = ("sneak_allow", "sneak_cancel")
 ENDER_MODES = ("ender_allow", "ender_cancel")
-MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES, *SNEAK_MODES, *ENDER_MODES)
+WRITE_MODES = ("write_quiet", "write_default")
+MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
+         *SNEAK_MODES, *ENDER_MODES, *WRITE_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -182,7 +184,9 @@ def observe(server, bots, mode, run):
     if mode in SNEAK_MODES:
         return observe_sneak(server, bots, run, target)
     place = mode in PLACE_MODES
-    view = bots.request("place" if place else "break", 35, **target)
+    action = "place" if place else "break"
+    view = bots.request("break-write" if mode in WRITE_MODES else action, 35, **target)
+    samples = None
     if place:
         target["z"] += 1  # Dirt goes against the stone's south face.
     # Require an independently scheduled world read, even if MONITOR never fired.
@@ -201,6 +205,10 @@ def observe(server, bots, mode, run):
             if mode == "place_snapshot":
                 fields = SNAPSHOT_KEYS
             events.append({key: record[key] for key in fields})
+        elif mode in WRITE_MODES and record["type"] == "writes":
+            if samples is not None:
+                raise RuntimeError("duplicate block samples")
+            samples = dict(writes=record["writes"], later=record["later"], alice=view["alice"], bob=view["bob"])
         elif mode == "height" and record["type"] == "height_before":
             before.append(record["table"])
         elif mode == "height" and record["type"] == "height_after":
@@ -218,6 +226,8 @@ def observe(server, bots, mode, run):
     result = {"events": events, "world": world, "actor": view["actor"], "observer": view["observer"]}
     if mode == "height":
         result.update(before=before, after=after)
+    if mode in WRITE_MODES:
+        result["samples"] = samples
     return result
 
 

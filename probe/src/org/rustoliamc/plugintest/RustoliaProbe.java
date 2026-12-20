@@ -26,6 +26,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
     private static final int Y = 201;
     private final AtomicBoolean preparing = new AtomicBoolean();
     private volatile Trial active;
+    private volatile String writes;
     private final HeldSlotProbe slots = new HeldSlotProbe(this);
     private final SwapProbe swaps = new SwapProbe(this);
     private final PlaceProbe placements = new PlaceProbe(this);
@@ -101,7 +102,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                     && (args[2].equals("cancel") || args[2].equals("allow") || args[2].equals("restore")
                         || args[2].equals("height") || HeldSlotProbe.supports(args[2]) || SwapProbe.supports(args[2])
                         || PlaceProbe.supports(args[2]) || SneakProbe.supports(args[2])
-                        || EnderChestProbe.supports(args[2]))) {
+                        || EnderChestProbe.supports(args[2]) || BlockWrites.supports(args[2]))) {
                 prepare(run, args[2]);
             } else if (args.length == 2 && args[0].equals("inspect")) {
                 Trial trial = active;
@@ -132,6 +133,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
             return;
         }
         active = null;
+        writes = null;
         slots.reset();
         swaps.reset();
         placements.reset();
@@ -188,6 +190,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         }
         trial.target().setType(trial.targetMaterial(), false);
         if (trial.target().getType() != trial.targetMaterial()) throw new IllegalStateException("Target missing");
+        if (BlockWrites.supports(mode)) writes = BlockWrites.prepare(trial.target(), mode);
         return trial;
     }
 
@@ -253,6 +256,10 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
             if (trial != active) return;
             try {
                 if (!trial.ownsChunk()) throw new IllegalStateException("Read outside owning region");
+                if (BlockWrites.supports(trial.mode) && type.equals("inspected")) {
+                    emit("\"type\":\"writes\",\"run\":\"%s\",\"writes\":%s,\"later\":%s",
+                        trial.run, writes, BlockWrites.inspect(trial.target()));
+                }
                 if (trial.mode.equals("height") && type.equals("inspected")) {
                     emit("\"type\":\"height_after\",\"run\":\"%s\",\"table\":%s",
                         trial.run, ColumnHeights.read(trial.target()));
