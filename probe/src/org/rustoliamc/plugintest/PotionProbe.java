@@ -16,7 +16,7 @@ import org.bukkit.potion.PotionEffectType;
 final class PotionProbe implements Listener {
     private static final Set<String> MODES = Set.of("potion_add", "potion_cancel", "potion_remove", "potion_veto",
         "potion_stronger", "potion_prevent", "potion_weaker", "potion_force");
-    private record Session(Player actor, String run, String mode, AtomicInteger step) {}
+    private record Session(Player actor, String run, String mode, PotionEffectType type, AtomicInteger step) {}
     private final RustoliaProbe plugin;
     private volatile Session active;
 
@@ -25,7 +25,8 @@ final class PotionProbe implements Listener {
     }
 
     static boolean supports(String mode) {
-        return MODES.contains(mode);
+        return MODES.contains(mode) || mode.startsWith("potion_speed_")
+            && MODES.contains("potion_" + mode.substring("potion_speed_".length()));
     }
 
     void reset() {
@@ -33,32 +34,36 @@ final class PotionProbe implements Listener {
     }
 
     void prepare(Player actor, String run, String mode) {
+        boolean speed = mode.startsWith("potion_speed_");
+        PotionEffectType type = speed ? PotionEffectType.SPEED : PotionEffectType.INVISIBILITY;
         if (actor.getInventory().getHeldItemSlot() != 0 || !actor.getActivePotionEffects().isEmpty()
-                || actor.isInvisible() || actor.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
+                || actor.isInvisible() || actor.hasPotionEffect(type)) {
             throw new IllegalStateException("Expected fresh player without effects");
         }
         for (var listener : EntityPotionEffectEvent.getHandlerList().getRegisteredListeners()) {
             if (listener.getPlugin() == plugin) {
-                active = new Session(actor, run, mode, new AtomicInteger());
+                active = new Session(actor, run, mode.replace("potion_speed_", "potion_"), type, new AtomicInteger());
                 return;
             }
         }
         throw new IllegalStateException("Missing effect listener");
     }
 
-    private static String describe(PotionEffect effect) {
+    private static String describe(PotionEffect effect, PotionEffectType type) {
         if (effect == null) return "null";
-        return "{\"invisibility\":" + effect.getType().equals(PotionEffectType.INVISIBILITY)
+        String label = type.equals(PotionEffectType.SPEED) ? "speed" : "invisibility";
+        return "{\"" + label + "\":" + effect.getType().equals(type)
             + ",\"amplifier\":" + effect.getAmplifier() + ",\"duration\":" + effect.getDuration()
             + ",\"infinite\":" + effect.isInfinite() + ",\"ambient\":" + effect.isAmbient()
             + ",\"particles\":" + effect.hasParticles() + ",\"icon\":" + effect.hasIcon() + "}";
     }
 
-    private static String state(Player p) {
-        var effect = p.getPotionEffect(PotionEffectType.INVISIBILITY);
+    private static String state(Session s) {
+        Player p = s.actor;
+        var effect = p.getPotionEffect(s.type);
         var effects = p.getActivePotionEffects();
-        return "{\"has\":" + p.hasPotionEffect(PotionEffectType.INVISIBILITY)
-            + ",\"effect\":" + describe(effect) + ",\"count\":" + effects.size()
+        return "{\"has\":" + p.hasPotionEffect(s.type)
+            + ",\"effect\":" + describe(effect, s.type) + ",\"count\":" + effects.size()
             + ",\"listed\":" + (effect != null && effects.contains(effect))
             + ",\"invisible\":" + p.isInvisible() + "}";
     }
@@ -93,8 +98,8 @@ final class PotionProbe implements Listener {
                 + "\"override\":%s,\"cancelled\":%b,\"owned\":%b,\"handlers\":%b",
                 s.run, s.step.get(), priority, event.getAction().name(),
                 event.getCause() == EntityPotionEffectEvent.Cause.PLUGIN, event.getSource() != null,
-                event.getModifiedType().equals(PotionEffectType.INVISIBILITY), describe(event.getOldEffect()),
-                describe(event.getNewEffect()), changing ? Boolean.toString(event.isOverride()) : "null",
+                event.getModifiedType().equals(s.type), describe(event.getOldEffect(), s.type),
+                describe(event.getNewEffect(), s.type), changing ? Boolean.toString(event.isOverride()) : "null",
                 event.isCancelled(), Bukkit.isOwnedByCurrentRegion(s.actor),
                 event.getHandlers() == EntityPotionEffectEvent.getHandlerList());
         } catch (RuntimeException | LinkageError e) {
@@ -117,12 +122,12 @@ final class PotionProbe implements Listener {
             String result;
             try {
                 if (step == 2 && (s.mode.equals("potion_remove") || s.mode.equals("potion_veto"))) {
-                    s.actor.removePotionEffect(PotionEffectType.INVISIBILITY);
+                    s.actor.removePotionEffect(s.type);
                     result = "void";
                 } else {
                     boolean weaker = s.mode.equals("potion_weaker") || s.mode.equals("potion_force");
                     int amplifier = (step == 1) == weaker ? 1 : 0;
-                    var effect = new PotionEffect(PotionEffectType.INVISIBILITY,
+                    var effect = new PotionEffect(s.type,
                         PotionEffect.INFINITE_DURATION, amplifier, false, false, true);
                     result = Boolean.toString(s.actor.addPotionEffect(effect));
                 }
@@ -130,7 +135,7 @@ final class PotionProbe implements Listener {
                 result = "unsupported";
             }
             plugin.emit("\"type\":\"potion_action\",\"run\":\"%s\",\"step\":%d,\"result\":\"%s\",\"state\":%s",
-                s.run, step, result, state(s.actor));
+                s.run, step, result, state(s));
             return true;
         }).whenComplete((ignored, failure) -> {
             if (failure != null) plugin.failed(s.run, failure);
@@ -142,7 +147,7 @@ final class PotionProbe implements Listener {
         if (s == null || !s.run.equals(run) || s.step.get() < 1) throw new IllegalStateException("No potion action");
         plugin.onPlayer(s.actor, () -> {
             plugin.emit("\"type\":\"potion_inspected\",\"run\":\"%s\",\"step\":%d,\"state\":%s",
-                run, s.step.get(), state(s.actor));
+                run, s.step.get(), state(s));
             return true;
         }).whenComplete((ignored, failure) -> {
             if (failure != null) plugin.failed(run, failure);

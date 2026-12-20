@@ -52,8 +52,24 @@ class Potion(unittest.TestCase):
             with self.assertRaises(ValueError):
                 potion.validate(dict(canvas=ref, rustolia=side), "add")
 
-    def test_collect_multiple_steps(self):
+    def test_speed_effect_does_not_change_visibility(self):
         for mode in potion.MODES:
+            spec = "speed_" + mode
+            ref = potion.expected(spec)
+            self.assertEqual(potion.validate(dict(canvas=ref, rustolia=ref), spec), "match")
+            for step in ref["steps"]:
+                self.assertFalse(step["actor_flag"] or step["observer_flag"])
+                self.assertFalse(step["immediate"]["invisible"] or step["later"]["invisible"])
+                if step["later"]["has"]:
+                    self.assertTrue(step["later"]["effect"]["speed"])
+            wrong = deepcopy(ref)
+            wrong["steps"][0]["actor_flag"] = True
+            self.assertEqual(potion.validate(dict(canvas=ref, rustolia=wrong), spec), "difference")
+            with self.assertRaises(ValueError):
+                potion.validate(dict(canvas=ref, rustolia=potion.expected(mode)), spec)
+
+    def test_collect_multiple_steps(self):
+        for mode in (*potion.MODES, *("speed_" + m for m in potion.MODES)):
             server, bots = Mock(), Mock()
             ref = potion.expected(mode)
             responses, lines = [], []

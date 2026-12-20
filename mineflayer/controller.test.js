@@ -146,6 +146,28 @@ for (const tab of [false, true]) {
   })
 }
 
+test('use the Speed registry entry and retain independent visibility checks', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  actor.registry = { effectsByName: { Invisibility: { id: 13 }, Speed: { id: 0 } } }
+  for (const bot of [actor, observer]) {
+    bot.entity.metadata = [0]
+    bot.entity.effects = {}
+    bot.entity.onGround = true
+  }
+  actor.entity.id = 7
+  actor.quickBarSlot = 0
+  observer.entities = { 7: { metadata: [0], effects: {} } }
+  actor.setQuickBarSlot = step => {
+    actor.quickBarSlot = step
+    actor.entity.effects = { 0: { duration: -1, amplifier: 1 } }
+  }
+  const reply = await controller.request(request('potion', { ...target, step: 1, speed: true }))
+  assert.deepEqual(reply.result, {
+    actor: { duration: -1, amplifier: 1 }, actor_flag: false,
+    observer: null, observer_flag: false, observer_clear: true
+  })
+})
+
 test('check invisibility flags independently from the effect on each client', async () => {
   const { controller, bots: [actor, observer] } = await fixture(false, false)
   actor.registry = { effectsByName: { Invisibility: { id: 13 } } }

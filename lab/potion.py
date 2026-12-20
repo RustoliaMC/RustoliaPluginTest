@@ -1,22 +1,26 @@
-"""Compare live invisibility effects, subsequent changes and player metadata."""
+"""Compare live potion effects, subsequent changes and player metadata."""
 from .held_slot import PRIORITIES
 
 MODES = ("add", "cancel", "remove", "veto", "stronger", "prevent", "weaker", "force")
 
 
-def description(amplifier):
+def description(amplifier, speed=False):
     if amplifier is None:
         return None
-    return dict(invisibility=True, amplifier=amplifier, duration=-1, infinite=True,
-                ambient=False, particles=False, icon=True)
+    label = "speed" if speed else "invisibility"
+    return {label: True, "amplifier": amplifier, "duration": -1, "infinite": True,
+            "ambient": False, "particles": False, "icon": True}
 
 
-def state(amplifier):
+def state(amplifier, speed=False):
     active = amplifier is not None
-    return dict(has=active, effect=description(amplifier), count=int(active), listed=active, invisible=active)
+    return dict(has=active, effect=description(amplifier, speed), count=int(active), listed=active,
+                invisible=active and not speed)
 
 
 def expected(mode):
+    speed = mode.startswith("speed_")
+    mode = mode.removeprefix("speed_")
     if mode not in MODES:
         raise ValueError("Unknown potion mode")
     events, steps = [], []
@@ -34,25 +38,27 @@ def expected(mode):
             if priority == "HIGH_IGNORE" and cancel:
                 continue
             events.append(dict(step=step, priority=priority, action=action, plugin=True, source=False, modified=True,
-                               old=description(active), new=description(new), override=override,
+                               old=description(active, speed), new=description(new, speed), override=override,
                                cancelled=cancel and priority != "LOWEST", owned=True, handlers=True))
         applied = not cancel and override is not False
         # On Canvas the effect collection changes before the entity flag is refreshed.
-        previous_flag = active is not None
+        previous_flag = not speed and active is not None
         if applied:
             active = new
         result = "void" if remove else str(applied).lower()
         packet = None if active is None else dict(amplifier=active, duration=-1)
-        immediate = dict(state(active), invisible=previous_flag)
-        steps.append(dict(result=result, immediate=immediate, later=state(active), actor=packet,
-                          actor_flag=active is not None, observer=None, observer_flag=active is not None,
+        immediate = dict(state(active, speed), invisible=previous_flag)
+        steps.append(dict(result=result, immediate=immediate, later=state(active, speed), actor=packet,
+                          actor_flag=not speed and active is not None, observer=None,
+                          observer_flag=not speed and active is not None,
                           observer_clear=True))
     return dict(events=events, steps=steps)
 
 
 def _valid(value, spec):
-    if spec == "effect":
-        return value is None or _valid(value, {k: type(v) for k, v in description(0).items()})
+    if spec in ("effect", "speed"):
+        shape = description(0, spec == "speed")
+        return value is None or _valid(value, {k: type(v) for k, v in shape.items()})
     if spec == "packet":
         return value is None or _valid(value, {"amplifier": int, "duration": int})
     if isinstance(spec, dict):
@@ -67,12 +73,13 @@ def validate(observations, mode):
     control = expected(mode)
     if set(observations) != {"canvas", "rustolia"}:
         raise ValueError("Expected potion pair")
-    java = dict(has=bool, effect="effect", count=int, listed=bool, invisible=bool)
+    effect = "speed" if mode.startswith("speed_") else "effect"
+    java = dict(has=bool, effect=effect, count=int, listed=bool, invisible=bool)
     steps = dict(result=("true", "false", "void", "unsupported"), immediate=java, later=java,
                  actor="packet", actor_flag=bool, observer="packet", observer_flag=bool, observer_clear=bool)
     events = dict(step=tuple(range(1, 1 + len(control["steps"]))), priority=PRIORITIES,
                   action=("ADDED", "CHANGED", "CLEARED", "REMOVED"), plugin=bool, source=bool, modified=bool,
-                  old="effect", new="effect", override=(None, False, True), cancelled=bool, owned=bool, handlers=bool)
+                  old=effect, new=effect, override=(None, False, True), cancelled=bool, owned=bool, handlers=bool)
     for side in observations.values():
         if (not isinstance(side, dict) or side.keys() != control.keys()
                 or not isinstance(side["steps"], list) or len(side["steps"]) != len(control["steps"])
@@ -91,7 +98,8 @@ def execute(bundle, work, mode, accept_eula):
 
 
 def report_fields(record):
-    mode = record["mode"]
+    effect = "speed" if record["mode"].startswith("speed_") else "invisibility"
+    mode = record["mode"].removeprefix("speed_")
     action = {
         "add": "Leave the addition unchanged.",
         "cancel": "Cancel the addition at NORMAL.",
@@ -110,11 +118,11 @@ def report_fields(record):
             rows.append(f"| {key} | {len(left[key])} | {len(right[key])} |")
         for i, (x, y) in enumerate(zip(left[key], right[key]), 1):
             rows.extend(f"| {key} {i} / {k} | {x[k]} | {y[k]} |" for k in sorted(x) if x[k] != y[k])
-    return dict(title=f"EntityPotionEffectEvent differs during {mode}",
+    return dict(title=f"EntityPotionEffectEvent differs during {effect} {mode}",
                 impact="The plugin or clients see different effect state.",
                 rows="\n".join(rows), steps="\n".join([
                     "1. Have Alice select the next hotbar slot while Bob watches.",
-                    f"2. Schedule infinite invisibility on Alice at amplifier {initial} with only the icon enabled.",
+                    f"2. Schedule infinite {effect} on Alice at amplifier {initial} with only the icon enabled.",
                     "3. " + action,
                     "4. After each action inspect the callbacks, effect getters, client effects and invisibility flags."
                 ]))

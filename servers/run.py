@@ -36,6 +36,7 @@ TRANSFER_MODES = ("click_transfer", "click_watch")
 TELEPORT_MODES = ("teleport_allow", "teleport_cause", "teleport_cancel", "teleport_replace")
 POTION_MODES = ("potion_add", "potion_cancel", "potion_remove", "potion_veto",
                 "potion_stronger", "potion_prevent", "potion_weaker", "potion_force")
+SPEED_MODES = tuple(mode.replace("potion_", "potion_speed_") for mode in POTION_MODES)
 VISIBILITY_MODES = ("vis_player", "vis_entity", "vis_repeat", "vis_tab", "vis_hidden")
 MENDING_MODES = ("mend_bypass", "mend_allow", "mend_direct", "mend_cancel")
 XP_MODES = ("xp_points", "xp_mending", "xp_levels", "xp_level", "xp_progress", "xp_lifetime",
@@ -48,7 +49,7 @@ WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
          *SNEAK_MODES, *SPRINT_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
          *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES,
-         *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES)
+         *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES, *SPEED_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -467,8 +468,8 @@ def observe_visibility(server, bots, run, target):
 
 def observe_potion(server, bots, run, target, mode):
     events, steps = [], []
-    for step in ((1,) if mode in ("potion_add", "potion_cancel") else (1, 2)):
-        view = bots.request("potion", 30, **target, step=step)
+    for step in ((1,) if mode.endswith(("_add", "_cancel")) else (1, 2)):
+        view = bots.request("potion", 30, **target, step=step, speed=mode in SPEED_MODES)
         server.send(f"rpt inspect {run}")
         deadline = monotonic() + 30
         action = None
@@ -551,7 +552,7 @@ def observe(server, bots, mode, run):
         return observe_teleport(server, bots, run, target)
     if mode in XP_MODES:
         return observe_experience(server, bots, run, target)
-    if mode in POTION_MODES:
+    if mode in POTION_MODES or mode in SPEED_MODES:
         return observe_potion(server, bots, run, target, mode)
     if mode in VISIBILITY_MODES:
         return observe_visibility(server, bots, run, target)

@@ -355,12 +355,13 @@ class Controller {
     return view
   }
 
-  async potion ({ x, y, z, material, step }) {
-    if (this.bots.length !== 2 || ![1, 2].includes(step) || ![x, y, z].every(Number.isSafeInteger) ||
+  async potion ({ x, y, z, material, step, speed = false }) {
+    if (this.bots.length !== 2 || typeof speed !== 'boolean' || ![1, 2].includes(step) ||
+        ![x, y, z].every(Number.isSafeInteger) ||
         material !== 'stone') throw new Error('Invalid potion fixture')
     const [actor, observer] = this.bots
     const target = new Vec3(x, y, z)
-    const id = actor.registry.effectsByName.Invisibility.id
+    const id = actor.registry.effectsByName[speed ? 'Speed' : 'Invisibility'].id
     const remote = () => observer.entities[actor.entity.id]
     const invisible = entity => ((entity.metadata[0] ?? 0) & 32) !== 0
     const effect = entity => {

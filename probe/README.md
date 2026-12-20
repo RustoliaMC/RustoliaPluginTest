@@ -94,6 +94,10 @@ Read `isInvisible()` within the original task as well as later. The Canvas
 effect list can already have changed while the immediate flag still reflects
 the previous state.
 
+The separate `potion_speed_*` controls run the same transitions with
+Speed. Verify the effect and its amplifier on the actor and require
+the player to stay visible. Each family has its own uncancelled control.
+
 The `xp_*` cases compare grants, levels, progress, lifetime totals, point
 conversion and client-only displays. Each fresh player starts at zero.
 Alice selects the next hotbar slot. Her entity task invokes one method,
