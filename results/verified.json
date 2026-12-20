@@ -33151,6 +33151,181 @@
     },
     {
       "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "hotbar.noreply",
+      "driver": "hotbar",
+      "harness": "4b42b3001da1c152fc10fadb1fec090763852d0d5571c0cf167228f8e15f8e3d",
+      "issue": 43,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND:Lorg/bukkit/Material;",
+        "org.bukkit.Material#STICK:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setHeldItemSlot(I)V",
+        "org.bukkit.inventory.PlayerInventory#setItem(ILorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "noreply",
+      "observations": {
+        "canvas": {
+          "before": {
+            "actor": "diamond",
+            "corrections": [],
+            "observer": "diamond",
+            "selected": 1
+          },
+          "client": {
+            "actor": "stick x1",
+            "observer": "stick x1",
+            "other": [],
+            "otherSlot": 0,
+            "packets": [
+              0
+            ],
+            "selected": 0,
+            "sent": [],
+            "withheld": [
+              0
+            ]
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "LOWEST",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "NORMAL",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "HIGH_IGNORE",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "MONITOR",
+              "selected": 0
+            }
+          ],
+          "immediate": {
+            "action": "accepted",
+            "callbacks": 4,
+            "hand": "stick x1",
+            "selected": 0
+          },
+          "later": {
+            "action": "read",
+            "hand": "stick x1",
+            "selected": 0
+          }
+        },
+        "rustolia": {
+          "before": {
+            "actor": "diamond",
+            "corrections": [],
+            "observer": "diamond",
+            "selected": 1
+          },
+          "client": {
+            "actor": "stick x1",
+            "observer": "diamond x1",
+            "other": [],
+            "otherSlot": 0,
+            "packets": [
+              0
+            ],
+            "selected": 0,
+            "sent": [],
+            "withheld": [
+              0
+            ]
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "LOWEST",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "NORMAL",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "HIGH_IGNORE",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "MONITOR",
+              "selected": 0
+            }
+          ],
+          "immediate": {
+            "action": "accepted",
+            "callbacks": 4,
+            "hand": "stick x1",
+            "selected": 0
+          },
+          "later": {
+            "action": "read",
+            "hand": "stick x1",
+            "selected": 0
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "85a79922f9896691c382b3c33d7b41c5763d29453a5e214b1d4defcf4e159172",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T19:04:57.958789+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
       "case": "hotbar.repeat",
       "driver": "hotbar",
       "harness": "4b42b3001da1c152fc10fadb1fec090763852d0d5571c0cf167228f8e15f8e3d",
@@ -33525,6 +33700,261 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
       "verified_at": "2026-12-20T19:09:37.533234+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "hotbar.delayed",
+      "driver": "hotbar",
+      "harness": "eb5501cf0d44a0db4ff8a7b22121c2f078e8fe657d3c2d854784b1ff1f68a0dc",
+      "issue": 43,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND:Lorg/bukkit/Material;",
+        "org.bukkit.Material#STICK:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setHeldItemSlot(I)V",
+        "org.bukkit.inventory.PlayerInventory#setItem(ILorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "delayed",
+      "observations": {
+        "canvas": {
+          "before": {
+            "actor": "diamond",
+            "corrections": [],
+            "observer": "diamond",
+            "selected": 1
+          },
+          "client": {
+            "actor": "stick x1",
+            "observer": "stick x1",
+            "other": [],
+            "otherSlot": 0,
+            "packets": [
+              0
+            ],
+            "selected": 0,
+            "sent": [
+              0
+            ],
+            "withheld": [
+              0
+            ]
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "LOWEST",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "NORMAL",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "HIGH_IGNORE",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "MONITOR",
+              "selected": 0
+            }
+          ],
+          "immediate": {
+            "action": "accepted",
+            "callbacks": 4,
+            "hand": "stick x1",
+            "selected": 0
+          },
+          "later": {
+            "action": "read",
+            "hand": "stick x1",
+            "selected": 0
+          },
+          "waiting": {
+            "callbacks": 4,
+            "client": {
+              "actor": "stick x1",
+              "observer": "stick x1",
+              "other": [],
+              "otherSlot": 0,
+              "packets": [
+                0
+              ],
+              "selected": 0,
+              "sent": [],
+              "withheld": [
+                0
+              ]
+            },
+            "server": {
+              "action": "read",
+              "hand": "stick x1",
+              "selected": 0
+            }
+          }
+        },
+        "rustolia": {
+          "before": {
+            "actor": "diamond",
+            "corrections": [],
+            "observer": "diamond",
+            "selected": 1
+          },
+          "client": {
+            "actor": "stick x1",
+            "observer": "stick x1",
+            "other": [],
+            "otherSlot": 0,
+            "packets": [
+              0
+            ],
+            "selected": 0,
+            "sent": [
+              0
+            ],
+            "withheld": [
+              0
+            ]
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "LOWEST",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "NORMAL",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "HIGH_IGNORE",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "MONITOR",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 0,
+              "owned": true,
+              "previous": 1,
+              "priority": "LOWEST",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 0,
+              "owned": true,
+              "previous": 1,
+              "priority": "NORMAL",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 0,
+              "owned": true,
+              "previous": 1,
+              "priority": "HIGH_IGNORE",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 0,
+              "owned": true,
+              "previous": 1,
+              "priority": "MONITOR",
+              "selected": 0
+            }
+          ],
+          "immediate": {
+            "action": "accepted",
+            "callbacks": 4,
+            "hand": "stick x1",
+            "selected": 0
+          },
+          "later": {
+            "action": "read",
+            "hand": "stick x1",
+            "selected": 0
+          },
+          "waiting": {
+            "callbacks": 4,
+            "client": {
+              "actor": "stick x1",
+              "observer": "diamond x1",
+              "other": [],
+              "otherSlot": 0,
+              "packets": [
+                0
+              ],
+              "selected": 0,
+              "sent": [],
+              "withheld": [
+                0
+              ]
+            },
+            "server": {
+              "action": "read",
+              "hand": "stick x1",
+              "selected": 0
+            }
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "a9d33447e98ea2f8d5a909e2f4f563b9da85ba76bafe843f804b86271c9ea7a6",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T19:18:13.055153+00:00"
     }
   ],
   "schema": 1
