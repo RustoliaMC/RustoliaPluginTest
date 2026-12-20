@@ -1,8 +1,8 @@
 # Verified Java behaviors
 
-**82 matched Canvas** and **38 differed** in the latest verified observation of each scenario. Each row identifies the revision tested.
+**83 matched Canvas** and **40 differed** in the latest verified observation of each scenario. Each row identifies the revision tested.
 
-The rows below represent **278 paired trials**. Their scenarios reference **395 distinct API declarations** across **75 Java types**. Each match applies only to the behavior exercised.
+The rows below represent **286 paired trials**. Their scenarios reference **395 distinct API declarations** across **75 Java types**. Each match applies only to the behavior exercised.
 
 | Scenario | Outcome | Rustolia | Test code | Date (UTC) | Tracking |
 | --- | --- | --- | --- | --- | --- |
@@ -44,8 +44,11 @@ The rows below represent **278 paired trials**. Their scenarios reference **395 
 | info.limit | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [ddabdb4e](https://github.com/RustoliaMC/RustoliaPluginTest/tree/ddabdb4e518935b86bf9ec3a13550f555c206da6a3b3c2b28955ed78703659a7) | 2026-12-20 | — |
 | info.location | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [ddabdb4e](https://github.com/RustoliaMC/RustoliaPluginTest/tree/ddabdb4e518935b86bf9ec3a13550f555c206da6a3b3c2b28955ed78703659a7) | 2026-12-20 | — |
 | info.lower | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [ddabdb4e](https://github.com/RustoliaMC/RustoliaPluginTest/tree/ddabdb4e518935b86bf9ec3a13550f555c206da6a3b3c2b28955ed78703659a7) | 2026-12-20 | — |
+| info.negative | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [ddabdb4e](https://github.com/RustoliaMC/RustoliaPluginTest/tree/ddabdb4e518935b86bf9ec3a13550f555c206da6a3b3c2b28955ed78703659a7) | 2026-12-20 | [#31](https://github.com/RustoliaMC/Rustolia/issues/31) [PR 32](https://github.com/RustoliaMC/Rustolia/pull/32) |
 | info.owners | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [ddabdb4e](https://github.com/RustoliaMC/RustoliaPluginTest/tree/ddabdb4e518935b86bf9ec3a13550f555c206da6a3b3c2b28955ed78703659a7) | 2026-12-20 | — |
+| info.previous | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [67300c71](https://github.com/RustoliaMC/RustoliaPluginTest/tree/67300c71dc839b471f898aeb4c4305a3442fa3805bb641594fad52522180525d) | 2026-12-20 | [#31](https://github.com/RustoliaMC/Rustolia/issues/31) [PR 32](https://github.com/RustoliaMC/Rustolia/pull/32) |
 | info.viewers | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [ddabdb4e](https://github.com/RustoliaMC/RustoliaPluginTest/tree/ddabdb4e518935b86bf9ec3a13550f555c206da6a3b3c2b28955ed78703659a7) | 2026-12-20 | — |
+| info.zero | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [67300c71](https://github.com/RustoliaMC/RustoliaPluginTest/tree/67300c71dc839b471f898aeb4c4305a3442fa3805bb641594fad52522180525d) | 2026-12-20 | — |
 | interact.allow | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [b366c039](https://github.com/RustoliaMC/RustoliaPluginTest/tree/b366c0393a68b8dc44cb8bf7ddd1a437b36c610c6d23636235f169c2ad00322a) | 2026-12-20 | [#17](https://github.com/RustoliaMC/Rustolia/issues/17) [PR 18](https://github.com/RustoliaMC/Rustolia/pull/18) |
 | inventory-click.allow | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [feab2a1f](https://github.com/RustoliaMC/RustoliaPluginTest/tree/feab2a1f1c768e6f966388377fc1034b2159985271df4a88561c86d5583ea685) | 2026-12-20 | [#20](https://github.com/RustoliaMC/Rustolia/issues/20) |
 | inventory-click.right | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [feab2a1f](https://github.com/RustoliaMC/RustoliaPluginTest/tree/feab2a1f1c768e6f966388377fc1034b2159985271df4a88561c86d5583ea685) | 2026-12-20 | [#20](https://github.com/RustoliaMC/Rustolia/issues/20) |
