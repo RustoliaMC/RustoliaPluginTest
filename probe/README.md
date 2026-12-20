@@ -69,6 +69,14 @@ and total diamond count. Both clients observe the hand and dropped entities.
 At NORMAL, `drop_cancel` cancels the event and `drop_replace` changes the
 drop to two emeralds. The normal and whole-stack controls leave it alone.
 
+The `xp_*` cases compare grants, levels, progress, lifetime totals, point
+conversion and client-only displays. Each fresh player starts at zero.
+Alice selects the next hotbar slot. Her entity task invokes one method,
+then records state immediately and after the clients settle. Compare level
+events, the last experience packet seen by Alice and any nonzero update
+seen by Bob. Progress is rounded to thousandths of the bar. A null client
+reading means the actor received no experience update after the trigger.
+
 The `teleport_*` cases start with a real hotbar selection. The next player
 task requests a destination three blocks east, in the same loaded chunk.
 Test the default cause, an explicit command cause, cancellation or a new

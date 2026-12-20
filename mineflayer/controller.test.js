@@ -54,6 +54,31 @@ async function fixture (correct, broadcast) {
   return { controller, bots, packets }
 }
 
+for (const update of [true, false]) {
+  test('experience records packet delivery and other player isolation ' + update, async () => {
+    const { controller, bots: [actor, observer] } = await fixture(false, false)
+    for (const bot of [actor, observer]) bot.experience = { level: null, progress: null, points: null }
+    actor.quickBarSlot = 0
+    actor.setQuickBarSlot = slot => {
+      actor.quickBarSlot = slot
+      if (update) {
+        actor.experience = { level: 2, progress: 3 / 11, points: 19 }
+        actor.emit('experience')
+      } else {
+        observer.experience = { level: 2, progress: 0, points: 16 }
+        observer.emit('experience')
+        observer.experience = { level: 0, progress: 0, points: 0 }
+        observer.emit('experience')
+      }
+    }
+    const reply = await controller.request(request('experience', target))
+    assert.deepEqual(reply.result, {
+      actor: update ? { level: 2, progress: 273, points: 19 } : null, observer_clear: update
+    })
+    for (const bot of [actor, observer]) assert.equal(bot.listenerCount('experience'), 0)
+  })
+}
+
 for (const [name, dx, dz] of [['start', 0, 0], ['requested', 3, 0], ['redirected', 2, -1]]) {
   test('compare both client positions after teleport to ' + name, async () => {
     const { controller, bots: [actor, observer] } = await fixture(false, false)

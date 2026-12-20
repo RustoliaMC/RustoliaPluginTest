@@ -1,0 +1,29 @@
+{
+  "id": "experience.points",
+  "title": "Grant 19 experience points across two level boundaries",
+  "driver": "experience",
+  "mode": "points",
+  "members": [
+    "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+    "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+    "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+    "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+    "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+    "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+    "org.bukkit.entity.Player#getExp()F",
+    "org.bukkit.entity.Player#getLevel()I",
+    "org.bukkit.entity.Player#getTotalExperience()I",
+    "org.bukkit.entity.Player#giveExp(I)V",
+    "org.bukkit.event.HandlerList#getRegisteredListeners()[Lorg/bukkit/plugin/RegisteredListener;",
+    "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+    "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+    "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+    "org.bukkit.event.player.PlayerLevelChangeEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.player.PlayerLevelChangeEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.player.PlayerLevelChangeEvent#getNewLevel()I",
+    "org.bukkit.event.player.PlayerLevelChangeEvent#getOldLevel()I",
+    "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+    "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V",
+    "org.bukkit.plugin.RegisteredListener#getPlugin()Lorg/bukkit/plugin/Plugin;"
+  ]
+}

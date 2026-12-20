@@ -346,6 +346,51 @@ class Controller {
     return view
   }
 
+  async experience ({ x, y, z, material }) {
+    if (this.bots.length !== 2 || ![x, y, z].every(Number.isSafeInteger) ||
+        material !== 'stone') throw new Error('Invalid experience fixture')
+    const [actor, observer] = this.bots
+    const target = new Vec3(x, y, z)
+    const read = bot => {
+      const { level, progress, points } = bot.experience
+      if ([level, progress, points].every(v => v === null)) return null
+      if (!Number.isSafeInteger(level) || !Number.isSafeInteger(points) || !Number.isFinite(progress)) {
+        throw new Error('Invalid experience display')
+      }
+      return { level, progress: Math.round(progress * 1000), points }
+    }
+    const empty = value => !value || (value.level === 0 && value.progress === 0 && value.points === 0)
+    await this.waitUntil(() => actor.quickBarSlot === 0 &&
+      actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.08 &&
+      observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.08 &&
+      this.bots.every(bot => bot.game.gameMode === 'creative' && bot.blockAt(target)?.name === 'stone'),
+      15000, 'Experience positions did not synchronize')
+    await this.sleep(300)
+    this.check()
+    if (!this.bots.every(bot => empty(read(bot)))) throw new Error('Expected fresh experience displays')
+    let updated = false
+    let leaked = false
+    const update = () => { updated = true }
+    const watch = () => { if (!empty(read(observer))) leaked = true }
+    actor.on('experience', update)
+    observer.on('experience', watch)
+    try {
+      actor.setQuickBarSlot(1)
+      await this.sleep(1200)
+      this.check()
+      const view = read(actor)
+      await this.sleep(500)
+      this.check()
+      if (actor.quickBarSlot !== 1 || JSON.stringify(view) !== JSON.stringify(read(actor))) {
+        throw new Error('Experience display or selected slot did not settle')
+      }
+      return { actor: updated ? view : null, observer_clear: !leaked && empty(read(observer)) }
+    } finally {
+      actor.off('experience', update)
+      observer.off('experience', watch)
+    }
+  }
+
   async teleport ({ x, y, z, material }) {
     if (this.bots.length !== 2 || ![x, y, z].every(Number.isSafeInteger) ||
         material !== 'stone') throw new Error('Invalid teleport fixture')
@@ -665,6 +710,7 @@ class Controller {
           case 'inventory-click': result = await this.inventoryClick(message); break
           case 'inventory-deposit': result = await this.deposit(); break
           case 'teleport': result = await this.teleport(message); break
+          case 'experience': result = await this.experience(message); break
         case 'break': result = await this.breakBlock(message); break
         case 'break-write': result = await this.breakBlock(message, [-1, 1, 2, 4]); break
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break

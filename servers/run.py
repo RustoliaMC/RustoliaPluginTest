@@ -33,6 +33,8 @@ GAME_MODES = ("mode_allow", "mode_cancel", "mode_same", "mode_adventure")
 CLICK_MODES = ("click_allow", "click_cancel", "click_deny", "click_right", "click_restore", "click_view")
 TRANSFER_MODES = ("click_transfer", "click_watch")
 TELEPORT_MODES = ("teleport_allow", "teleport_cause", "teleport_cancel", "teleport_replace")
+XP_MODES = ("xp_points", "xp_mending", "xp_levels", "xp_level", "xp_progress", "xp_lifetime",
+            "xp_convert", "xp_display", "xp_fake")
 COMMAND_MODES = ("command_allow", "command_cancel", "command_replace", "command_alias",
                  "command_metadata", "command_usage")
 INTERACT_MODES = ("interact_allow", "interact_hit", "interact_cancel", "interact_restore",
@@ -40,7 +42,7 @@ INTERACT_MODES = ("interact_allow", "interact_hit", "interact_cancel", "interact
 WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
          *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
-         *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES)
+         *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -386,6 +388,28 @@ def observe_teleport(server, bots, run, target):
                         location=row["location"], actor=view["actor"], observer=view["observer"], bob=view["bob"])
 
 
+def observe_experience(server, bots, run, target):
+    view = bots.request("experience", 30, **target)
+    server.send(f"rpt inspect {run}")
+    events, applied = [], None
+    deadline = monotonic() + 30
+    while True:
+        row = marker(server.receive(deadline))
+        if not row or row.get("run") != run:
+            continue
+        if row["type"] == "xp_event":
+            events.append({k: row[k] for k in ("before", "after", "level", "owned", "handlers", "returned")})
+        elif row["type"] == "xp_applied":
+            if applied is not None:
+                raise RuntimeError("Duplicate experience trigger")
+            applied = dict(result=row["result"], immediate=row["state"])
+        elif row["type"] == "xp_inspected":
+            if applied is None:
+                raise RuntimeError("Experience operation missing")
+            return dict(**applied, events=events, later=row["state"], actor=view["actor"],
+                        observer_clear=view["observer_clear"])
+
+
 def observe(server, bots, mode, run):
     """Gather evidence without treating a missing event as proof of success."""
     server.send(f"rpt prepare {run} {mode}")
@@ -417,6 +441,8 @@ def observe(server, bots, mode, run):
         return observe_transfer(server, bots, run, target, mode)
     if mode in TELEPORT_MODES:
         return observe_teleport(server, bots, run, target)
+    if mode in XP_MODES:
+        return observe_experience(server, bots, run, target)
     if mode in INTERACT_MODES:
         return observe_interact(server, bots, run, target, mode)
     if mode in SNEAK_MODES:
