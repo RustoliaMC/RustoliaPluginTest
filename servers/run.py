@@ -40,7 +40,9 @@ SPEED_MODES = tuple(mode.replace("potion_", "potion_speed_") for mode in POTION_
 INDEX_WRITE_MODES = ("writes_single", "writes_forward", "writes_reverse", "writes_repeat", "writes_split",
                      "writes_light", "writes_paced", "writes_empty")
 INFO_MODES = ("info_owners", "info_viewers", "info_location", "info_limit", "info_lower", "info_negative",
-              "info_zero", "info_previous", "info_contents", "info_iterator", "info_offset", "info_reverse", "info_edit")
+              "info_zero", "info_previous", "info_contents", "info_iterator", "info_offset", "info_reverse", "info_edit",
+              "info_replace_empty", "info_replace_short", "info_replace_full", "info_replace_over",
+              "info_replace_storage", "info_replace_trim")
 STORAGE_MODES = ("storage_merge", "storage_full", "storage_remove", "storage_any", "storage_exact",
                  "storage_material", "storage_slot", "storage_clear", "storage_lookup",
                  "storage_assign", "storage_limit", "storage_invalid", "storage_nullfirst", "storage_nullarray",

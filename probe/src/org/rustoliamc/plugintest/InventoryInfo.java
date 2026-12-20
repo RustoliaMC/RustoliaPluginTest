@@ -13,12 +13,14 @@ import org.bukkit.inventory.PlayerInventory;
 
 /** Player inventory metadata and traversal, observed before and after a client round trip. */
 final class InventoryInfo {
+    private static final Set<String> REPLACE = Set.of("info_replace_empty", "info_replace_short",
+        "info_replace_full", "info_replace_over", "info_replace_storage", "info_replace_trim");
     private static final Set<String> MODES = Set.of("info_owners", "info_viewers", "info_location", "info_limit",
         "info_lower", "info_negative", "info_zero", "info_previous", "info_contents", "info_iterator",
         "info_offset", "info_reverse", "info_edit");
 
     static boolean supports(String mode) {
-        return MODES.contains(mode);
+        return MODES.contains(mode) || REPLACE.contains(mode);
     }
 
     private static String attempt(Supplier<String> call) {
@@ -104,9 +106,37 @@ final class InventoryInfo {
         });
     }
 
+    private static String replace(PlayerInventory inv, String mode) {
+        switch (mode) {
+            case "info_replace_empty" -> inv.setContents(new ItemStack[0]);
+            case "info_replace_short" -> inv.setContents(new ItemStack[] {
+                null, ItemStack.of(Material.STICK, 5), ItemStack.of(Material.DIAMOND, 1)
+            });
+            case "info_replace_full", "info_replace_over" -> {
+                var items = new ItemStack[mode.equals("info_replace_full") ? 43 : 44];
+                items[1] = ItemStack.of(Material.STICK, 5);
+                items[35] = ItemStack.of(Material.DIAMOND, 1);
+                items[40] = ItemStack.of(Material.STICK, 7);
+                if (items.length == 44) items[43] = ItemStack.of(Material.DIAMOND, 2);
+                inv.setContents(items);
+            }
+            case "info_replace_storage" -> {
+                var items = new ItemStack[36];
+                for (int i = 0; i < 36; i++) {
+                    items[i] = i == 1 ? ItemStack.of(Material.DIAMOND, 61) : ItemStack.of(Material.STICK, 64);
+                }
+                inv.setStorageContents(items);
+            }
+            case "info_replace_trim" -> inv.setStorageContents(new ItemStack[0]);
+            default -> throw new IllegalStateException("Unknown replacement");
+        }
+        return "\"accepted\"";
+    }
+
     static String observe(Player actor, PlayerInventory inv, String mode, boolean first) {
         if (!supports(mode)) throw new IllegalStateException("Unexpected inventory mode");
         String action = "\"read\"";
+        if (first && REPLACE.contains(mode)) action = attempt(() -> replace(inv, mode));
         if (first && mode.equals("info_previous")) {
             inv.setMaxStackSize(16);
             if (inv.getMaxStackSize() != 16) throw new IllegalStateException("Invalid initial stack size");
@@ -130,6 +160,7 @@ final class InventoryInfo {
                 return "\"accepted\"";
             });
         }
-        return "{\"action\":" + action + ",\"value\":" + read(actor, inv, mode) + "}";
+        String query = REPLACE.contains(mode) ? "info_contents" : mode;
+        return "{\"action\":" + action + ",\"value\":" + read(actor, inv, query) + "}";
     }
 }

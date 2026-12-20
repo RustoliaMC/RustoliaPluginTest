@@ -61,6 +61,31 @@ class InventoryInfoTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "evidence"):
                 info.validate(dict(canvas=ref, rustolia=side), mode)
 
+    def test_full_and_storage_replacements(self):
+        for mode in info.REPLACE:
+            ref = info.expected(mode)
+            self.assertEqual(ref["before"], info.initial())
+            self.assertEqual(ref["result"]["action"], "accepted")
+            self.assertEqual(ref["result"]["value"], ref["readback"]["value"])
+            self.assertEqual(ref["later"], ref["actor"])
+            self.assertEqual(ref["actor"]["off"], ref["observer_off"])
+            unchanged = info.expected("contents")
+            unchanged["result"]["action"] = "unsupported"
+            self.assertEqual(info.validate(dict(canvas=ref, rustolia=unchanged), mode), "difference")
+            with self.assertRaisesRegex(ValueError, "control"):
+                info.validate(dict(canvas=unchanged, rustolia=ref), mode)
+        self.assertEqual(info.expected("replace_empty")["actor"], dict(storage={}, off="air"))
+        self.assertEqual(info.expected("replace_trim")["actor"], dict(storage={}, off="diamond x4"))
+        full = info.expected("replace_full")
+        self.assertEqual(info.expected("replace_over"), full)
+        self.assertEqual(full["actor"]["storage"], {"1": "stick x5", "35": "diamond x1"})
+        self.assertEqual(full["result"]["value"]["contents"]["occupied"]["40"], "stick x7")
+        self.assertEqual(info.expected("replace_short")["observer_off"], "air")
+        storage = info.expected("replace_storage")
+        self.assertEqual(len(storage["actor"]["storage"]), 36)
+        self.assertEqual(storage["observer"], "diamond x61")
+        self.assertEqual(storage["observer_off"], "diamond x4")
+
     def test_later_read_after_client(self):
         server, bots = Mock(), Mock()
         ref = info.expected("edit")

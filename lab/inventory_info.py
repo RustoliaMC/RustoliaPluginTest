@@ -3,8 +3,9 @@ from copy import deepcopy
 
 from . import player_storage as storage
 
+REPLACE = ("replace_empty", "replace_short", "replace_full", "replace_over", "replace_storage", "replace_trim")
 MODES = ("owners", "viewers", "location", "limit", "lower", "negative", "zero", "previous", "contents",
-         "iterator", "offset", "reverse", "edit")
+         "iterator", "offset", "reverse", "edit", *REPLACE)
 ERRORS = ("invalid", "unsupported", "bounds", "illegal_state", "exhausted")
 OWNERS = ("player", "base", "live", "snapshot")
 IDENTITY = ("actor", "other", "null")
@@ -13,6 +14,21 @@ TRAVERSAL = ("iterator", "offset", "reverse", "edit")
 
 def initial():
     return storage.initial("contents")
+
+
+def replacement(mode):
+    if mode == "replace_empty":
+        return dict(storage={}, off="air")
+    if mode == "replace_short":
+        return dict(storage={"1": "stick x5", "2": "diamond x1"}, off="air")
+    if mode == "replace_trim":
+        return dict(storage={}, off="diamond x4")
+    if mode == "replace_storage":
+        return storage.initial("full")
+    if mode in ("replace_full", "replace_over"):
+        # The pinned Canvas setter iterates over its own 43 slots even for a longer input.
+        return dict(storage={"1": "stick x5", "35": "diamond x1"}, off="stick x7")
+    raise ValueError("Unknown replacement")
 
 
 def expected(mode):
@@ -35,9 +51,17 @@ def expected(mode):
             for k in ("immediate", "later", "actor"):
                 ref[k]["storage"]["1"] = "stick x5"
             ref.update(observer="stick x5", actor_hand="stick x5")
+        if mode in REPLACE:
+            action = "accepted"
+            after = replacement(mode)
+            for k in ("immediate", "later", "actor"):
+                ref[k] = deepcopy(after)
+            main = after["storage"].get("1", "air")
+            ref.update(observer=main, actor_hand=main, observer_off=after["off"])
         occupied = dict(ref["immediate"]["storage"])
-        occupied["40"] = "diamond x4"
-        if mode == "contents":
+        if ref["immediate"]["off"] != "air":
+            occupied["40"] = ref["immediate"]["off"]
+        if mode == "contents" or mode in REPLACE:
             value = dict(size=43, contents=dict(length=43, occupied=occupied))
         else:
             value = dict(visited=42 if mode in ("offset", "edit") else 43, indices=True, occupied=occupied)
@@ -62,7 +86,7 @@ def _value(v, mode):
         return v in IDENTITY
     if mode in ("limit", "lower", "negative", "zero", "previous"):
         return _size(v) or (mode == "previous" and type(v) is int and v == -2)
-    if mode == "contents":
+    if mode == "contents" or mode in REPLACE:
         if not isinstance(v, dict) or v.keys() != {"size", "contents"}:
             return False
         items = v["contents"]
@@ -85,7 +109,7 @@ def validate(observations, mode):
             raise ValueError("Invalid inventory setup or client observation")
         for phase in ("result", "readback"):
             allowed = ("read",)
-            if phase == "result" and mode in ("lower", "negative", "zero", "previous", "edit"):
+            if phase == "result" and mode in ("lower", "negative", "zero", "previous", "edit", *REPLACE):
                 allowed = ("accepted", *ERRORS) + (("wrong_slot",) if mode == "edit" else ())
             record = side[phase]
             if (not isinstance(record, dict) or record.keys() != {"action", "value"}
@@ -113,6 +137,13 @@ def report_fields(record):
         "zero": "Call setMaxStackSize(0) and check whether zero is retained.",
         "previous": "Set the limit to 16 and check it. Call setMaxStackSize(-2) and check for rejection.",
         "contents": "Compare getSize and every index of getContents, including the offhand at slot 40.",
+        "replace_empty": "Call setContents with a zero-length ItemStack array.",
+        "replace_short": "Call setContents with null, five sticks and a diamond.",
+        "replace_full": "Call setContents with 43 entries. Put five sticks in 1, a diamond in 35 and seven sticks in 40.",
+        "replace_over": ("Call setContents with 44 entries. Use five sticks in 1, a diamond in 35, "
+                         "seven sticks in 40 and two diamonds in 43."),
+        "replace_storage": "Call setStorageContents with 61 diamonds in slot 1 and 64 sticks in each other storage slot.",
+        "replace_trim": "Call setStorageContents with a zero-length ItemStack array.",
         "iterator": "Walk the full inventory with iterator() and next().",
         "reverse": "Use iterator(-1) and previous() to walk the inventory backwards.",
         "offset": "Walk the inventory forwards from iterator(1).",

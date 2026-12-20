@@ -108,6 +108,14 @@ queries, the backing attachment, effective entries, callbacks and a
 direct yes or no message to Alice. Bob must receive neither the node
 nor the message. Repeat each Java read once both clients have settled.
 
+The `contents.*` cases compare replacing the full inventory with replacing
+only storage. Start with occupied hotbar slots and four diamonds offhand.
+Check both clients and read the complete array immediately after the
+write and again later. Use short, empty and exact-length arrays. A separate overlength
+case observes whether a 44th entry is rejected or ignored. The Java
+contract calls for an exception. Keep the pinned reference behavior
+explicit in the comparison.
+
 The `info_*` cases use the storage controls for player inventory metadata,
 iteration and stack limits. Check all holder overloads, viewer membership,
 location, size and the 43-slot contents. Traverse forwards, from an offset
