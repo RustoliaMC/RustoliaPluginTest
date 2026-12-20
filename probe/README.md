@@ -102,6 +102,12 @@ The separate `potion_speed_*` controls run the same transitions with
 Speed. Verify the effect and its amplifier on the actor and require
 the player to stay visible. Each family has its own uncancelled control.
 
+For `perm_*`, use a private permission node for Alice only. Trigger one
+operation at a time by changing slots. Compare string and Permission
+queries, the backing attachment, effective entries, callbacks and a
+direct yes or no message to Alice. Bob must receive neither the node
+nor the message. Repeat each Java read once both clients have settled.
+
 For `empty_hands`, select slot one from slot zero once. Compare the
 indexed slot, both direct hand accessors and the corresponding equipment
 slots on PlayerInventory and EntityEquipment. Read during the event and

@@ -6,7 +6,7 @@ import uuid
 
 from . import (block_break, block_place, block_write, chest, disconnect, ender_chest, experience, game_mode, heights, held_slot,
                interact, inventory_click, inventory_transfer, item_data, mending, place_snapshot, player_command,
-               empty_hand, player_drop, potion, scheduled_slot, sneak, sprint, swap_hands, teleport, visibility)
+               empty_hand, permission, player_drop, potion, scheduled_slot, sneak, sprint, swap_hands, teleport, visibility)
 from .storage import BASE, ROOT, now, save, sha, state_path
 
 DRIVERS = {"block_break": block_break, "block_place": block_place, "held_slot": held_slot,
@@ -15,7 +15,8 @@ DRIVERS = {"block_break": block_break, "block_place": block_place, "held_slot": 
            "disconnect": disconnect, "player_drop": player_drop, "game_mode": game_mode, "interact": interact,
            "player_command": player_command, "inventory_click": inventory_click, "inventory_transfer": inventory_transfer,
            "teleport": teleport, "experience": experience, "sprint": sprint, "mending": mending,
-           "visibility": visibility, "potion": potion, "scheduled_slot": scheduled_slot, "empty_hand": empty_hand}
+           "visibility": visibility, "potion": potion, "scheduled_slot": scheduled_slot, "empty_hand": empty_hand,
+           "permission": permission}
 MIN_TRIALS = {"match": 2, "difference": 3}
 REPORT = ROOT / "results/verified.json"
 

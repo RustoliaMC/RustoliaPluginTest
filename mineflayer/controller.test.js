@@ -195,6 +195,26 @@ test('check invisibility flags independently from the effect on each client', as
   }
 })
 
+test('permission messages check both recipients and retain no unrelated text', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  for (const bot of [actor, observer]) bot.entity.onGround = true
+  actor.entity.id = 7
+  actor.quickBarSlot = 0
+  observer.entities = { 7: {} }
+  actor.setQuickBarSlot = slot => {
+    actor.quickBarSlot = slot
+    actor.emit('messagestr', 'irrelevant')
+    actor.emit('messagestr', slot === 1 ? 'Probe node yes' : 'Probe node no')
+    if (slot === 2) observer.emit('messagestr', 'Probe node private')
+  }
+  for (const step of [1, 2, 3]) {
+    const reply = await controller.request(request('permission', { ...target, step }))
+    assert.deepEqual(reply.result, { actor: [step === 1 ? 'yes' : 'no'], observer: step === 2 ? ['other'] : [] })
+    for (const bot of [actor, observer]) assert.equal(bot.listenerCount('messagestr'), 0)
+  }
+  assert.equal((await controller.request(request('permission', { ...target, step: 0 }))).ok, false)
+})
+
 test('empty slot reads include a change from one to two without equipment', async () => {
   const { controller, bots: [actor, observer] } = await fixture(false, false)
   for (const bot of [actor, observer]) bot.entity.onGround = true

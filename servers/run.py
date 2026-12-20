@@ -37,6 +37,7 @@ TELEPORT_MODES = ("teleport_allow", "teleport_cause", "teleport_cancel", "telepo
 POTION_MODES = ("potion_add", "potion_cancel", "potion_remove", "potion_veto",
                 "potion_stronger", "potion_prevent", "potion_weaker", "potion_force")
 SPEED_MODES = tuple(mode.replace("potion_", "potion_speed_") for mode in POTION_MODES)
+PERMISSION_MODES = ("perm_grant", "perm_deny", "perm_string", "perm_object", "perm_stacked", "perm_duplicate")
 VISIBILITY_MODES = ("vis_player", "vis_entity", "vis_repeat", "vis_tab", "vis_hidden")
 MENDING_MODES = ("mend_bypass", "mend_allow", "mend_direct", "mend_cancel")
 XP_MODES = ("xp_points", "xp_mending", "xp_levels", "xp_level", "xp_progress", "xp_lifetime",
@@ -50,7 +51,7 @@ MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLAC
          *SNEAK_MODES, *SPRINT_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
          *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES,
          *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES, *SPEED_MODES,
-         "scheduled_slot", "scheduled_empty", "scheduled_index", "empty_hands")
+         "scheduled_slot", "scheduled_empty", "scheduled_index", "empty_hands", *PERMISSION_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -498,6 +499,31 @@ def observe_potion(server, bots, run, target, mode):
     return dict(events=events, steps=steps)
 
 
+def observe_permission(server, bots, run, target, mode):
+    steps, events = [], []
+    for step in range(1, 4 if mode == "perm_duplicate" else 3):
+        view = bots.request("permission", 30, **target, step=step)
+        server.send(f"rpt inspect {run}")
+        deadline = monotonic() + 30
+        action = None
+        while True:
+            row = marker(server.receive(deadline))
+            if not row or row.get("run") != run:
+                continue
+            if row.get("step") != step:
+                raise RuntimeError("Unexpected permission input")
+            if row["type"] == "perm_event":
+                events.append({k: row[k] for k in ("step", "same", "owner", "owned")})
+            elif row["type"] == "perm_action" and action is None:
+                action = dict(result=row["result"], immediate=row["state"])
+            elif row["type"] == "perm_inspected" and action is not None:
+                steps.append(dict(**action, later=row["state"], actor=view["actor"], observer=view["observer"]))
+                break
+            else:
+                raise RuntimeError("Unexpected permission response")
+    return dict(steps=steps, events=events)
+
+
 def observe_empty_hands(server, bots, run, target):
     from lab.empty_hand import HANDS
     view = bots.request("alternate-slot", 30, **target, first=True, slot=1, empty=True)
@@ -600,6 +626,8 @@ def observe(server, bots, mode, run):
         return observe_scheduled_slot(server, bots, run, target, mode != "scheduled_slot", mode == "scheduled_index")
     if mode == "empty_hands":
         return observe_empty_hands(server, bots, run, target)
+    if mode in PERMISSION_MODES:
+        return observe_permission(server, bots, run, target, mode)
     if mode in POTION_MODES or mode in SPEED_MODES:
         return observe_potion(server, bots, run, target, mode)
     if mode in VISIBILITY_MODES:

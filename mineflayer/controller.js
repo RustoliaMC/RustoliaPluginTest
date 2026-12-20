@@ -388,6 +388,44 @@ class Controller {
     return view
   }
 
+  async permission ({ x, y, z, material, step }) {
+    if (this.bots.length !== 2 || ![1, 2, 3].includes(step) ||
+        ![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid permission fixture')
+    const [actor, observer] = this.bots
+    const target = new Vec3(x, y, z)
+    await this.waitUntil(() => actor.quickBarSlot === step - 1 && observer.entities[actor.entity.id] &&
+      actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.08 &&
+      observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.08 &&
+      this.bots.every(bot => bot.entity.onGround && bot.blockAt(target)?.name === material),
+    15000, 'Permission players not ready')
+    if (step === 1) await this.sleep(500)
+    this.check()
+    const replies = [[], []]
+    const listeners = this.bots.map((bot, i) => {
+      const receive = text => {
+        if (!text.startsWith('Probe node ')) return
+        const message = text.slice('Probe node '.length)
+        replies[i].push(['yes', 'no'].includes(message) ? message : 'other')
+      }
+      bot.on('messagestr', receive)
+      return receive
+    })
+    try {
+      actor.setQuickBarSlot(step)
+      await this.sleep(900)
+      this.check()
+      const snapshot = JSON.stringify(replies)
+      await this.sleep(350)
+      this.check()
+      if (actor.quickBarSlot !== step || snapshot !== JSON.stringify(replies)) {
+        throw new Error('Permission messages or slot did not settle')
+      }
+      return { actor: replies[0], observer: replies[1] }
+    } finally {
+      this.bots.forEach((bot, index) => bot.off('messagestr', listeners[index]))
+    }
+  }
+
   async potion ({ x, y, z, material, step, speed = false }) {
     if (this.bots.length !== 2 || typeof speed !== 'boolean' || ![1, 2].includes(step) ||
         ![x, y, z].every(Number.isSafeInteger) ||
@@ -886,6 +924,7 @@ class Controller {
         case 'sneak': result = await this.sneak(message); break
         case 'sprint': result = await this.sprint(message); break
         case 'potion': result = await this.potion(message); break
+        case 'permission': result = await this.permission(message); break
         case 'visibility': result = await this.visibility(message); break
           case 'ender-place': result = await this.placeChest(message, 'ender_chest'); break
           case 'ender-open': result = await this.openChest(message, 'ender_chest'); break
