@@ -86,6 +86,11 @@ Alice selects slots one and two. Bob hides and shows Alice, or changes
 her tab listing, on his entity scheduler. Check both canSee overloads,
 visibility events, both clients' tracked entities and both tab lists.
 
+The `potion_*` cases schedule infinite invisibility from a real slot
+change. Compare event delivery, cancellation, replacement, removal and
+the active effects before and after the clients settle. Check each client's
+invisibility flags separately from the effects delivered to that client.
+
 The `xp_*` cases compare grants, levels, progress, lifetime totals, point
 conversion and client-only displays. Each fresh player starts at zero.
 Alice selects the next hotbar slot. Her entity task invokes one method,

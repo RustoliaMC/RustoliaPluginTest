@@ -355,6 +355,51 @@ class Controller {
     return view
   }
 
+  async potion ({ x, y, z, material, step }) {
+    if (this.bots.length !== 2 || ![1, 2].includes(step) || ![x, y, z].every(Number.isSafeInteger) ||
+        material !== 'stone') throw new Error('Invalid potion fixture')
+    const [actor, observer] = this.bots
+    const target = new Vec3(x, y, z)
+    const id = actor.registry.effectsByName.Invisibility.id
+    const remote = () => observer.entities[actor.entity.id]
+    const invisible = entity => ((entity.metadata[0] ?? 0) & 32) !== 0
+    const effect = entity => {
+      const value = entity.effects[id]
+      if (!value) return null
+      if (![value.amplifier, value.duration].every(Number.isSafeInteger)) throw new Error('Invalid effect values')
+      return { amplifier: value.amplifier, duration: value.duration }
+    }
+    const read = () => {
+      const other = remote()
+      if (!other) throw new Error('Observer lost the actor')
+      return {
+        actor: effect(actor.entity), actor_flag: invisible(actor.entity),
+        observer: effect(other), observer_flag: invisible(other),
+        observer_clear: !effect(observer.entity) && !invisible(observer.entity)
+      }
+    }
+    await this.waitUntil(() => actor.quickBarSlot === step - 1 && remote() &&
+      actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.08 &&
+      observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.08 &&
+      this.bots.every(bot => bot.entity.onGround && bot.blockAt(target)?.name === material),
+      15000, 'Potion clients not synchronized')
+    await this.sleep(350)
+    this.check()
+    if (step === 1 && [actor.entity, observer.entity, remote()].some(entity => invisible(entity) || effect(entity))) {
+      throw new Error('Unexpected initial effect')
+    }
+    actor.setQuickBarSlot(step)
+    await this.sleep(1100)
+    this.check()
+    const result = read()
+    await this.sleep(450)
+    this.check()
+    if (actor.quickBarSlot !== step || JSON.stringify(result) !== JSON.stringify(read())) {
+      throw new Error('Potion effect or selected slot did not settle')
+    }
+    return result
+  }
+
   async sprint ({ x, y, z, material, start }) {
     if (this.bots.length !== 2 || typeof start !== 'boolean' || ![x, y, z].every(Number.isSafeInteger) ||
         material !== 'stone') throw new Error('Invalid sprint fixture')
@@ -805,6 +850,7 @@ class Controller {
         case 'swap-tagged': result = await this.swapHands(true); break
         case 'sneak': result = await this.sneak(message); break
         case 'sprint': result = await this.sprint(message); break
+        case 'potion': result = await this.potion(message); break
         case 'visibility': result = await this.visibility(message); break
           case 'ender-place': result = await this.placeChest(message, 'ender_chest'); break
           case 'ender-open': result = await this.openChest(message, 'ender_chest'); break

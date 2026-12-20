@@ -34,6 +34,8 @@ GAME_MODES = ("mode_allow", "mode_cancel", "mode_same", "mode_adventure")
 CLICK_MODES = ("click_allow", "click_cancel", "click_deny", "click_right", "click_restore", "click_view")
 TRANSFER_MODES = ("click_transfer", "click_watch")
 TELEPORT_MODES = ("teleport_allow", "teleport_cause", "teleport_cancel", "teleport_replace")
+POTION_MODES = ("potion_add", "potion_cancel", "potion_remove", "potion_veto",
+                "potion_stronger", "potion_prevent", "potion_weaker", "potion_force")
 VISIBILITY_MODES = ("vis_player", "vis_entity", "vis_repeat", "vis_tab", "vis_hidden")
 MENDING_MODES = ("mend_bypass", "mend_allow", "mend_direct", "mend_cancel")
 XP_MODES = ("xp_points", "xp_mending", "xp_levels", "xp_level", "xp_progress", "xp_lifetime",
@@ -46,7 +48,7 @@ WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
          *SNEAK_MODES, *SPRINT_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
          *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES,
-         *MENDING_MODES, *VISIBILITY_MODES)
+         *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -463,6 +465,37 @@ def observe_visibility(server, bots, run, target):
     return dict(events=events, steps=steps)
 
 
+def observe_potion(server, bots, run, target, mode):
+    events, steps = [], []
+    for step in ((1,) if mode in ("potion_add", "potion_cancel") else (1, 2)):
+        view = bots.request("potion", 30, **target, step=step)
+        server.send(f"rpt inspect {run}")
+        deadline = monotonic() + 30
+        action = None
+        while True:
+            row = marker(server.receive(deadline))
+            if not row or row.get("run") != run or not row["type"].startswith("potion_"):
+                continue
+            if row["step"] != step:
+                raise RuntimeError("Unexpected potion step")
+            if row["type"] == "potion_event":
+                keys = ("step", "priority", "action", "plugin", "source", "modified", "old", "new",
+                        "override", "cancelled", "owned", "handlers")
+                events.append({k: row[k] for k in keys})
+            elif row["type"] == "potion_action":
+                if action is not None:
+                    raise RuntimeError("Duplicate potion trigger")
+                action = dict(result=row["result"], immediate=row["state"])
+            elif row["type"] == "potion_inspected":
+                if action is None:
+                    raise RuntimeError("Potion trigger missing")
+                fields = ("actor", "actor_flag", "observer", "observer_flag", "observer_clear")
+                clients = {k: view[k] for k in fields}
+                steps.append(dict(**action, later=row["state"], **clients))
+                break
+    return dict(events=events, steps=steps)
+
+
 def observe_experience(server, bots, run, target):
     view = bots.request("experience", 30, **target)
     server.send(f"rpt inspect {run}")
@@ -518,6 +551,8 @@ def observe(server, bots, mode, run):
         return observe_teleport(server, bots, run, target)
     if mode in XP_MODES:
         return observe_experience(server, bots, run, target)
+    if mode in POTION_MODES:
+        return observe_potion(server, bots, run, target, mode)
     if mode in VISIBILITY_MODES:
         return observe_visibility(server, bots, run, target)
     if mode in MENDING_MODES:

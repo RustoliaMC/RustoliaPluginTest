@@ -146,6 +146,33 @@ for (const tab of [false, true]) {
   })
 }
 
+test('check invisibility flags independently from the effect on each client', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  actor.registry = { effectsByName: { Invisibility: { id: 13 } } }
+  for (const bot of [actor, observer]) {
+    bot.entity.metadata = [0]
+    bot.entity.effects = {}
+    bot.entity.onGround = true
+  }
+  actor.entity.id = 7
+  actor.quickBarSlot = 0
+  const other = { metadata: [0], effects: {} }
+  observer.entities = { 7: other }
+  actor.setQuickBarSlot = step => {
+    actor.quickBarSlot = step
+    actor.entity.effects = step === 1 ? { 13: { duration: -1, amplifier: 1 } } : {}
+    actor.entity.metadata[0] = step === 1 ? 32 : 0
+    other.metadata[0] = 32
+  }
+  for (const step of [1, 2]) {
+    const reply = await controller.request(request('potion', { ...target, step }))
+    assert.deepEqual(reply.result, {
+      actor: step === 1 ? { duration: -1, amplifier: 1 } : null, actor_flag: step === 1,
+      observer: null, observer_flag: true, observer_clear: true
+    })
+  }
+})
+
 for (const update of [true, false]) {
   test('experience records packet delivery and other player isolation ' + update, async () => {
     const { controller, bots: [actor, observer] } = await fixture(false, false)
