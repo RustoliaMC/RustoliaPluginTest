@@ -64,7 +64,7 @@ def report_fields(record):
     return dict(title=f"Survival cursor differs from Canvas during {mode}",
                 impact="A Java plugin can see a different cursor from the stack the player is carrying.",
                 rows="\n".join(rows), steps="\n".join([
-                    "1. Use two survival players with empty cursors and the personal inventory view.",
+                    "1. Use a Survival player and a nearby observer with empty cursors and their personal views.",
                     "2. Give the actor three diamonds each in 1 and 8, two sticks in 2, two diamonds in 5 and four offhand.",
                     "3. Select slot 1 from 0. On the player's scheduler read getItemOnCursor and getCursor.",
                     "4. " + STEPS[mode],

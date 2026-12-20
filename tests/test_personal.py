@@ -2,7 +2,8 @@ from copy import deepcopy
 import unittest
 
 from lab import personal
-from servers.run import INVENTORY_MODES, PERSONAL_MODES, READBACK_MODES, SEEDED_MODES
+from servers.run import (CURSOR_MODES, INVENTORY_MODES, PERSONAL_MODES, READBACK_MODES, SEEDED_MODES,
+                         VIEW_WRITE_MODES, personal_game_mode)
 
 
 class PersonalViewTest(unittest.TestCase):
@@ -15,6 +16,13 @@ class PersonalViewTest(unittest.TestCase):
             self.assertEqual(personal.validate(dict(canvas=ref, rustolia=deepcopy(ref)), mode), "match")
             self.assertEqual(ref["readback"], ref["result"])
             self.assertEqual(ref["actor"], ref["before"])
+
+    def test_mode_is_explicit_for_personal_views(self):
+        self.assertEqual(personal.expected("creative")["result"], {"type": "creative"})
+        modes = set(PERSONAL_MODES + VIEW_WRITE_MODES + CURSOR_MODES)
+        for mode in INVENTORY_MODES:
+            expected = "creative" if mode == "personal_creative" else "survival" if mode in modes else None
+            self.assertEqual(personal_game_mode(mode), expected)
 
     def test_raw_slots(self):
         populated = personal.expected("occupied")["result"]
@@ -41,6 +49,7 @@ class PersonalViewTest(unittest.TestCase):
 
     def test_bad_reference_candidate_difference_and_malformed_data(self):
         for mode, key, value, invalid in [
+            ("creative", "type", "crafting", "private"),
             ("titles", "current", "other", "private message"), ("titles", "original", "null", 4),
             ("component", "component", "missing", "Crafting"), ("defaults", "size", 0, False),
             ("defaults", "menu", "present", "private"), ("defaults", "creatable", True, 0),

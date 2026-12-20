@@ -61,5 +61,5 @@ class CursorTest(unittest.TestCase):
                                      readback=ref["readback"]))
         ]
         self.assertEqual(observe_storage(server, bots, "x", {}, "cursor_player"), ref)
-        bots.request.assert_called_once_with("storage", 30, before=ref["before"], cursor=True)
+        bots.request.assert_called_once_with("storage", 30, before=ref["before"], cursor=True, gameMode="survival")
         server.send.assert_called_once_with("rpt inspect x")

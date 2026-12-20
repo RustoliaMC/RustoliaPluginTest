@@ -7,6 +7,7 @@ import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -88,9 +89,26 @@ final class StorageProbe implements Listener {
         return ready;
     }
 
+    private static GameMode requiredMode(String mode) {
+        if (mode.equals("personal_creative")) return GameMode.CREATIVE;
+        if (PersonalView.supports(mode) || ViewWrite.supports(mode) || CursorProbe.supports(mode)) {
+            return GameMode.SURVIVAL;
+        }
+        return null;
+    }
+
+    private static void checkMode(Session s) {
+        var expected = requiredMode(s.mode);
+        if (expected != null && s.actor.getGameMode() != expected) {
+            throw new IllegalStateException("Player game mode changed during personal view check");
+        }
+    }
+
     void prepare(Player actor, String run, String mode) {
         if (mode.equals("storage_full")) throw new IllegalStateException("Use prepareFull");
         checkEmpty(actor);
+        var expected = requiredMode(mode);
+        if (expected != null && actor.getGameMode() != expected) actor.setGameMode(expected);
         var inv = actor.getInventory();
         if (WRITES.contains(mode) || mode.equals("storage_blank") || mode.equals("storage_one")
                 || mode.equals("info_iter_first") || ArmorProbe.supports(mode) || ExtraProbe.supports(mode)) {
@@ -269,6 +287,7 @@ final class StorageProbe implements Listener {
                 if (!owned || !Bukkit.isOwnedByCurrentRegion(s.actor) || inv.getHeldItemSlot() != 1) {
                     throw new IllegalStateException("Unexpected player region or selection");
                 }
+                checkMode(s);
                 String before = state(inv);
                 String result;
                 if (ArmorProbe.supports(s.mode)) result = ArmorProbe.observe(s.actor, inv, s.mode, true);
@@ -297,6 +316,7 @@ final class StorageProbe implements Listener {
             if (!Bukkit.isOwnedByCurrentRegion(s.actor) || inv.getHeldItemSlot() != 1) {
                 throw new IllegalStateException("Lost player region or selection");
             }
+            checkMode(s);
             String extra = "";
             if (ArmorProbe.supports(s.mode)) extra = ",\"readback\":" + ArmorProbe.observe(s.actor, inv, s.mode, false);
             if (ExtraProbe.supports(s.mode)) extra = ",\"readback\":" + ExtraProbe.sample(s.actor, inv, s.mode, false);

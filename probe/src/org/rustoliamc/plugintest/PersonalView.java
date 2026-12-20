@@ -13,7 +13,7 @@ import org.bukkit.inventory.PlayerInventory;
 final class PersonalView {
     private static final Set<String> MODES = Set.of("personal_identity", "personal_sizes", "personal_menu",
         "personal_inventory", "personal_convert", "personal_types", "personal_occupied", "personal_empty",
-        "personal_titles", "personal_component", "personal_defaults");
+        "personal_titles", "personal_component", "personal_defaults", "personal_creative");
     private static final Set<Integer> OCCUPIED = Set.of(37, 38, 41, 44, 45);
 
     static boolean supports(String mode) {
@@ -124,6 +124,12 @@ final class PersonalView {
                     + ",\"count\":" + attempt(() -> Integer.toString(view.countSlots())) + "}";
                 case "personal_menu" -> "{\"menu\":" + attempt(() ->
                     quoted(view.getMenuType() == null ? "null" : "present")) + "}";
+                case "personal_creative" -> "{\"type\":" + attempt(() -> {
+                    var type = view.getType();
+                    if (type == null) return quoted("null");
+                    if (type == InventoryType.CREATIVE) return quoted("creative");
+                    return quoted(type == InventoryType.CRAFTING ? "crafting" : "other");
+                }) + "}";
                 case "personal_titles" -> titles(view);
                 case "personal_component" -> "{\"component\":" + attempt(() ->
                     quoted(ViewTitle.describe(view.title()))) + "}";

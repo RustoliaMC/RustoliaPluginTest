@@ -44,7 +44,7 @@ INDEX_WRITE_MODES = ("writes_single", "writes_forward", "writes_reverse", "write
                      "writes_light", "writes_paced", "writes_empty")
 PERSONAL_MODES = ("personal_identity", "personal_sizes", "personal_menu", "personal_inventory",
                   "personal_convert", "personal_types", "personal_occupied", "personal_empty",
-                  "personal_titles", "personal_component", "personal_defaults")
+                  "personal_titles", "personal_component", "personal_defaults", "personal_creative")
 CHANCE_MODES = ("chance_named", "chance_slots", "chance_legacy",
                 "chance_setnamed", "chance_setslots", "chance_setlegacy")
 HAND_MODES = ("hands_watch", "hands_inventory", "hands_equipment", "hands_slots", "hands_quiet",
@@ -622,6 +622,14 @@ def observe_permission(server, bots, run, target, mode):
     return dict(steps=steps, events=events)
 
 
+def personal_game_mode(mode):
+    if mode == "personal_creative":
+        return "creative"
+    if mode in PERSONAL_MODES or mode in VIEW_WRITE_MODES or mode in CURSOR_MODES:
+        return "survival"
+    return None
+
+
 def observe_storage(server, bots, run, target, mode):
     from lab import extra, inventory_info, player_storage, storage_write
     indexed = mode in INDEX_WRITE_MODES
@@ -643,6 +651,8 @@ def observe_storage(server, bots, run, target, mode):
         timing["armor"] = True
     if mode in CURSOR_MODES:
         timing["cursor"] = True
+    if game_mode := personal_game_mode(mode):
+        timing["gameMode"] = game_mode
     view = bots.request("storage", 30, **target, before=before, **timing)
     server.send(f"rpt inspect {run}")
     result = {k: view[k] for k in ("actor", "actor_hand", "observer", "observer_off")}

@@ -580,9 +580,10 @@ class Controller {
     }
   }
 
-  async storage ({ x, y, z, material, before, paced = false, armor = false, cursor = false }) {
+  async storage ({ x, y, z, material, before, paced = false, armor = false, cursor = false, gameMode }) {
     if (this.bots.length !== 2 || ![x, y, z].every(Number.isSafeInteger) || material !== 'stone' ||
         typeof paced !== 'boolean' || typeof armor !== 'boolean' || typeof cursor !== 'boolean' ||
+        ![undefined, 'creative', 'survival'].includes(gameMode) ||
         !before || !before.storage || !['diamond x4', 'air'].includes(before.off)) throw new Error('Invalid storage fixture')
     const [actor, observer] = this.bots
     const target = new Vec3(x, y, z)
@@ -626,6 +627,7 @@ class Controller {
     }
     const ready = () => {
       if (actor.quickBarSlot !== 0 || !remote()?.equipment) return false
+      if (gameMode && (actor.game.gameMode !== gameMode || actor.currentWindow)) return false
       const view = read()
       const initial = before.storage[0] ?? 'air'
       if (armor && [...view.armor, ...view.observer_armor].some(v => v !== 'air')) return false
@@ -661,6 +663,7 @@ class Controller {
       await this.sleep(350)
       this.check()
       if (actor.quickBarSlot !== 1 || JSON.stringify(view) !== JSON.stringify(read()) ||
+          (gameMode && (actor.game.gameMode !== gameMode || actor.currentWindow)) ||
           (cursor && this.bots.some(bot => bot.currentWindow))) {
         throw new Error('Player storage did not settle')
       }

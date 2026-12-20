@@ -124,6 +124,13 @@ occupied slots. These cases leave compiler-generated bridge descriptors
 unassigned. In `storage.equipment`, clear the disposable player's
 equipment and check the selected stack, offhand and other storage.
 
+Storage tests start in Creative. Before testing a personal view, a view
+write or a direct cursor change, put the actor in Survival. Keep the
+actor in Creative for the separate `personal.creative` control. Require
+the mode on the client before selection and after the observations,
+and on the player scheduler for each Java read. The observer stays
+in Creative.
+
 The `cursor.*` cases use the personal inventory with no client clicks.
 In a player task after a hotbar event, read both cursor getters and
 try a stack or null through the player or the view. Read both again

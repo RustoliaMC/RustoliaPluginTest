@@ -399,6 +399,35 @@ test('indexed writes begin with empty storage and compare remote hands', async (
   assert.deepEqual(waits, [500, 4850, 350])
 })
 
+test('personal inventory waits for the requested mode and rejects a later switch', async () => {
+  for (const expected of ['creative', 'survival']) {
+    for (const change of [false, true]) {
+      const { controller, bots: [actor, observer] } = await fixture(false, false)
+      for (const bot of [actor, observer]) bot.entity.onGround = true
+      actor.entity.id = 7
+      actor.quickBarSlot = 0
+      actor.QUICK_BAR_START = 36
+      actor.inventory = { slots: {} }
+      actor.heldItem = null
+      observer.entities = { 7: { equipment: [null, null] } }
+      const other = expected === 'survival' ? 'creative' : 'survival'
+      actor.game = { gameMode: other }
+      controller.sleep = async ms => {
+        if (ms === 50) actor.game.gameMode = expected
+      }
+      actor.setQuickBarSlot = slot => {
+        assert.equal(actor.game.gameMode, expected)
+        actor.quickBarSlot = slot
+        if (change) actor.game.gameMode = other
+      }
+      const before = { storage: {}, off: 'air' }
+      const reply = await controller.request(request('storage', { ...target, before, gameMode: expected }))
+      assert.equal(actor.quickBarSlot, 1)
+      assert.equal(reply.ok, !change)
+    }
+  }
+})
+
 test('cursor observation tracks each client and removes the packet listeners', async () => {
   class Item {
     constructor (name, count) {

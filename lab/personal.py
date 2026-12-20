@@ -1,7 +1,8 @@
-"""Survival personal menu identity, raw slot mapping and reads through InventoryView."""
+"""Personal menu identity, raw slot mapping and reads through InventoryView."""
 from . import player_storage as storage
 
 STEPS = {
+    "creative": "Read the type of the active personal inventory view in Creative.",
     "identity": "Check the view type, player, top inventory and identity of the bottom player inventory.",
     "sizes": "Read getSize on each inventory and countSlots on the whole view.",
     "menu": "Check whether getMenuType returns a menu for the personal crafting view.",
@@ -41,6 +42,8 @@ def _type(raw):
 
 
 def _expected_view(mode):
+    if mode == "creative":
+        return dict(type="creative")
     if mode == "identity":
         return dict(player="same", type="same", top="present", bottom="same")
     if mode == "sizes":
@@ -78,6 +81,8 @@ def _valid(mode, key, value):
         return True
     if mode in ("convert", "sizes"):
         return type(value) is int and -999 <= value <= 256
+    if mode == "creative":
+        return value in ("creative", "crafting", "other")
     if mode in ("identity", "menu"):
         return value == "present" if key in ("menu", "top") else value in ("same", "other")
     if mode in ("titles", "component", "defaults"):
@@ -138,7 +143,8 @@ def report_fields(record):
     return dict(title=f"Personal InventoryView differs from Canvas during {mode}",
                 impact="A plugin inspecting the personal crafting menu can identify the wrong inventory or item.",
                 rows="\n".join(rows), steps="\n".join([
-                    "1. Stay in survival with the personal inventory. Have another player watch.",
+                    "1. Use the personal inventory in " + ("Creative" if mode == "creative" else "Survival")
+                    + ". Have another player watch.",
                     "2. Put three diamonds each in slots 1 and 8, two sticks in 2, two diamonds in 5 and four offhand.",
                     "3. Switch from 0 to 1. On a player task get the open inventory view.",
                     "4. " + STEPS[mode],
