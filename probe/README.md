@@ -81,6 +81,11 @@ points of damage. Compare the ordinary six-point grant with mending enabled,
 direct repair, and a cancelled repair. Record the event, immediate and later
 Java state, experience updates and tool damage on both clients.
 
+The `vis_*` cases put two mutually visible players in one owned chunk.
+Alice selects slots one and two. Bob hides and shows Alice, or changes
+her tab listing, on his entity scheduler. Check both canSee overloads,
+visibility events, both clients' tracked entities and both tab lists.
+
 The `xp_*` cases compare grants, levels, progress, lifetime totals, point
 conversion and client-only displays. Each fresh player starts at zero.
 Alice selects the next hotbar slot. Her entity task invokes one method,

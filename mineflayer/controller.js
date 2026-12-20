@@ -318,6 +318,43 @@ class Controller {
     return {}
   }
 
+  async visibility ({ x, y, z, material, step }) {
+    if (this.bots.length !== 2 || ![1, 2].includes(step) || ![x, y, z].every(Number.isSafeInteger) ||
+        material !== 'stone') throw new Error('Invalid visibility fixture')
+    const [alice, bob] = this.bots
+    const target = new Vec3(x, y, z)
+    const listed = (viewer, name) => {
+      const entry = viewer.players[name]
+      if (!entry) return 'absent'
+      if (entry.listed === true || entry.listed === 1) return 'listed'
+      if (entry.listed === false || entry.listed === 0) return 'unlisted'
+      throw new Error('Unknown tab listing')
+    }
+    const read = () => ({
+      bob_entity: !!bob.entities[alice.entity.id], alice_entity: !!alice.entities[bob.entity.id],
+      bob_tab: listed(bob, 'Alice'), alice_tab: listed(alice, 'Bob')
+    })
+    await this.waitUntil(() => alice.quickBarSlot === step - 1 &&
+      alice.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.08 &&
+      bob.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.08 &&
+      this.bots.every(bot => bot.blockAt(target)?.name === material && bot.entity.onGround) &&
+      (step === 2 || (bob.entities[alice.entity.id] && alice.entities[bob.entity.id] &&
+        listed(bob, 'Alice') === 'listed' && listed(alice, 'Bob') === 'listed')),
+      15000, 'Starting player visibility did not synchronize')
+    await this.sleep(350)
+    this.check()
+    alice.setQuickBarSlot(step)
+    await this.sleep(1000)
+    this.check()
+    const view = read()
+    await this.sleep(500)
+    this.check()
+    if (alice.quickBarSlot !== step || JSON.stringify(view) !== JSON.stringify(read())) {
+      throw new Error('Player visibility did not settle')
+    }
+    return view
+  }
+
   async sprint ({ x, y, z, material, start }) {
     if (this.bots.length !== 2 || typeof start !== 'boolean' || ![x, y, z].every(Number.isSafeInteger) ||
         material !== 'stone') throw new Error('Invalid sprint fixture')
@@ -768,6 +805,7 @@ class Controller {
         case 'swap-tagged': result = await this.swapHands(true); break
         case 'sneak': result = await this.sneak(message); break
         case 'sprint': result = await this.sprint(message); break
+        case 'visibility': result = await this.visibility(message); break
           case 'ender-place': result = await this.placeChest(message, 'ender_chest'); break
           case 'ender-open': result = await this.openChest(message, 'ender_chest'); break
           case 'chest-place': result = await this.placeChest(message, 'chest'); break

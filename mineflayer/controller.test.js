@@ -110,6 +110,42 @@ test('compare damage on the same tool after a grant from two clients', async () 
   })
 })
 
+for (const tab of [false, true]) {
+  test('distinguish one-way hiding from tab listing ' + tab, async () => {
+    const { controller, bots: [alice, bob] } = await fixture(false, false)
+    alice.entity.id = 7
+    bob.entity.id = 9
+    alice.quickBarSlot = 0
+    alice.entity.onGround = bob.entity.onGround = true
+    alice.entities = { 9: bob.entity }
+    bob.entities = { 7: alice.entity }
+    alice.players = { Bob: { listed: true } }
+    bob.players = { Alice: { listed: 1 } }
+    alice.setQuickBarSlot = step => {
+      alice.quickBarSlot = step
+      if (step === 1) {
+        if (tab) bob.players.Alice.listed = 0
+        else {
+          delete bob.players.Alice
+          delete bob.entities[7]
+        }
+      } else {
+        bob.entities[7] = alice.entity
+        bob.players.Alice = { listed: true }
+      }
+    }
+    for (const step of [1, 2]) {
+      const reply = await controller.request(request('visibility', { ...target, step }))
+      assert.deepEqual(reply.result, {
+        bob_entity: tab || step === 2,
+        bob_tab: step === 2 ? 'listed' : tab ? 'unlisted' : 'absent',
+        alice_entity: true,
+        alice_tab: 'listed'
+      })
+    }
+  })
+}
+
 for (const update of [true, false]) {
   test('experience records packet delivery and other player isolation ' + update, async () => {
     const { controller, bots: [actor, observer] } = await fixture(false, false)
