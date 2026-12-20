@@ -1,0 +1,152 @@
+'use strict'
+
+const { createInterface } = require('node:readline')
+const { setTimeout: delay } = require('node:timers/promises')
+const { Vec3 } = require('vec3')
+
+function createBot (options) {
+  const registry = require('minecraft-data')('26.3')
+  if (registry?.version.version !== 777 || !registry.supportFeature('playerActionHasChangeDestroyDirection')) {
+    throw new Error('Missing 26.3 registry. Install the pinned dependencies and run npm run data.')
+  }
+  return require('mineflayer').createBot(options)
+}
+
+class Controller {
+  constructor (factory = createBot, sleep = delay) {
+    this.factory = factory
+    this.sleep = sleep
+    this.bots = []
+  }
+
+  check () {
+    if (this.failure) throw this.failure
+  }
+
+  async waitUntil (ready, milliseconds, reason) {
+    const deadline = performance.now() + milliseconds
+    for (;;) {
+      this.check()
+      if (ready()) return
+      if (performance.now() >= deadline) throw new Error(reason)
+      await this.sleep(50)
+    }
+  }
+
+  async join (port) {
+    if (this.bots.length) throw new Error('Already connected')
+    if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid loopback port')
+    const spawned = new Set()
+    for (const username of ['Alice', 'Bob']) {
+      const bot = this.factory({
+        host: '127.0.0.1', port, username, auth: 'offline', version: '26.3', logErrors: false
+      })
+      this.bots.push(bot)
+      bot.once('spawn', () => spawned.add(username))
+      for (const event of ['error', 'kicked', 'end', 'death']) {
+        bot.on(event, info => {
+          this.failure ??= new Error(username + ' ' + event + ': ' + (info?.message ?? info ?? ''))
+        })
+      }
+    }
+    await this.waitUntil(() => spawned.size === 2, 53000, 'Spawn timeout')
+    return { players: [...spawned].sort() }
+  }
+
+  async breakBlock ({ x, y, z, material }) {
+    if (this.bots.length !== 2) throw new Error('Join first')
+    if (![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid stone fixture')
+    const [actor, observer] = this.bots
+    const target = new Vec3(x, y, z)
+    const ready = (bot, pos) => bot.game.gameMode === 'creative' &&
+      bot.entity.position.distanceTo(pos) < 0.6 && bot.blockAt(target)?.name === material
+    await this.waitUntil(
+      () => ready(actor, target.offset(0.5, -1, 3.5)) && ready(observer, target.offset(3.5, -1, 0.5)),
+      10000, 'Both clients must see the prepared stone from their assigned positions'
+    )
+    await actor.lookAt(target.offset(0.5, 0.5, 0.5), true)
+    await this.sleep(150)
+    this.check()
+    if (!actor.canDigBlock(actor.blockAt(target))) throw new Error('Target out of reach')
+
+    // Mineflayer dig() also sends FINISH and predicts air on a timer. Creative
+    // needs a single START. Predict before receiving any server correction.
+    const sequence = actor._nextSequence()
+    let acknowledged = false
+    const ack = packet => { if (packet.sequenceId >= sequence) acknowledged = true }
+    actor._client.on('acknowledge_player_digging', ack)
+    try {
+      actor._client.write('block_dig', { status: 0, location: target, face: 3, sequence })
+      actor._updateBlockState(target, 0)
+      actor.swingArm()
+      await this.waitUntil(() => acknowledged, 5000, 'No acknowledgement of creative dig')
+      // Sample after the acknowledgement and reject unstable replicas.
+      const read = bot => {
+        const name = bot.blockAt(target)?.name
+        if (!name) throw new Error('Target chunk unloaded')
+        return name
+      }
+      await this.sleep(650)
+      const actorView = read(actor)
+      const observerView = read(observer)
+      await this.sleep(250)
+      this.check()
+      if (read(actor) !== actorView || read(observer) !== observerView) {
+        throw new Error('Client observations did not settle')
+      }
+      return { actor: actorView, observer: observerView }
+    } finally {
+      actor._client.off('acknowledge_player_digging', ack)
+    }
+  }
+
+  quit () {
+    for (const bot of this.bots.splice(0)) bot.end('Scenario complete')
+    return {}
+  }
+
+  async request (input) {
+    let id = null
+    try {
+      const message = JSON.parse(input)
+      id = message.id ?? null
+      let result
+      switch (message.action) {
+        case 'join': result = await this.join(message.port); break
+        case 'break': result = await this.breakBlock(message); break
+        case 'quit': result = this.quit(); break
+        default: throw new Error('Unknown client action')
+      }
+      return { id, ok: true, result }
+    } catch (error) {
+      return { id, ok: false, error: error.message }
+    }
+  }
+}
+
+async function main () {
+  // Keep stdout exclusively for JSONL, including when dependencies print warnings.
+  console.log = console.info = console.debug = console.error
+  const controller = new Controller()
+  const lines = createInterface({ input: process.stdin, crlfDelay: Infinity })
+  try {
+    for await (const line of lines) {
+      const response = await controller.request(line)
+      process.stdout.write(JSON.stringify(response) + '\n')
+      if (response.ok && !controller.bots.length) break
+    }
+  } finally {
+    controller.quit()
+    lines.close()
+    process.stdin.pause()
+  }
+}
+
+if (require.main === module) {
+  main().catch(error => {
+    console.error(error)
+    process.exitCode = 1
+  })
+}
+
+module.exports = { Controller }

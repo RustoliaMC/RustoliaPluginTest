@@ -1,0 +1,218 @@
+"""Two-stage verification. A live observation alone never becomes a public result."""
+import json
+import re
+import subprocess
+import uuid
+
+from . import block_break
+from .storage import BASE, ROOT, now, save, sha, state_path
+
+DRIVERS = {"block_break": block_break}
+MIN_TRIALS = {"match": 2, "difference": 3}
+REPORT = ROOT / "results/verified.json"
+
+
+def driver(case):
+    return DRIVERS[case["driver"]]
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+
+def case_for(db, case_id):
+    row = db.execute("SELECT definition FROM test_cases WHERE active=1 AND id=?", (case_id,)).fetchone()
+    if not row:
+        raise ValueError("Missing scenario definition")
+    return json.loads(row[0])
+
+
+def measure(db, case_id, bundle, accept_eula):
+    if not accept_eula:
+        raise ValueError("Live execution requires --accept-eula")
+    if git("status", "--porcelain", "--", "lab", "lab.py", "scenarios", "servers", "mineflayer",
+           "baseline.json", "probe"):
+        raise ValueError("Commit the harness and scenario locally before collecting evidence")
+    spec = case_for(db, case_id)
+    head = git("rev-parse", "HEAD")
+    info = json.loads((bundle / "manifest.json").read_text("utf8"))
+    if any(info[k] != BASE[k] for k in ("api_sha256", "canvas", "minecraft")):
+        raise ValueError("Bundle does not match pinned Canvas API")
+    if not re.fullmatch("[0-9a-f]{40}", info["rustolia"]):
+        raise ValueError("Expected full upstream SHA")
+    if info["probe_sha256"] != sha((bundle / "Probe.jar").read_bytes()):
+        raise ValueError("Probe changed after provisioning")
+    run_id = uuid.uuid4().hex
+    work = state_path() / "runs" / run_id
+    work.parent.mkdir(parents=True, exist_ok=True)
+    with db:
+        db.execute("""INSERT INTO runs (id,case_id,rustolia,canvas,harness,probe,started,outcome)
+                      VALUES (?,?,?,?,?,?,?,'running')""",
+                   (run_id, case_id, info["rustolia"], info["canvas"], head, info["probe_sha256"], now()))
+    print("Private run", run_id, flush=True)
+    result, outcome, error = None, "inconclusive", "interrupted"
+    try:
+        result = driver(spec).execute(bundle.resolve(), work, spec["mode"], accept_eula)
+        outcome = driver(spec).validate(result, spec["mode"])
+        error = None
+    except Exception as exc:
+        error = str(exc)
+        raise
+    finally:
+        with db:
+            db.execute("""UPDATE runs SET finished=?,outcome=?,observations=?,error=? WHERE id=?""",
+                       (now(), outcome, json.dumps(result, sort_keys=True), error, run_id))
+    print(json.dumps({"run": run_id, "outcome": outcome, "observations": result}, indent=2))
+
+
+def validate_record(record):
+    fields = {"case", "driver", "mode", "members", "rustolia", "canvas", "harness", "probe",
+              "verified_at", "outcome", "trials", "observations", "issue", "pr"}
+    if set(record) != fields:
+        raise ValueError("Unexpected fields in public record")
+    for key in ("rustolia", "canvas", "harness", "probe"):
+        if not re.fullmatch("[a-f0-9]{64}" if key == "probe" else "[a-f0-9]{40}", record[key]):
+            raise ValueError("Expected complete revision or digest")
+    if record["canvas"] != BASE["canvas"]:
+        raise ValueError("Unexpected reference revision")
+    if not re.fullmatch("[a-z0-9][a-z0-9_.-]*", record["case"]):
+        raise ValueError("Invalid scenario ID")
+    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?\+00:00", record["verified_at"]):
+        raise ValueError("Invalid UTC timestamp")
+    if not isinstance(record["members"], list) or not record["members"]:
+        raise ValueError("Missing API targets")
+    if any(not re.fullmatch(r"[a-zA-Z0-9_.$#/;:()\[<>]+", m) for m in record["members"]):
+        raise ValueError("Invalid public API identifier")
+    for key in ("issue", "pr"):
+        if record[key] is not None and (type(record[key]) is not int or record[key] < 1):
+            raise ValueError("Invalid issue or PR number")
+    result = driver(record).validate(record["observations"], record["mode"])
+    if record["outcome"] != result or record["trials"] < MIN_TRIALS[result]:
+        raise ValueError("Evidence does not support this verdict")
+
+
+def store(db, record):
+    validate_record(record)
+    db.execute("INSERT OR REPLACE INTO verified VALUES (?,?,?,?)",
+               (record["case"], record["rustolia"], record["harness"],
+                json.dumps(record, sort_keys=True)))
+
+
+def verify(db, run_id, issue=None, pr=None):
+    run = db.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
+    if not run or run["outcome"] not in MIN_TRIALS:
+        raise ValueError("Select a completed, conclusive run")
+    spec = case_for(db, run["case_id"])
+    if run["case_id"] == "block-break.cancel":
+        allowed = db.execute("""SELECT outcome FROM runs WHERE case_id='block-break.allow'
+                              AND rustolia=? AND canvas=? AND harness=? AND probe=?
+                              ORDER BY started DESC LIMIT 1""",
+                             (run["rustolia"], run["canvas"], run["harness"], run["probe"])).fetchone()
+        if not allowed or allowed["outcome"] != "match":
+            raise ValueError("Obtain a clean allow control on this build before verifying cancellation")
+    count = MIN_TRIALS[run["outcome"]]
+    cohort = db.execute("""SELECT * FROM runs WHERE case_id=? AND rustolia=? AND harness=?
+                           AND canvas=? AND probe=? ORDER BY started DESC LIMIT ?""",
+                        (run["case_id"], run["rustolia"], run["harness"], run["canvas"],
+                         run["probe"], count)).fetchall()
+    if (len(cohort) < count or cohort[0]["id"] != run_id or
+            any(row["outcome"] != run["outcome"] or row["observations"] != run["observations"]
+                for row in cohort)):
+        raise ValueError(f"Need {count} consecutive identical clean trials. Select the latest run.")
+    record = {k: run[k] for k in ("rustolia", "canvas", "harness", "probe", "outcome")}
+    record.update(case=spec["id"], driver=spec["driver"], mode=spec["mode"],
+                  members=spec["members"], trials=count, verified_at=run["finished"],
+                  observations=json.loads(run["observations"]), issue=issue, pr=pr)
+    with db:
+        store(db, record)
+    return record
+
+
+def restore(db, path=REPORT):
+    if not path.exists():
+        return
+    public = json.loads(path.read_text("utf8"))
+    if public["schema"] != 1 or public["api_sha256"] != BASE["api_sha256"]:
+        raise ValueError("Report version or API baseline mismatch")
+    with db:
+        for record in public["results"]:
+            validate_record(record)
+            db.execute("INSERT OR IGNORE INTO verified VALUES (?,?,?,?)",
+                       (record["case"], record["rustolia"], record["harness"],
+                        json.dumps(record, sort_keys=True)))
+
+
+def records(db):
+    return sorted((json.loads(r[0]) for r in db.execute("SELECT record FROM verified")),
+                  key=lambda r: (r["verified_at"], r["case"]))
+
+
+def draft(db, case_id, revision):
+    matches = [r for r in records(db) if r["case"] == case_id and r["rustolia"] == revision]
+    if not matches or matches[-1]["outcome"] != "difference":
+        raise ValueError("A confirmed difference at that exact revision is required")
+    r = matches[-1]
+    validate_record(r)
+    root = "https://github.com/RustoliaMC/RustoliaPluginTest"
+    path = state_path() / "drafts" / f"{case_id}-{revision}.md"
+    if path.exists():
+        raise ValueError(f"Review existing draft at {path}")
+    lines = [
+        f"## Java plugin incompatibility in `{case_id}`", "",
+        f"- Rustolia `{revision}`",
+        f"- Canvas `{r['canvas']}` on Minecraft {BASE['minecraft']}",
+        f"- [Reproduction source]({root}/tree/{r['harness']})",
+        f"- Identical probe SHA-256 `{r['probe']}`",
+        f"- Reproduced in {r['trials']} consecutive paired trials", "",
+        "## Reproduce", "",
+        f"Follow the [paired build instructions]({root}/blob/{r['harness']}/servers/README.md) "
+        "at the specified revisions, then run the scenario in the prepared Linux environment.", "",
+        "```sh", f'python3 lab.py run {case_id} --bundle "$BUNDLE" --accept-eula', "```", "",
+        "## Observations", "",
+        "Canvas provides the reference. Rustolia used the same Java plugin and player inputs.", "",
+        "```json", json.dumps(r["observations"], indent=2), "```", "",
+    ]
+    save(path, "\n".join(lines))
+    return path
+
+
+def export(db, path=REPORT, check=False):
+    all_rows = records(db)
+    latest = {}
+    for r in all_rows:
+        validate_record(r)
+        latest[r["case"]] = r
+    payload = dict(schema=1, api_sha256=BASE["api_sha256"], results=all_rows)
+    matches = sum(r["outcome"] == "match" for r in latest.values())
+    lines = [
+        "# Verified Java behaviors", "",
+        f"**{matches} matched Canvas** and **{len(latest) - matches} differed** in the latest verified "
+        "observation of each scenario. Each row identifies the revision tested. "
+        "These counts describe behavioral checks, not complete API parity.", "",
+    ]
+    if latest:
+        lines += ["| Scenario | Outcome | Rustolia | Test code | Date (UTC) | Tracking |",
+                  "| --- | --- | --- | --- | --- | --- |"]
+        for key, r in sorted(latest.items()):
+            upstream = "https://github.com/RustoliaMC/Rustolia/"
+            tests = "https://github.com/RustoliaMC/RustoliaPluginTest/"
+            issue, pr = r["issue"], r["pr"]
+            links = []
+            if issue:
+                links.append(f"[#{issue}]({upstream}issues/{issue})")
+            if pr:
+                links.append(f"[PR {pr}]({upstream}pull/{pr})")
+            lines.append(f"| {key} | {r['outcome']} | [{r['rustolia'][:8]}]({upstream}commit/{r['rustolia']}) "
+                         f"| [{r['harness'][:8]}]({tests}tree/{r['harness']}) "
+                         f"| {r['verified_at'][:10]} | {' '.join(links) or '—'} |")
+    else:
+        lines.append("No verified observations have been published yet.")
+    lines += ["", "[Full observation history](verified.json) · [Testing method](../README.md)", ""]
+    outputs = {path: json.dumps(payload, indent=2, sort_keys=True) + "\n",
+               path.with_name("README.md"): "\n".join(lines)}
+    for target, content in outputs.items():
+        if check:
+            if target.read_text("utf8") != content:
+                raise ValueError(f"Stale {target.name}")
+        else:
+            save(target, content)

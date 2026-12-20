@@ -1,0 +1,10 @@
+{
+  "minecraft": "26.3",
+  "protocol": 777,
+  "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+  "api_sha256": "3e4c78256fd9f0daf08546631feb547f8c579b1fc9d76dde8e5dc717968b221a",
+  "api_jar": "https://maven.canvasmc.io/releases/io/canvasmc/canvas/canvas-api/26.3.build.1063-stable/canvas-api-26.3.build.1063-stable.jar",
+  "jar_sha256": "369440d8ba525907adfe330a1ba9bc32e52714ce6de1875e2ecaee61f78c0747",
+  "dump_revision": "f7d54a920aba41cc4cf672e20fdfd1e5a5112405",
+  "dump_sha256": "0c978ff875f453c5d326273d428437a8435c87645ef6036268a00cb0a8148e19"
+}

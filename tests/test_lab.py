@@ -1,0 +1,188 @@
+"""Static fixture data only. Never start a network client, server or Codex."""
+import json
+from pathlib import Path
+import sqlite3
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+import watch
+from lab import block_break, evidence
+from lab.storage import BASE, ROOT, backup, cases, connect, declarations, initialize, sync_cases
+from servers.run import run_pair
+
+
+class LocalLab(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.db = connect(self.folder / "test.sqlite3")
+        self.addCleanup(self.db.close)
+        with self.db:
+            self.db.execute("INSERT INTO meta VALUES ('api_sha256',?)", (BASE["api_sha256"],))
+            for case in cases():
+                for key in case["members"]:
+                    self.db.execute("INSERT OR IGNORE INTO api_members VALUES (?,?,?,?)",
+                                    (key, "test", "method", "test"))
+        sync_cases(self.db)
+        self.counter = 0
+        self.report = self.folder / "verified.json"
+
+    def trial(self, mode="allow", change=None, sha="a", outcome=None):
+        self.counter += 1
+        result = dict(canvas=block_break.expected(mode), rustolia=block_break.expected(mode))
+        if change:
+            result["rustolia"].update(change)
+        verdict = outcome or block_break.validate(result, mode)
+        when = f"2026-03-10T00:00:{self.counter:02}+00:00"
+        rid = str(self.counter)
+        with self.db:
+            self.db.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                            (rid, "block-break." + mode, sha * 40, BASE["canvas"], "b" * 40,
+                             "c" * 64, when, when, verdict, json.dumps(result), "private diagnostic"))
+        return rid
+
+    def test_offline_inventory(self):
+        parsed = list(declarations(b"api/X\tclass\tPUBLIC\napi/X\tmethod\ta\t()V\n"
+                                   b"api/X\tmethod\ta\t(I)V\napi/X\tfield\tb\tI\n"
+                                   b"api/X\tmethod\t<init>\t()V\nnet/minecraft/Server\tclass\n"
+                                   b"org/bukkit/craftbukkit/CraftWorld\tclass\n"))
+        self.assertEqual([r[0] for r in parsed],
+                         ["api.X", "api.X#a()V", "api.X#a(I)V", "api.X#b:I", "api.X#<init>()V"])
+        self.assertEqual(parsed[-1][2], "constructor")
+        wrong = self.folder / "wrong.tsv"
+        wrong.write_bytes(b"wrong")
+        with self.assertRaisesRegex(ValueError, "digest"):
+            initialize(self.db, wrong)
+
+    def test_equal_surfaces_missing_events_are_not_a_pass(self):
+        with self.assertRaisesRegex(ValueError, "Canvas control"):
+            block_break.validate({k: {**block_break.expected("allow"), "events": []}
+                                  for k in ("canvas", "rustolia")}, "allow")
+
+    def test_never_publish_raw_fields(self):
+        obs = {k: block_break.expected("cancel") for k in ("canvas", "rustolia")}
+        obs["rustolia"]["internal_log"] = "private"
+        with self.assertRaises(ValueError):
+            block_break.validate(obs, "cancel")
+
+    def test_match_review_export_and_recovery(self):
+        first = self.trial()
+        with self.assertRaises(ValueError):
+            evidence.verify(self.db, first)
+        last = self.trial()
+        evidence.export(self.db, self.report)
+        self.assertEqual(json.loads(self.report.read_text())["results"], [])
+        result = evidence.verify(self.db, last)
+        self.assertEqual(result["outcome"], "match")
+        evidence.export(self.db, self.report)
+        self.assertNotIn("private", self.report.read_text())
+        self.db.execute("DELETE FROM verified")
+        evidence.restore(self.db, self.report)
+        evidence.restore(self.db, self.report)
+        self.assertEqual(evidence.records(self.db), [result])
+        evidence.export(self.db, self.report, check=True)
+        path = self.folder / "backup.sqlite3"
+        backup(self.db, path)
+        copy = sqlite3.connect(path)
+        self.addCleanup(copy.close)
+        self.assertEqual(copy.execute("SELECT COUNT(*) FROM verified").fetchone()[0], 1)
+
+    def test_differences_need_consistent_repeats_and_control(self):
+        for _ in range(3):
+            rid = self.trial("cancel", {"actor": "air"})
+        with self.assertRaisesRegex(ValueError, "allow control"):
+            evidence.verify(self.db, rid)
+        self.trial()
+        result = evidence.verify(self.db, rid, issue=42)
+        self.assertEqual(result["outcome"], "difference")
+        self.assertEqual(result["issue"], 42)
+        evidence.export(self.db, self.report)
+        self.assertIn("issues/42", (self.folder / "README.md").read_text("utf8"))
+        with patch("lab.evidence.state_path", return_value=self.folder):
+            report = evidence.draft(self.db, "block-break.cancel", "a" * 40)
+            self.assertNotIn("private diagnostic", report.read_text("utf8"))
+            with self.assertRaisesRegex(ValueError, "existing draft"):
+                evidence.draft(self.db, "block-break.cancel", "a" * 40)
+
+    def test_match_never_produces_a_bug_draft(self):
+        self.trial()
+        evidence.verify(self.db, self.trial())
+        with self.assertRaisesRegex(ValueError, "confirmed difference"):
+            evidence.draft(self.db, "block-break.allow", "a" * 40)
+
+    def test_cli_run_with_mocked_observation(self):
+        (self.folder / "Probe.jar").write_bytes(b"offline")
+        data = {**BASE, "rustolia": "a" * 40, "probe_sha256": evidence.sha(b"offline")}
+        (self.folder / "manifest.json").write_text(json.dumps(data))
+        expected = {k: block_break.expected("allow") for k in ("canvas", "rustolia")}
+        with patch("lab.evidence.git", side_effect=["", "b" * 40]), \
+                patch("lab.evidence.state_path", return_value=self.folder), \
+                patch("lab.block_break.execute", return_value=expected), patch("builtins.print"):
+            evidence.measure(self.db, "block-break.allow", self.folder, True)
+        self.assertEqual(self.db.execute("SELECT outcome FROM runs").fetchone()[0], "match")
+        self.assertFalse(evidence.records(self.db))
+
+    def test_failed_infrastructure_splits_cohort(self):
+        self.trial()
+        self.trial(outcome="inconclusive")
+        rid = self.trial()
+        with self.assertRaisesRegex(ValueError, "consecutive"):
+            evidence.verify(self.db, rid)
+
+    def test_different_revisions_or_different_observations_do_not_combine(self):
+        self.trial(sha="d")
+        with self.assertRaises(ValueError):
+            evidence.verify(self.db, self.trial())
+        self.trial(change={"observer": "stone"})
+        self.trial(change={"actor": "stone"})
+        with self.assertRaises(ValueError):
+            evidence.verify(self.db, self.trial(change={"actor": "stone"}))
+
+    def test_no_live_launch_or_network_by_default(self):
+        with patch("subprocess.Popen") as popen:
+            with self.assertRaises(ValueError):
+                evidence.measure(self.db, "block-break.allow", self.folder, False)
+            with self.assertRaises(RuntimeError):
+                run_pair(self.folder, self.folder, "allow", False)
+            popen.assert_not_called()
+
+    def test_scheduling_and_resume(self):
+        now = watch.datetime(2026, 7, 12, 2, tzinfo=watch.timezone.utc)
+        self.assertEqual(watch.plan(self.db, "a", now, 900), "baseline")
+        with self.db:
+            self.db.execute("""INSERT INTO sessions VALUES
+                             (1,'a','baseline',?, ?,NULL,'complete')""", (now.isoformat(), now.isoformat()))
+        self.assertEqual(watch.plan(self.db, "b", now, 900), "regression")
+        self.assertIsNone(watch.plan(self.db, "a", now, 900))
+        self.assertEqual(watch.plan(self.db, "a", now.replace(hour=4), 900), "explore")
+        self.assertEqual(watch.plan(self.db, "a", now.replace(day=13), 900), "full")
+        uid = "12345678-1234-1234-1234-123456789abc"
+        log = self.folder / "log"
+        log.write_text(json.dumps({"type": "thread.started", "thread_id": uid}))
+        self.assertEqual(watch.get_thread(log), uid)
+        self.assertEqual(watch.command(uid, self.folder, log)[-3:], ["resume", uid, "-"])
+
+    def test_committed_reports_are_consistent(self):
+        evidence.restore(self.db, ROOT / "results/verified.json")
+        evidence.export(self.db, check=True)
+
+    def test_supervisor_requires_actual_evidence_even_if_agent_claims_completion(self):
+        uid = "eae2757c-b716-455f-9764-7aad57ec95ad"
+        args = SimpleNamespace(publish=False, report=False, fresh=False, timeout=60)
+
+        def pretend(argv, **kwargs):
+            from unittest.mock import Mock
+            self.assertIn("--json", argv)
+            kwargs["stdout"].write(json.dumps(dict(type="thread.started", thread_id=uid)).encode())
+            Path(argv[argv.index("--output-last-message")+1]).write_text("COMPLETE")
+            return Mock(returncode=0)
+
+        with patch("watch.state_path", return_value=self.folder), \
+                patch("watch.subprocess.Popen", side_effect=pretend) as popen, patch("builtins.print"):
+            self.assertEqual(watch.turn(self.db, "a"*40, "baseline", args), "blocked")
+            self.assertEqual(watch.turn(self.db, "a"*40, "baseline", args), "blocked")
+            self.assertEqual(popen.call_args.args[0][-3:], ["resume", uid, "-"])
+        self.assertFalse(evidence.records(self.db))

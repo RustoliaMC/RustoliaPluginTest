@@ -1,0 +1,11 @@
+{
+  "id": "block-break.cancel",
+  "title": "Cancel a break and compare listener order, world state and both clients",
+  "driver": "block_break",
+  "mode": "cancel",
+  "members": [
+    "org.bukkit.event.block.BlockBreakEvent",
+    "org.bukkit.event.block.BlockBreakEvent#isCancelled()Z",
+    "org.bukkit.event.block.BlockBreakEvent#setCancelled(Z)V"
+  ]
+}

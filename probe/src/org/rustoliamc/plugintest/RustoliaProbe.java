@@ -1,0 +1,213 @@
+package org.rustoliamc.plugintest;
+
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** Run only in disposable test worlds. The two clients, not this plugin, cause a break. */
+public final class RustoliaProbe extends JavaPlugin implements Listener {
+    private static final int Y = 201;
+    private final AtomicBoolean preparing = new AtomicBoolean();
+    private volatile Trial active;
+
+    private record Trial(String run, String mode, World world, int x, int z) {
+        Block target() {
+            return world.getBlockAt(x, Y, z);
+        }
+
+        boolean ownsChunk() {
+            return Bukkit.isOwnedByCurrentRegion(world, x >> 4, z >> 4);
+        }
+
+        boolean matches(Block block) {
+            return block.getWorld().equals(world) && block.getX() == x
+                && block.getY() == Y && block.getZ() == z;
+        }
+    }
+
+    // Only enum names, validated identifiers, literals, booleans and integers enter the protocol.
+    private void emit(String format, Object... args) {
+        getLogger().info("RPT {" + String.format(Locale.ROOT, format, args) + "}");
+    }
+
+    private void error(String run, String reason) {
+        emit("\"type\":\"error\",\"run\":\"%s\",\"reason\":\"%s\"", run, reason);
+    }
+
+    private void failed(String run, Throwable failure) {
+        error(run, "probe-failure");
+        getLogger().log(java.util.logging.Level.WARNING, "Probe failed for " + run, failure);
+    }
+
+    @Override
+    public void onEnable() {
+        var manager = getServer().getPluginManager();
+        manager.registerEvents(this, this);
+        for (var priority : EventPriority.values()) {
+            manager.registerEvent(BlockBreakEvent.class, this, priority,
+                (listener, event) -> observe((BlockBreakEvent) event, priority.name()), this);
+        }
+        manager.registerEvent(BlockBreakEvent.class, this, EventPriority.HIGH,
+            (listener, event) -> observe((BlockBreakEvent) event, "HIGH_IGNORE"), this, true);
+        emit("\"type\":\"ready\"");
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void joined(PlayerJoinEvent event) {
+        String name = event.getPlayer().getName();
+        if (name.equals("Alice") || name.equals("Bob")) {
+            emit("\"type\":\"join\",\"player\":\"%s\"", name);
+        }
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!(sender instanceof ConsoleCommandSender)) return false;
+        if (args.length < 2 || !args[1].matches("[a-zA-Z0-9_-]{1,64}")) return false;
+        String run = args[1];
+        try {
+            if (args.length == 3 && args[0].equals("prepare")
+                    && (args[2].equals("cancel") || args[2].equals("allow"))) {
+                prepare(run, args[2]);
+            } else if (args.length == 2 && args[0].equals("inspect")) {
+                Trial trial = active;
+                if (trial == null || !run.equals(trial.run)) error(run, "not-prepared");
+                else sample(trial, "inspected", 1);
+            } else {
+                return false;
+            }
+        } catch (RuntimeException | LinkageError e) {
+            failed(run, e);
+        }
+        return true;
+    }
+
+    private void prepare(String run, String mode) {
+        Player alice = Bukkit.getPlayerExact("Alice");
+        Player bob = Bukkit.getPlayerExact("Bob");
+        if (alice == null || bob == null) {
+            error(run, "players-missing");
+            return;
+        }
+        if (!preparing.compareAndSet(false, true)) {
+            error(run, "busy");
+            return;
+        }
+        active = null;
+        onPlayer(alice, () -> platform(run, mode, alice)).thenCompose(trial -> {
+            var a = move(alice, new Location(trial.world, trial.x + 0.5, Y - 1, trial.z + 3.5));
+            var b = move(bob, new Location(trial.world, trial.x + 3.5, Y - 1, trial.z + 0.5));
+            return a.thenCombine(b, (movedA, movedB) -> {
+                if (!movedA || !movedB) throw new IllegalStateException("Teleport rejected");
+                return trial;
+            });
+        }).whenComplete((trial, failure) -> {
+            if (failure == null) active = trial;
+            preparing.set(false);
+            if (failure != null) failed(run, failure);
+            else emit("\"type\":\"prepared\",\"run\":\"%s\",\"mode\":\"%s\","
+                + "\"x\":%d,\"y\":%d,\"z\":%d,\"material\":\"stone\"", run, mode, trial.x, Y, trial.z);
+        });
+    }
+
+    private Trial platform(String run, String mode, Player alice) {
+        Location at = alice.getLocation();
+        // Center the platform inside Alice's loaded chunk, including at negative coordinates.
+        int x = (at.getBlockX() & ~15) + 6;
+        int z = (at.getBlockZ() & ~15) + 6;
+        World world = at.getWorld();
+        Trial trial = new Trial(run, mode, world, x, z);
+        if (!trial.ownsChunk()) throw new IllegalStateException("Fixture outside owning region");
+        for (int i = x - 1; i <= x + 4; i++) {
+            for (int j = z - 1; j <= z + 4; j++) {
+                world.getBlockAt(i, Y - 2, j).setType(Material.STONE, false);
+                for (int y = Y - 1; y <= Y + 1; y++) {
+                    Block b = world.getBlockAt(i, y, j);
+                    if (b.getType() != Material.AIR) b.setType(Material.AIR, false);
+                }
+            }
+        }
+        trial.target().setType(Material.STONE, false);
+        if (trial.target().getType() != Material.STONE) throw new IllegalStateException("Target missing");
+        return trial;
+    }
+
+    private CompletableFuture<Boolean> move(Player player, Location location) {
+        return onPlayer(player, () -> {
+            if (player.getGameMode() != GameMode.CREATIVE) player.setGameMode(GameMode.CREATIVE);
+            if (player.getGameMode() != GameMode.CREATIVE) throw new IllegalStateException("Creative required");
+            return player.teleportAsync(location);
+        }).thenCompose(future -> future);
+    }
+
+    private <T> CompletableFuture<T> onPlayer(Player player, Supplier<T> work) {
+        var result = new CompletableFuture<T>();
+        Runnable retired = () -> result.completeExceptionally(new IllegalStateException("Player retired"));
+        try {
+            var task = player.getScheduler().run(this, ignored -> {
+                try {
+                    result.complete(work.get());
+                } catch (RuntimeException | LinkageError e) {
+                    result.completeExceptionally(e);
+                }
+            }, retired);
+            if (task == null) retired.run();
+        } catch (RuntimeException | LinkageError e) {
+            result.completeExceptionally(e);
+        }
+        return result;
+    }
+
+    private static String material(Block block) {
+        return block.getType().name().toLowerCase(Locale.ROOT);
+    }
+
+    private void observe(BlockBreakEvent event, String priority) {
+        Trial trial = active;
+        if (trial == null) return;
+        try {
+            Block block = event.getBlock();
+            if (!trial.matches(block)) return;
+            if (priority.equals("NORMAL") && trial.mode.equals("cancel")) event.setCancelled(true);
+            String player = event.getPlayer().getName();
+            if (!player.matches("[a-zA-Z0-9_]{1,16}")) player = "invalid";
+            emit("\"type\":\"event\",\"run\":\"%s\",\"priority\":\"%s\",\"player\":\"%s\","
+                + "\"cancelled\":%b,\"owned\":%b,\"material\":\"%s\",\"x\":%d,\"y\":%d,\"z\":%d",
+                trial.run, priority, player, event.isCancelled(), trial.ownsChunk(), material(block),
+                block.getX(), block.getY(), block.getZ());
+            if (priority.equals("MONITOR")) sample(trial, "world", 5);
+        } catch (RuntimeException | LinkageError e) {
+            failed(trial.run, e);
+        }
+    }
+
+    private void sample(Trial trial, String type, long ticks) {
+        Bukkit.getRegionScheduler().runDelayed(this, trial.world, trial.x >> 4, trial.z >> 4, task -> {
+            if (trial != active) return;
+            try {
+                if (!trial.ownsChunk()) throw new IllegalStateException("Read outside owning region");
+                emit("\"type\":\"%s\",\"run\":\"%s\",\"material\":\"%s\"",
+                    type, trial.run, material(trial.target()));
+            } catch (RuntimeException | LinkageError e) {
+                failed(trial.run, e);
+            }
+        }, ticks);
+    }
+}

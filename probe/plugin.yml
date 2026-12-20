@@ -1,0 +1,9 @@
+name: RustoliaProbe
+version: '1.0'
+main: org.rustoliamc.plugintest.RustoliaProbe
+api-version: '26.3'
+folia-supported: true
+commands:
+  rpt:
+    description: Prepare or read a disposable compatibility fixture from the server console
+    usage: 'rpt prepare <run-id> <allow|cancel> or rpt inspect <run-id>'

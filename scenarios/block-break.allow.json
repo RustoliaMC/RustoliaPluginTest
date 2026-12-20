@@ -1,0 +1,11 @@
+{
+  "id": "block-break.allow",
+  "title": "Break stone with two players observing normal event delivery",
+  "driver": "block_break",
+  "mode": "allow",
+  "members": [
+    "org.bukkit.event.block.BlockBreakEvent",
+    "org.bukkit.event.block.BlockBreakEvent#getPlayer()Lorg/bukkit/entity/Player;",
+    "org.bukkit.event.block.BlockBreakEvent#isCancelled()Z"
+  ]
+}

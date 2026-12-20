@@ -1,0 +1,20 @@
+// Resolve the public API directly from the reference tree. No server output or
+// plugin-host implementation JARs belong on the probe's compile classpath.
+gradle.beforeProject { project ->
+    if (project.path == ':canvas-api') {
+        project.pluginManager.withPlugin('java') {
+            def archive = project.tasks.named('jar', Jar)
+            project.tasks.register('exportProbeClasspath') {
+                dependsOn archive
+                doLast {
+                    def api = archive.get().archiveFile.get().asFile
+                    def deps = project.configurations.compileClasspath.files.findAll {
+                        it.isFile() && it.name.endsWith('.jar')
+                    }
+                    def dest = new File(System.getProperty('probe.classpath'))
+                    dest.setText(([api] + deps).collect { it.absolutePath }.join('\n') + '\n', 'UTF-8')
+                }
+            }
+        }
+    }
+}

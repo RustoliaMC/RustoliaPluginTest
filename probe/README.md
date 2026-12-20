@@ -1,0 +1,64 @@
+# RustoliaProbe
+
+This Java 25 plugin runs inside a disposable Minecraft 26.3 test world. It replaces a
+small area of terrain and changes the game modes and positions of two players. Use
+it only in the isolated server pair created by the harness. The same JAR must be
+installed on Canvas and Rustolia.
+
+## Build
+
+The paired server build supplies the reference Canvas API and its compile
+dependencies. To rebuild just the probe from the repository root, set `JAVA_HOME`
+to JDK 25 and run
+
+```sh
+python probe/build.py --classpath-file "$BUILD/api-classpath.txt" --out "$BUILD/Probe.jar"
+```
+
+The classpath file contains one dependency JAR path per line. Relative paths
+resolve from the file's parent directory. Alternatively, pass `--classpath`
+with the platform's normal classpath separator. The builder disables annotation
+processing, checks for common implementation JARs and bundles only the plugin
+classes and descriptor. No server process is launched. Public plugin API use
+must also be reviewed when extending the probe.
+
+## Console and observations
+
+The server console accepts `rpt prepare <run-id> <allow|cancel>` and
+`rpt inspect <run-id>`. Use a fresh ID of 1–64 letters, digits, underscores
+or hyphens for each trial. Run one trial at a time. Wait for the client
+observations and final inspection before preparing the next trial.
+
+The plugin logs one JSON object per observation after the marker `RPT `.
+The runner should treat a timeout, failed preparation or plugin exception as
+an infrastructure or probe error until independently diagnosed.
+
+| Type | Meaning |
+| --- | --- |
+| `ready` | Probe enabled and listeners registered |
+| `join` | A natural join for `player` Alice or Bob |
+| `prepared` | Both teleports completed. Includes `run`, `mode`, `x`, `y`, `z` and `material` |
+| `event` | A listener saw the target break. Includes `run`, `priority`, `player`, `cancelled`, `owned`, `material`, `x`, `y` and `z` |
+| `world` | Target material read five region ticks after MONITOR, tagged by `run` |
+| `inspected` | Target material read on the owning region after an explicit inspect, independent of event delivery |
+| `error` | Failed operation with `run` and `reason`. Full exception details stay in local server logs |
+
+### Block breaking
+
+The player scheduler prepares a platform in Alice's current chunk at Y=199.
+The players stand at Y=200. Alice is three blocks south of the target, Bob
+three blocks east. The target is stone at Y=201. Both clients must see the
+correct position and block before Alice digs. Use the actual `prepared`
+coordinates for each server.
+
+The plugin observes all six Bukkit priorities. At NORMAL, `cancel` calls
+`setCancelled(true)` before recording that listener's observation.
+`allow` leaves the event untouched. A second HIGH listener, labeled
+`HIGH_IGNORE`, registers with `ignoreCancelled=true`. Order within HIGH
+is unspecified. MONITOR is read-only. The explicit inspect also works when
+a listener or the entire event is missing.
+
+Only player input initiates a break. The probe never constructs a synthetic
+event or forces a client-side correction. Compare event delivery, post-action
+world state and both client observations separately. Repeat with a clean
+world for independent confirmation.

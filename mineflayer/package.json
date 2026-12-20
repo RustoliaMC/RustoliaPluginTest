@@ -1,0 +1,24 @@
+{
+  "name": "rustolia-plugin-test-clients",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "data": "node prepare-data.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mineflayer": "https://codeload.github.com/suisarbre/mineflayer/tar.gz/ad4af12611fd55309bb387b2b416212bffb0eddf",
+    "minecraft-protocol": "https://codeload.github.com/suisarbre/node-minecraft-protocol/tar.gz/3473413d32ee09af55aa77579000391be3bb9753",
+    "prismarine-chunk": "https://codeload.github.com/suisarbre/prismarine-chunk/tar.gz/a96fd7050163b5ae3cbce240deab453a03cd3bc2",
+    "prismarine-physics": "https://codeload.github.com/suisarbre/prismarine-physics/tar.gz/e641ceb574e42e8a3cdc8cecbcf2c0d2bf5d729b",
+    "minecraft-data": "3.120.0",
+    "vec3": "0.1.10"
+  },
+  "overrides": {
+    "minecraft-protocol": "$minecraft-protocol",
+    "prismarine-chunk": "$prismarine-chunk",
+    "prismarine-physics": "$prismarine-physics",
+    "minecraft-data": "$minecraft-data"
+  }
+}

@@ -1,0 +1,181 @@
+"""Execute a single explicit two-player trial on pinned Canvas, then Rustolia."""
+
+import argparse
+import json
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic
+import uuid
+
+if __package__:
+    from .build import CANVAS, MINECRAFT, ROOT, probe_sources, sha256
+    from .channel import controlled
+else:
+    from build import CANVAS, MINECRAFT, ROOT, probe_sources, sha256
+    from channel import controlled
+
+EVENT_KEYS = ("priority", "player", "cancelled", "owned", "material")
+
+
+def validate_bundle(bundle):
+    manifest = json.loads((bundle / "manifest.json").read_text())
+    if (manifest["canvas"], manifest["minecraft"]) != (CANVAS, MINECRAFT):
+        raise RuntimeError("wrong Canvas version in bundle")
+    if manifest["probe_sources_sha256"] != probe_sources():
+        raise RuntimeError("probe source changed since provisioning, rebuild the bundle")
+    files = {
+        "api": "signatures.tsv", "probe": "Probe.jar", "canvas_jar": "canvas.jar",
+        "rustolia_bin": "rustolia/rustolia",
+        "host": "rustolia/plugin-host/rustolia-plugin-host.jar",
+        "bridge": "rustolia/plugin-host/librustolia_jvm.so",
+    }
+    for key, rel in files.items():
+        if sha256(bundle / rel) != manifest[key + "_sha256"]:
+            raise RuntimeError(f"bundle artifact changed: {rel}")
+    return manifest
+
+
+def properties(port):
+    return (f"server-ip=127.0.0.1\nserver-port={port}\nonline-mode=false\n"
+            "enforce-secure-profile=false\nenable-rcon=false\nenable-query=false\n"
+            "level-seed=123456789\nlevel-name=world\ngamemode=creative\n"
+            "view-distance=4\nsimulation-distance=4\nspawn-protection=0\n"
+            "max-players=2\ndifficulty=peaceful\n")
+
+
+def marker(line):
+    _, sep, payload = line.partition("RPT {")
+    if not sep:
+        return None
+    item = json.loads("{" + payload)
+    if item["type"] == "error":
+        raise RuntimeError(f"probe error: {item['reason']}")
+    return item
+
+
+def ready(server, side, port):
+    deadline = monotonic() + 360
+    probe = listening = False
+    while not (probe and listening):
+        line = server.receive(deadline)
+        record = marker(line)
+        if record and record["type"] == "ready":
+            probe = True
+        if side == "canvas" and "Done (" in line:
+            listening = True
+        if side == "rustolia" and f"RUSTOLIA READY 127.0.0.1:{port}" in line:
+            listening = True
+
+
+def observe(server, bots, mode, run):
+    """Gather evidence without treating a missing event as proof of success."""
+    server.send(f"rpt prepare {run} {mode}")
+    deadline = monotonic() + 60
+    while True:
+        prepared = marker(server.receive(deadline))
+        if prepared and prepared.get("run") == run and prepared["type"] == "prepared":
+            break
+    target = {key: prepared[key] for key in ("x", "y", "z", "material")}
+    if prepared["mode"] != mode or target["material"] != "stone":
+        raise RuntimeError("unexpected block break fixture")
+    view = bots.request("break", 35, **target)
+    # Require an independently scheduled world read, even if MONITOR never fired.
+    server.send(f"rpt inspect {run}")
+    deadline = monotonic() + 30
+    events = []
+    while True:
+        record = marker(server.receive(deadline))
+        if not record or record.get("run") != run:
+            continue
+        if record["type"] == "event":
+            if any(record[k] != target[k] for k in ("x", "y", "z")):
+                raise RuntimeError("target mismatch in event stream")
+            events.append({key: record[key] for key in EVENT_KEYS})
+        elif record["type"] == "inspected":
+            world = record["material"]
+            break
+    # Both HIGH listeners are at the same priority. Do not reorder distinct
+    # priorities or remove duplicate events, as they are observable differences.
+    for i in range(1, len(events)):
+        if events[i - 1]["priority"] == "HIGH_IGNORE" and events[i]["priority"] == "HIGH":
+            events[i - 1], events[i] = events[i], events[i - 1]
+    return {"events": events, "world": world, "actor": view["actor"], "observer": view["observer"]}
+
+
+def one_side(bundle, work, mode, side):
+    logs = work / side
+    logs.mkdir()
+    with TemporaryDirectory(dir=logs, prefix="server-") as tmp:
+        evidence = trial(bundle, Path(tmp), mode, side)
+    (logs / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    return evidence
+
+
+def trial(bundle, directory, mode, side):
+    if side == "rustolia":
+        shutil.copytree(bundle / side, directory, dirs_exist_ok=True)
+        argv = ["./rustolia", "--accept-eula"]
+    else:
+        shutil.copyfile(bundle / "canvas.jar", directory / "canvas.jar")
+        argv = ["java", "-Xmx2G", "-Dterminal.jline=false", "-Dterminal.ansi=false",
+                "-jar", "canvas.jar", "--nogui"]
+    with socket.socket() as reservation:
+        reservation.bind(("127.0.0.1", 0))
+        port = reservation.getsockname()[1]
+        (directory / "server.properties").write_text(properties(port))
+        (directory / "eula.txt").write_text("eula=true\n")
+        (directory / "plugins").mkdir()
+        shutil.copyfile(bundle / "Probe.jar", directory / "plugins/Probe.jar")
+    with controlled(argv, directory, "server") as server:
+        ready(server, side, port)
+        with controlled(["node", ROOT / "mineflayer/controller.js"], directory, "bots") as bots:
+            bots.request("join", 80, port=port)
+            evidence = observe(server, bots, mode, uuid.uuid4().hex)
+            bots.request("quit", 10)
+            bots.finish(10)
+        server.send("stop")
+        server.finish(90)
+    return evidence
+
+
+def run_pair(bundle: Path, work: Path, mode: str, accept_eula: bool) -> dict:
+    if accept_eula is not True:
+        raise RuntimeError("explicit EULA acceptance required")
+    if mode not in ("allow", "cancel"):
+        raise RuntimeError("expected allow or cancel")
+    if sys.platform != "linux":
+        raise RuntimeError("the packaged runner requires Linux")
+    bundle = bundle.resolve()
+    work = work.resolve()
+    try:
+        if work.is_relative_to(bundle) or work.is_relative_to(ROOT):
+            raise RuntimeError("keep disposable runs outside the bundle and test repository")
+        manifest = validate_bundle(bundle)
+        work.mkdir(mode=0o700, parents=True, exist_ok=False)
+        (work / "run.json").write_text(json.dumps({**manifest, "mode": mode}, indent=2) + "\n")
+        result = {side: one_side(bundle, work, mode, side) for side in ("canvas", "rustolia")}
+        (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+        return result
+    except (OSError, KeyError, ValueError, TypeError, subprocess.SubprocessError) as exc:
+        raise RuntimeError(f"incomplete run at {work}: {exc}") from exc
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bundle", type=Path, required=True)
+    parser.add_argument("--work", type=Path, required=True)
+    parser.add_argument("--mode", choices=["allow", "cancel"], required=True)
+    parser.add_argument("--accept-eula", action="store_true", required=True)
+    args = parser.parse_args()
+    try:
+        print(json.dumps(run_pair(**vars(args))))
+    except RuntimeError as exc:
+        parser.exit(1, f"Inconclusive: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()

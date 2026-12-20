@@ -1,0 +1,90 @@
+'use strict'
+
+const assert = require('node:assert/strict')
+const { EventEmitter } = require('node:events')
+const test = require('node:test')
+const { Vec3 } = require('vec3')
+const { Controller } = require('./controller')
+
+const target = { x: 7, y: 201, z: -9, material: 'stone' }
+const point = new Vec3(target.x, target.y, target.z)
+const request = (action, fields = {}) => JSON.stringify({ id: 1, action, ...fields })
+
+async function fixture (correct, broadcast) {
+  const bots = []
+  const packets = []
+  const controller = new Controller(options => {
+    const index = bots.length
+    const bot = new EventEmitter()
+    bots.push(bot)
+    bot.options = options
+    bot.end = () => { bot.ended = true }
+    bot.game = { gameMode: 'creative' }
+    bot.entity = { position: index ? point.offset(3.5, -1, 0.5) : point.offset(0.5, -1, 3.5) }
+    bot.block = 'stone'
+    bot.blockAt = pos => pos.equals(point) && { name: bot.block }
+    bot.lookAt = () => {}
+    bot.canDigBlock = block => block.name === 'stone'
+    bot._nextSequence = () => 9
+    bot._updateBlockState = (pos, state) => {
+      assert.ok(pos.equals(point))
+      assert.equal(state, 0)
+      bot.block = 'air'
+    }
+    bot.swingArm = () => {}
+    bot._client = new EventEmitter()
+    bot._client.write = (name, packet) => {
+      packets.push({ name, packet })
+      queueMicrotask(() => {
+        if (correct) bots[0].block = 'stone'
+        if (broadcast) bots[1].block = 'air'
+        bot._client.emit('acknowledge_player_digging', { sequenceId: 9 })
+      })
+    }
+    queueMicrotask(() => bot.emit('spawn'))
+    return bot
+  }, async () => {})
+  const result = await controller.request(request('join', { port: 25565 }))
+  assert.deepEqual(result, { id: 1, ok: true, result: { players: ['Alice', 'Bob'] } })
+  for (const bot of bots) {
+    assert.equal(bot.options.host, '127.0.0.1')
+    assert.equal(bot.options.auth, 'offline')
+    assert.equal(bot.options.version, '26.3')
+  }
+  return { controller, bots, packets }
+}
+
+for (const [label, correct, broadcast, actor, observer] of [
+  ['allow', false, true, 'air', 'air'],
+  ['cancel', true, false, 'stone', 'stone'],
+  ['missing correction', false, false, 'air', 'stone'],
+  ['observer desync', true, true, 'stone', 'air']
+]) {
+  test(label + ' uses independent client replicas', async () => {
+    const { controller, bots, packets } = await fixture(correct, broadcast)
+    const response = await controller.request(request('break', target))
+    assert.deepEqual(response, { id: 1, ok: true, result: { actor, observer } })
+    assert.deepEqual(packets, [{
+      name: 'block_dig', packet: { status: 0, face: 3, location: point, sequence: 9 }
+    }])
+    assert.equal(bots[0]._client.listenerCount('acknowledge_player_digging'), 0)
+    await controller.request(request('quit'))
+    assert.ok(bots.every(bot => bot.ended))
+  })
+}
+
+test('invalid or disconnected client does not produce evidence', async () => {
+  const { controller, bots, packets } = await fixture(false, false)
+  assert.equal((await controller.request('bad')).ok, false)
+  assert.equal((await controller.request(request('break', {}))).ok, false)
+  bots[1].emit('end', 'disconnect')
+  const response = await controller.request(request('break', target))
+  assert.equal(response.ok, false)
+  assert.match(response.error, /Bob end/)
+  assert.equal(packets.length, 0)
+})
+
+test('reject invalid ports before creating clients', async () => {
+  const controller = new Controller(() => { throw new Error('unexpected client') })
+  assert.match((await controller.request(request('join', { port: 0 }))).error, /port/)
+})
