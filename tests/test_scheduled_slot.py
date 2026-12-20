@@ -26,6 +26,17 @@ class ScheduledSlot(unittest.TestCase):
         ref = timing.summarize(rows, True)
         self.assertEqual(ref, timing.expected(True))
         self.assertEqual(timing.validate(dict(canvas=ref, rustolia=ref), "empty"), "match")
+        missing = deepcopy(rows)
+        for row, _ in missing:
+            row["before_hand"] = "null"
+        missing[0][0]["first_hand"] = "null"
+        side = timing.summarize(missing, True)
+        self.assertEqual(side, dict(ref, event_hand="null", first_hand="mixed"))
+        self.assertEqual(timing.validate(dict(canvas=ref, rustolia=side), "empty"), "difference")
+        with self.assertRaisesRegex(ValueError, "control"):
+            timing.validate(dict(canvas=side, rustolia=ref), "empty")
+        with self.assertRaisesRegex(ValueError, "Invalid"):
+            timing.validate(dict(canvas=ref, rustolia=dict(ref, actor="null")), "empty")
         rows[1][0]["first"] = 1
         actual = timing.summarize(rows, True)
         self.assertEqual(actual, dict(ref, first_slot="mixed"))

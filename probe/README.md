@@ -108,6 +108,8 @@ For `scheduled_empty`, cycle slots 0, 1 and 2 with no stacks. Check the
 slot index independently of equipment. Both clients should see an empty
 hand throughout. The first selection follows the same settling delay as
 the potion cases. Subsequent samples use 237 ms to vary tick alignment.
+Record a Java null main hand separately from an AIR stack. Mixed hand
+samples for empty slots mean some reads returned each of these values.
 
 The `xp_*` cases compare grants, levels, progress, lifetime totals, point
 conversion and client-only displays. Each fresh player starts at zero.

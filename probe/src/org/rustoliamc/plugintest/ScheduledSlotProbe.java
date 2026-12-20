@@ -53,9 +53,10 @@ final class ScheduledSlotProbe implements Listener {
 
     private static Sample read(Player player) {
         var inventory = player.getInventory();
-        return new Sample(inventory.getHeldItemSlot(),
-            inventory.getItemInMainHand().getType().name().toLowerCase(Locale.ROOT),
-            Bukkit.isOwnedByCurrentRegion(player));
+        int slot = inventory.getHeldItemSlot();
+        ItemStack stack = inventory.getItemInMainHand();
+        String hand = stack == null ? "null" : stack.getType().name().toLowerCase(Locale.ROOT);
+        return new Sample(slot, hand, Bukkit.isOwnedByCurrentRegion(player));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

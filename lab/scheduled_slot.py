@@ -32,14 +32,16 @@ def summarize(samples, empty=False):
         cycle = 3 if empty else 2
         target, prior = index % cycle, (index - 1) % cycle
 
-        def hand(item):
+        def hand(item, java=False):
             if empty:
+                if java and item == "null":
+                    return "null"
                 return "air" if item == "air" else "unexpected"
             return _category(item, ITEMS[prior], ITEMS[target])
 
         for field, name in (("before", "event"), ("first", "first"), ("second", "second")):
             groups[name + "_slot"].append(_category(row[field], prior, target))
-            groups[name + "_hand"].append(hand(row[field + "_hand"]))
+            groups[name + "_hand"].append(hand(row[field + "_hand"], java=True))
         for key in ("actor", "observer"):
             groups[key].append(hand(view[key]))
     return dict(selections=SAMPLES, **{key: _summary(values) for key, values in groups.items()})
@@ -58,6 +60,9 @@ def validate(observations, mode):
     ref = expected(mode == "empty")
     allowed = {key: (("air", "unexpected") if value == "air" else CATEGORIES)
                for key, value in ref.items() if key != "selections"}
+    if mode == "empty":
+        for key in ("event_hand", "first_hand", "second_hand"):
+            allowed[key] = ("air", "null", "mixed", "unexpected")
     for side in observations.values():
         if (not isinstance(side, dict) or side.keys() != ref.keys()
                 or type(side["selections"]) is not int or side["selections"] != SAMPLES
@@ -85,5 +90,5 @@ def report_fields(record):
                     "2. Cycle those slots with Mineflayer. In PlayerItemHeldEvent at MONITOR read the slot and hand.",
                     "3. Read both again in EntityScheduler.run and a second task scheduled by the first.",
                     f"4. Wait for both tasks and both clients before the next input. Check {SAMPLES} transitions.",
-                    "5. Mixed means some readings returned the previous value and others the requested value."
+                    "5. Mixed means both the previous and requested value, or both AIR and null for an empty hand."
                 ]))
