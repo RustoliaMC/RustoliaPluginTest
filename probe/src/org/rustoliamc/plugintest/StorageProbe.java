@@ -1,0 +1,187 @@
+package org.rustoliamc.plugintest;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.StringJoiner;
+import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerItemHeldEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+
+/** Inspect every storage slot and the offhand before and after a single inventory operation. */
+final class StorageProbe implements Listener {
+    private static final Set<String> MODES = Set.of("storage_merge", "storage_full", "storage_remove",
+        "storage_any", "storage_exact", "storage_material", "storage_slot", "storage_clear", "storage_lookup",
+        "storage_assign", "storage_limit", "storage_invalid", "storage_contents");
+    private record Session(Player actor, String run, String mode, AtomicBoolean selected) {}
+    private final RustoliaProbe plugin;
+    private volatile Session active;
+
+    StorageProbe(RustoliaProbe plugin) {
+        this.plugin = plugin;
+    }
+
+    static boolean supports(String mode) {
+        return MODES.contains(mode);
+    }
+
+    void reset() {
+        active = null;
+    }
+
+    private static ItemStack diamond(int n) {
+        return ItemStack.of(Material.DIAMOND, n);
+    }
+
+    private static ItemStack stick(int n) {
+        return ItemStack.of(Material.STICK, n);
+    }
+
+    void prepare(Player actor, String run, String mode) {
+        var inv = actor.getInventory();
+        if (inv.getHeldItemSlot() != 0) throw new IllegalStateException("Expected starting slot zero");
+        for (int i = 0; i < 36; ++i) {
+            if (inv.getItem(i) != null) throw new IllegalStateException("Expected empty storage");
+        }
+        if (mode.equals("storage_full")) {
+            for (int i = 0; i < 36; ++i) inv.setItem(i, i == 1 ? diamond(61) : stick(64));
+        } else if (mode.equals("storage_merge")) {
+            inv.setItem(1, diamond(61));
+            inv.setItem(2, stick(62));
+        } else {
+            inv.setItem(1, diamond(3));
+            inv.setItem(2, stick(2));
+            inv.setItem(5, diamond(2));
+            inv.setItem(8, diamond(3));
+        }
+        inv.setItemInOffHand(diamond(4));
+        active = new Session(actor, run, mode, new AtomicBoolean());
+    }
+
+    private static String item(ItemStack stack) {
+        if (stack == null) return "null";
+        if (stack.getType() == Material.AIR) return "air";
+        if (stack.getType() == Material.STICK) return "stick x" + stack.getAmount();
+        if (stack.getType() == Material.DIAMOND) return "diamond x" + stack.getAmount();
+        return "other";
+    }
+
+    private static String entries(Map<Integer, ? extends ItemStack> map) {
+        var result = new StringJoiner(",", "{", "}");
+        new TreeMap<>(map).forEach((slot, stack) -> result.add("\"" + slot + "\":\"" + item(stack) + "\""));
+        return result.toString();
+    }
+
+    private static String state(PlayerInventory inv) {
+        var contents = new TreeMap<Integer, ItemStack>();
+        for (int i = 0; i < 36; ++i) {
+            var stack = inv.getItem(i);
+            if (stack != null) contents.put(i, stack);
+        }
+        return "{\"storage\":" + entries(contents) + ",\"off\":\"" + item(inv.getItemInOffHand()) + "\"}";
+    }
+
+    private static String query(PlayerInventory inv) {
+        return "{\"first\":" + inv.first(Material.DIAMOND) + ",\"first_exact\":" + inv.first(diamond(2))
+            + ",\"empty\":" + inv.firstEmpty() + ",\"missing\":" + inv.first(diamond(7))
+            + ",\"all\":" + entries(inv.all(Material.DIAMOND)) + ",\"exact\":" + entries(inv.all(diamond(3)))
+            + ",\"eight\":" + inv.contains(Material.DIAMOND, 8) + ",\"nine\":" + inv.contains(Material.DIAMOND, 9)
+            + ",\"pair\":" + inv.contains(diamond(3), 2) + ",\"triple\":" + inv.contains(diamond(3), 3)
+            + ",\"total\":" + inv.containsAtLeast(diamond(3), 8)
+            + ",\"short\":" + inv.containsAtLeast(diamond(3), 9) + "}";
+    }
+
+    private static String apply(PlayerInventory inv, String mode) {
+        try {
+            return switch (mode) {
+                case "storage_merge", "storage_full" -> entries(inv.addItem(diamond(5), stick(2)));
+                case "storage_remove" -> entries(inv.removeItem(diamond(10), stick(1)));
+                case "storage_any" -> entries(inv.removeItemAnySlot(diamond(10), stick(1)));
+                case "storage_lookup" -> query(inv);
+                case "storage_assign" -> {
+                    inv.setStorageContents(new ItemStack[] {null, stick(5), diamond(1)});
+                    yield "\"void\"";
+                }
+                case "storage_limit" -> {
+                    var items = new ItemStack[37];
+                    items[1] = stick(5);
+                    items[36] = diamond(1);
+                    inv.setStorageContents(items);
+                    yield "\"void\"";
+                }
+                case "storage_invalid" -> entries(inv.addItem(stick(2), null));
+                case "storage_contents" -> {
+                    var items = inv.getStorageContents();
+                    var occupied = new TreeMap<Integer, ItemStack>();
+                    for (int i = 0; i < items.length; i++) {
+                        if (items[i] != null) occupied.put(i, items[i]);
+                    }
+                    yield "{\"length\":" + items.length + ",\"occupied\":" + entries(occupied) + "}";
+                }
+                case "storage_exact" -> { inv.remove(diamond(3)); yield "\"void\""; }
+                case "storage_material" -> { inv.remove(Material.DIAMOND); yield "\"void\""; }
+                case "storage_slot" -> { inv.clear(1); yield "\"void\""; }
+                case "storage_clear" -> { inv.clear(); yield "\"void\""; }
+                default -> throw new IllegalStateException("Unknown inventory operation");
+            };
+        } catch (UnsupportedOperationException unsupported) {
+            return "\"unsupported\"";
+        } catch (IllegalArgumentException invalid) {
+            return "\"invalid\"";
+        } catch (NullPointerException unexpectedNull) {
+            if (!mode.equals("storage_invalid")) throw unexpectedNull;
+            return "\"null_pointer\"";
+        } catch (IndexOutOfBoundsException bounds) {
+            if (!mode.equals("storage_limit")) throw bounds;
+            return "\"bounds\"";
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void select(PlayerItemHeldEvent event) {
+        var s = active;
+        if (s == null || !s.actor.getUniqueId().equals(event.getPlayer().getUniqueId())) return;
+        if (event.isCancelled() || event.getPreviousSlot() != 0 || event.getNewSlot() != 1
+                || !s.selected.compareAndSet(false, true)) {
+            plugin.failed(s.run, new IllegalStateException("Unexpected inventory input"));
+            return;
+        }
+        plugin.onPlayer(s.actor, () -> Bukkit.isOwnedByCurrentRegion(s.actor)).thenCompose(owned ->
+            plugin.onPlayer(s.actor, () -> {
+                var inv = s.actor.getInventory();
+                if (!owned || !Bukkit.isOwnedByCurrentRegion(s.actor) || inv.getHeldItemSlot() != 1) {
+                    throw new IllegalStateException("Unexpected player region or selection");
+                }
+                String before = state(inv);
+                String result = apply(inv, s.mode);
+                plugin.emit("\"type\":\"storage_action\",\"run\":\"%s\",\"before\":%s,\"result\":%s,\"after\":%s",
+                    s.run, before, result, state(inv));
+                return true;
+            })
+        ).whenComplete((ignored, failure) -> {
+            if (failure != null) plugin.failed(s.run, failure);
+        });
+    }
+
+    void inspect(String run) {
+        var s = active;
+        if (s == null || !s.run.equals(run) || !s.selected.get()) throw new IllegalStateException("No inventory action");
+        plugin.onPlayer(s.actor, () -> {
+            var inv = s.actor.getInventory();
+            if (!Bukkit.isOwnedByCurrentRegion(s.actor) || inv.getHeldItemSlot() != 1) {
+                throw new IllegalStateException("Lost player region or selection");
+            }
+            plugin.emit("\"type\":\"storage_inspected\",\"run\":\"%s\",\"state\":%s", run, state(inv));
+            return true;
+        }).whenComplete((ignored, failure) -> {
+            if (failure != null) plugin.failed(run, failure);
+        });
+    }
+}

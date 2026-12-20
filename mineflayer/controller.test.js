@@ -215,6 +215,30 @@ test('permission messages check both recipients and retain no unrelated text', a
   assert.equal((await controller.request(request('permission', { ...target, step: 0 }))).ok, false)
 })
 
+test('storage maps the hotbar and checks the observer equipment independently', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  for (const bot of [actor, observer]) bot.entity.onGround = true
+  actor.entity.id = 7
+  actor.quickBarSlot = 0
+  actor.QUICK_BAR_START = 36
+  const item = (name, count) => ({ name, count })
+  actor.inventory = { slots: { 37: item('diamond', 3), 9: item('stick', 1), 45: item('diamond', 4) } }
+  actor.heldItem = null
+  observer.entities = { 7: { equipment: [null, item('diamond', 4)] } }
+  actor.setQuickBarSlot = slot => {
+    actor.quickBarSlot = slot
+    actor.inventory.slots[37] = actor.heldItem = item('diamond', 2)
+    observer.entities[7].equipment[0] = item('diamond', 3)
+  }
+  const before = { storage: { 1: 'diamond x3', 9: 'stick x1' }, off: 'diamond x4' }
+  const reply = await controller.request(request('storage', { ...target, before }))
+  assert.deepEqual(reply.result, {
+    actor: { storage: { 1: 'diamond x2', 9: 'stick x1' }, off: 'diamond x4' },
+    actor_hand: 'diamond x2', observer: 'diamond x3', observer_off: 'diamond x4'
+  })
+  assert.equal((await controller.request(request('storage', target))).ok, false)
+})
+
 test('empty slot reads include a change from one to two without equipment', async () => {
   const { controller, bots: [actor, observer] } = await fixture(false, false)
   for (const bot of [actor, observer]) bot.entity.onGround = true

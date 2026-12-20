@@ -108,6 +108,15 @@ queries, the backing attachment, effective entries, callbacks and a
 direct yes or no message to Alice. Bob must receive neither the node
 nor the message. Repeat each Java read once both clients have settled.
 
+The `storage_*` cases compare all 36 general storage slots and the
+offhand before and after an inventory operation. Use a second player to
+observe both equipped stacks independently. Partial and full inventories
+exercise addItem and its returned leftovers. Separate removeItem and
+removeItemAnySlot runs distinguish the offhand from general storage.
+The lookup case compares exact stacks with aggregate counts. Also check
+short and oversized storage arrays, a null addItem entry and the indices
+returned by getStorageContents.
+
 For `empty_hands`, select slot one from slot zero once. Compare the
 indexed slot, both direct hand accessors and the corresponding equipment
 slots on PlayerInventory and EntityEquipment. Read during the event and

@@ -426,6 +426,61 @@ class Controller {
     }
   }
 
+  async storage ({ x, y, z, material, before }) {
+    if (this.bots.length !== 2 || ![x, y, z].every(Number.isSafeInteger) || material !== 'stone' ||
+        !before || !before.storage || before.off !== 'diamond x4') throw new Error('Invalid storage fixture')
+    const [actor, observer] = this.bots
+    const target = new Vec3(x, y, z)
+    const remote = () => observer.entities[actor.entity.id]
+    const describe = item => {
+      if (!item) return 'air'
+      if (!['stick', 'diamond'].includes(item.name)) return 'other'
+      if (!Number.isSafeInteger(item.count)) throw new Error('Invalid storage count')
+      return item.name + ' x' + item.count
+    }
+    const contents = () => {
+      const storage = {}
+      for (let i = 0; i < 36; i++) {
+        const item = actor.inventory.slots[i < 9 ? actor.QUICK_BAR_START + i : i]
+        if (item) storage[i] = describe(item)
+      }
+      return { storage, off: describe(actor.inventory.slots[45]) }
+    }
+    const read = () => {
+      const entity = remote()
+      if (!entity) throw new Error('Observer lost the actor')
+      return {
+        actor: contents(), actor_hand: describe(actor.heldItem),
+        observer: describe(entity.equipment[0]), observer_off: describe(entity.equipment[1])
+      }
+    }
+    const ready = () => {
+      if (actor.quickBarSlot !== 0 || !remote()?.equipment) return false
+      const view = read()
+      const initial = before.storage[0] ?? 'air'
+      return JSON.stringify(view.actor.storage) === JSON.stringify(before.storage) &&
+        view.actor.off === before.off && view.observer_off === before.off &&
+        view.actor_hand === initial && view.observer === initial
+    }
+    await this.waitUntil(() => this.bots.every(bot => bot.entity.onGround && bot.blockAt(target)?.name === material) &&
+      actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.08 &&
+      observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.08 && ready(),
+    15000, 'Initial storage or player positions did not synchronize')
+    await this.sleep(500)
+    this.check()
+    if (!ready()) throw new Error('Starting contents changed')
+    actor.setQuickBarSlot(1)
+    await this.sleep(1050)
+    this.check()
+    const view = read()
+    await this.sleep(350)
+    this.check()
+    if (actor.quickBarSlot !== 1 || JSON.stringify(view) !== JSON.stringify(read())) {
+      throw new Error('Player storage did not settle')
+    }
+    return view
+  }
+
   async potion ({ x, y, z, material, step, speed = false }) {
     if (this.bots.length !== 2 || typeof speed !== 'boolean' || ![1, 2].includes(step) ||
         ![x, y, z].every(Number.isSafeInteger) ||
@@ -924,6 +979,7 @@ class Controller {
         case 'sneak': result = await this.sneak(message); break
         case 'sprint': result = await this.sprint(message); break
         case 'potion': result = await this.potion(message); break
+        case 'storage': result = await this.storage(message); break
         case 'permission': result = await this.permission(message); break
         case 'visibility': result = await this.visibility(message); break
           case 'ender-place': result = await this.placeChest(message, 'ender_chest'); break
