@@ -1026,7 +1026,7 @@
         }
       },
       "outcome": "difference",
-      "pr": null,
+      "pr": 3,
       "probe": "6111c55b8ef9ddba7cbc74b4a831e9cb13c7b04615e9ec7ff47f5db77ab06069",
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
