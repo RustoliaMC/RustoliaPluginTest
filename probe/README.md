@@ -137,6 +137,11 @@ try a stack or null through the player or the view. Read both again
 immediately and in a later task. Check both clients' cursors and hands.
 The null inputs here start with empty cursors.
 
+The `quantity.*` cases compare copies with the source stack and change
+the count on each nonempty copy to catch shared state. For in-place
+changes, check the returned object, the original and limits from both
+ends of the valid count range. No items are inserted into the inventory.
+
 The `stack.*` cases construct detached items after a Survival player
 changes hotbar slots. Check factory methods and constructors, including
 invalid inputs. Record the type, count, maximum size and emptiness of

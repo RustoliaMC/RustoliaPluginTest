@@ -37,7 +37,7 @@ final class StorageProbe implements Listener {
         return MODES.contains(mode) || WRITES.contains(mode) || InventoryInfo.supports(mode)
             || ArmorProbe.supports(mode) || ExtraProbe.supports(mode) || HandEquipment.supports(mode)
             || DropChances.supports(mode) || PersonalView.supports(mode) || ViewWrite.supports(mode)
-            || CursorProbe.supports(mode) || StackProbe.supports(mode);
+            || CursorProbe.supports(mode) || StackProbe.supports(mode) || StackQuantity.supports(mode);
     }
 
     void reset() {
@@ -92,7 +92,7 @@ final class StorageProbe implements Listener {
     private static GameMode requiredMode(String mode) {
         if (mode.equals("personal_creative")) return GameMode.CREATIVE;
         if (PersonalView.supports(mode) || ViewWrite.supports(mode) || CursorProbe.supports(mode)
-                || StackProbe.supports(mode)) {
+                || StackProbe.supports(mode) || StackQuantity.supports(mode)) {
             return GameMode.SURVIVAL;
         }
         return null;
@@ -299,6 +299,7 @@ final class StorageProbe implements Listener {
                 else if (ViewWrite.supports(s.mode)) result = ViewWrite.apply(s.actor, s.mode);
                 else if (CursorProbe.supports(s.mode)) result = CursorProbe.apply(s.actor, s.mode);
                 else if (StackProbe.supports(s.mode)) result = StackProbe.create(s.mode);
+                else if (StackQuantity.supports(s.mode)) result = StackQuantity.apply(s.mode);
                 else if (InventoryInfo.supports(s.mode)) result = InventoryInfo.observe(s.actor, inv, s.mode, true);
                 else result = apply(s.actor, inv, s.mode);
                 plugin.emit("\"type\":\"storage_action\",\"run\":\"%s\",\"before\":%s,\"result\":%s,\"after\":%s",

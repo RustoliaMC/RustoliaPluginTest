@@ -73,9 +73,13 @@ CURSOR_MODES = ("cursor_read", "cursor_player", "cursor_view", "cursor_emptyplay
 STACK_MODES = ("stack_single", "stack_count", "stack_snowball", "stack_sword", "stack_over", "stack_empty",
                "stack_zero", "stack_negative", "stack_water", "stack_legacy", "stack_amount", "stack_air",
                "stack_noitems", "stack_copyofnull", "stack_nullmaterial")
+QUANTITY_MODES = ("quantity_clone", "quantity_copy", "quantity_single", "quantity_three", "quantity_same",
+                  "quantity_more", "quantity_nothing", "quantity_type", "quantity_typematch", "quantity_air",
+                  "quantity_add", "quantity_increase", "quantity_limit", "quantity_full", "quantity_sword",
+                  "quantity_subtract", "quantity_decrease", "quantity_last", "quantity_under")
 SEEDED_MODES = (*HAND_MODES, *CHANCE_MODES, *PERSONAL_MODES, *CURSOR_MODES)
 READBACK_MODES = (*INFO_MODES, *ARMOR_MODES, *EXTRA_MODES, *SEEDED_MODES)
-SINGLE_ACTION_MODES = (*VIEW_WRITE_MODES, *STACK_MODES)
+SINGLE_ACTION_MODES = (*VIEW_WRITE_MODES, *STACK_MODES, *QUANTITY_MODES)
 INVENTORY_MODES = (*STORAGE_MODES, *INDEX_WRITE_MODES, *READBACK_MODES, *SINGLE_ACTION_MODES)
 PERMISSION_MODES = ("perm_grant", "perm_deny", "perm_string", "perm_object", "perm_stacked", "perm_duplicate")
 VISIBILITY_MODES = ("vis_player", "vis_entity", "vis_repeat", "vis_tab", "vis_hidden")

@@ -7,14 +7,15 @@ import uuid
 from . import (armor, block_break, block_place, block_write, chest, disconnect, ender_chest, experience, game_mode, heights, held_slot,
                interact, inventory_click, inventory_info, inventory_transfer, item_data, mending, place_snapshot, player_command,
                empty_hand, permission, player_drop, player_storage, potion, scheduled_slot, sneak, sprint,
-               chance, cursor, extra, hands, hotbar, personal, stack, storage_write, swap_hands, teleport, viewwrite,
-               visibility, window_close)
+               chance, cursor, extra, hands, hotbar, personal, quantity, stack, storage_write, swap_hands,
+               teleport, viewwrite, visibility, window_close)
 from .storage import BASE, ROOT, now, save, sha, state_path
 
 DRIVERS = {"block_break": block_break, "block_place": block_place, "held_slot": held_slot,
            "item_data": item_data, "place_snapshot": place_snapshot, "sneak": sneak, "swap_hands": swap_hands,
            "heights": heights, "ender_chest": ender_chest, "block_write": block_write, "chest": chest,
-           "chance": chance, "personal": personal, "viewwrite": viewwrite, "cursor": cursor, "stack": stack,
+           "chance": chance, "personal": personal, "viewwrite": viewwrite, "cursor": cursor,
+           "stack": stack, "quantity": quantity,
            "window_close": window_close, "armor": armor, "hotbar": hotbar, "extra": extra, "hands": hands,
            "disconnect": disconnect, "player_drop": player_drop, "game_mode": game_mode, "interact": interact,
            "player_command": player_command, "inventory_click": inventory_click, "inventory_transfer": inventory_transfer,
