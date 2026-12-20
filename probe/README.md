@@ -120,6 +120,10 @@ hand throughout. The first selection follows the same settling delay as
 the potion cases. Subsequent samples use 237 ms to vary tick alignment.
 Record a Java null main hand separately from an AIR stack. Mixed hand
 samples for empty slots mean some reads returned each of these values.
+For `scheduled_index`, check the slot number over 480 independent
+changes without reading Java hand stacks. The delay before sampling the
+clients varies between 111 and 157 ms. Wait for both Java tasks on
+every selection, even if they take longer than the client delay.
 
 The `xp_*` cases compare grants, levels, progress, lifetime totals, point
 conversion and client-only displays. Each fresh player starts at zero.

@@ -189,9 +189,11 @@ class Controller {
     }
   }
 
-  async alternateSlot ({ x, y, z, material, slot, first, empty = false }) {
+  async alternateSlot ({ x, y, z, material, slot, first, empty = false, sample = 0 }) {
     const cycle = empty ? 3 : 2
     if (this.bots.length !== 2 || typeof empty !== 'boolean' || typeof first !== 'boolean' ||
+        !Number.isSafeInteger(sample) || sample < 0 || sample > 480 ||
+        (sample > 0 && (!empty || sample % 3 !== slot || first !== (sample === 1))) ||
         !Number.isSafeInteger(slot) || slot < 0 || slot >= cycle ||
         ![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid selection fixture')
     const [actor, observer] = this.bots
@@ -212,7 +214,9 @@ class Controller {
     this.check()
     if (actor.quickBarSlot !== (slot + cycle - 1) % cycle) throw new Error('Unexpected selection before input')
     actor.setQuickBarSlot(slot)
-    await this.sleep(empty ? 237 : 250)
+    // Vary the delay for the longer index check. Python also waits for both tasks.
+    const normalDelay = empty ? 237 : 250
+    await this.sleep(sample ? 111 + (sample * 13) % 47 : normalDelay)
     this.check()
     if (!remote() || actor.quickBarSlot !== slot) throw new Error('Lost player or input')
     return { actor: actor.heldItem?.name ?? 'air', observer: remote().heldItem?.name ?? 'air' }

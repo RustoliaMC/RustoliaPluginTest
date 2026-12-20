@@ -209,6 +209,15 @@ test('empty slot reads include a change from one to two without equipment', asyn
     const response = await controller.request(request('alternate-slot', { ...target, slot, first: slot === 1, empty: true }))
     assert.deepEqual(response.result, { actor: 'air', observer: 'air' })
   }
+  const delays = []
+  controller.sleep = async delay => { delays.push(delay) }
+  for (const sample of [1, 2, 3]) {
+    const input = { ...target, slot: sample % 3, sample, first: sample === 1, empty: true }
+    assert.equal((await controller.request(request('alternate-slot', input))).ok, true)
+  }
+  assert.deepEqual(delays, [350, 124, 137, 150])
+  const invalid = { ...target, slot: 1, sample: 2, first: true, empty: true }
+  assert.equal((await controller.request(request('alternate-slot', invalid))).ok, false)
 })
 
 test('alternating slots compare the held item on each client', async () => {

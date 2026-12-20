@@ -18,6 +18,29 @@ def samples():
 
 
 class ScheduledSlot(unittest.TestCase):
+    def test_long_slot_index_check_does_not_read_hands(self):
+        rows = []
+        for n in range(1, timing.INDEX_SAMPLES + 1):
+            rows.append((dict(number=n, before=(n - 1) % 3, before_hand="unread", first=n % 3,
+                              first_hand="unread", second=n % 3, second_hand="unread", owned=True),
+                         dict(actor="air", observer="air")))
+        ref = timing.summarize(rows, True, True)
+        self.assertNotIn("event_hand", ref)
+        self.assertEqual(timing.validate(dict(canvas=ref, rustolia=ref), "index"), "match")
+        rows[51][0]["first"] = rows[51][0]["before"]
+        side = timing.summarize(rows, True, True)
+        self.assertEqual(side, dict(ref, first_slot="mixed"))
+        pair = dict(canvas=ref, rustolia=side)
+        self.assertEqual(timing.validate(pair, "index"), "difference")
+        self.assertIn("first_slot", timing.report_fields(dict(observations=pair, mode="index"))["rows"])
+        with self.assertRaisesRegex(ValueError, "control"):
+            timing.validate(dict(canvas=side, rustolia=ref), "index")
+        with self.assertRaisesRegex(ValueError, "Invalid"):
+            timing.validate(dict(canvas=ref, rustolia=dict(ref, first_hand="null")), "index")
+        rows[0][0]["before_hand"] = "air"
+        with self.assertRaisesRegex(ValueError, "Unexpected hand"):
+            timing.summarize(rows, True, True)
+
     def test_empty_slots_still_change_index(self):
         rows = []
         for n in range(1, timing.SAMPLES + 1):

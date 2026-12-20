@@ -13,7 +13,7 @@ import org.bukkit.inventory.ItemStack;
 
 /** No further input until both tasks have reported and the two clients have been sampled. */
 final class ScheduledSlotProbe implements Listener {
-    private record Session(Player actor, String run, AtomicInteger sequence, int cycle) {}
+    private record Session(Player actor, String run, AtomicInteger sequence, int cycle, boolean indexOnly) {}
     private record Sample(int slot, String hand, boolean owned) {}
     private final RustoliaProbe plugin;
     private volatile Session active;
@@ -23,7 +23,7 @@ final class ScheduledSlotProbe implements Listener {
     }
 
     static boolean supports(String mode) {
-        return mode.equals("scheduled_slot") || mode.equals("scheduled_empty");
+        return mode.equals("scheduled_slot") || mode.equals("scheduled_empty") || mode.equals("scheduled_index");
     }
 
     void reset() {
@@ -33,14 +33,14 @@ final class ScheduledSlotProbe implements Listener {
     void prepare(Player actor, String run, String mode) {
         var inventory = actor.getInventory();
         if (inventory.getHeldItemSlot() != 0) throw new IllegalStateException("Expected initial slot zero");
-        if (mode.equals("scheduled_empty")) {
+        if (mode.equals("scheduled_empty") || mode.equals("scheduled_index")) {
             for (int i = 0; i < 3; ++i) {
                 var stack = inventory.getItem(i);
                 if (stack != null && stack.getType() != Material.AIR) {
                     throw new IllegalStateException("Expected empty hotbar");
                 }
             }
-            active = new Session(actor, run, new AtomicInteger(), 3);
+            active = new Session(actor, run, new AtomicInteger(), 3, mode.equals("scheduled_index"));
             return;
         }
         inventory.setItem(0, ItemStack.of(Material.STICK));
@@ -48,12 +48,14 @@ final class ScheduledSlotProbe implements Listener {
         if (inventory.getItemInMainHand().getType() != Material.STICK) {
             throw new IllegalStateException("Expected initial stick in hand");
         }
-        active = new Session(actor, run, new AtomicInteger(), 2);
+        active = new Session(actor, run, new AtomicInteger(), 2, false);
     }
 
-    private static Sample read(Player player) {
+    private static Sample read(Session s) {
+        var player = s.actor;
         var inventory = player.getInventory();
         int slot = inventory.getHeldItemSlot();
+        if (s.indexOnly) return new Sample(slot, "unread", Bukkit.isOwnedByCurrentRegion(player));
         ItemStack stack = inventory.getItemInMainHand();
         String hand = stack == null ? "null" : stack.getType().name().toLowerCase(Locale.ROOT);
         return new Sample(slot, hand, Bukkit.isOwnedByCurrentRegion(player));
@@ -70,10 +72,10 @@ final class ScheduledSlotProbe implements Listener {
             plugin.failed(s.run, new IllegalStateException("Unexpected hotbar transition"));
             return;
         }
-        var before = read(s.actor);
-        plugin.onPlayer(s.actor, () -> read(s.actor)).thenCompose(first ->
+        var before = read(s);
+        plugin.onPlayer(s.actor, () -> read(s)).thenCompose(first ->
             plugin.onPlayer(s.actor, () -> {
-                var second = read(s.actor);
+                var second = read(s);
                 if (s.sequence.get() != number) throw new IllegalStateException("Overlapping hotbar transitions");
                 plugin.emit("\"type\":\"scheduled_slots\",\"run\":\"%s\",\"number\":%d,"
                     + "\"before\":%d,\"before_hand\":\"%s\",\"first\":%d,\"first_hand\":\"%s\","
