@@ -124,6 +124,12 @@ occupied slots. These cases leave compiler-generated bridge descriptors
 unassigned. In `storage.equipment`, clear the disposable player's
 equipment and check the selected stack, offhand and other storage.
 
+The `cursor.*` cases use the personal inventory with no client clicks.
+In a player task after a hotbar event, read both cursor getters and
+try a stack or null through the player or the view. Read both again
+immediately and in a later task. Check both clients' cursors and hands.
+The null inputs here start with empty cursors.
+
 The `viewwrite.*` cases change one raw slot on the personal survival
 view. Compare indexed storage and offhand contents in two player tasks
 with the actor's inventory and the observer's view of both hands.

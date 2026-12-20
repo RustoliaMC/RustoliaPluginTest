@@ -35,7 +35,8 @@ final class StorageProbe implements Listener {
     static boolean supports(String mode) {
         return MODES.contains(mode) || WRITES.contains(mode) || InventoryInfo.supports(mode)
             || ArmorProbe.supports(mode) || ExtraProbe.supports(mode) || HandEquipment.supports(mode)
-            || DropChances.supports(mode) || PersonalView.supports(mode) || ViewWrite.supports(mode);
+            || DropChances.supports(mode) || PersonalView.supports(mode) || ViewWrite.supports(mode)
+            || CursorProbe.supports(mode);
     }
 
     void reset() {
@@ -276,6 +277,7 @@ final class StorageProbe implements Listener {
                 else if (DropChances.supports(s.mode)) result = DropChances.observe(s.actor, s.mode, true);
                 else if (PersonalView.supports(s.mode)) result = PersonalView.read(s.actor, inv, s.mode);
                 else if (ViewWrite.supports(s.mode)) result = ViewWrite.apply(s.actor, s.mode);
+                else if (CursorProbe.supports(s.mode)) result = CursorProbe.apply(s.actor, s.mode);
                 else if (InventoryInfo.supports(s.mode)) result = InventoryInfo.observe(s.actor, inv, s.mode, true);
                 else result = apply(s.actor, inv, s.mode);
                 plugin.emit("\"type\":\"storage_action\",\"run\":\"%s\",\"before\":%s,\"result\":%s,\"after\":%s",
@@ -301,6 +303,7 @@ final class StorageProbe implements Listener {
             if (HandEquipment.supports(s.mode)) extra = ",\"readback\":" + HandEquipment.observe(s.actor, inv, s.mode, false);
             if (DropChances.supports(s.mode)) extra = ",\"readback\":" + DropChances.observe(s.actor, s.mode, false);
             if (PersonalView.supports(s.mode)) extra = ",\"readback\":" + PersonalView.read(s.actor, inv, s.mode);
+            if (CursorProbe.supports(s.mode)) extra = ",\"readback\":" + CursorProbe.read(s.actor);
             if (InventoryInfo.supports(s.mode)) extra = ",\"readback\":" + InventoryInfo.observe(s.actor, inv, s.mode, false);
             plugin.emit("\"type\":\"storage_inspected\",\"run\":\"%s\",\"state\":%s%s", run, state(inv), extra);
             return true;

@@ -580,9 +580,9 @@ class Controller {
     }
   }
 
-  async storage ({ x, y, z, material, before, paced = false, armor = false }) {
+  async storage ({ x, y, z, material, before, paced = false, armor = false, cursor = false }) {
     if (this.bots.length !== 2 || ![x, y, z].every(Number.isSafeInteger) || material !== 'stone' ||
-        typeof paced !== 'boolean' || typeof armor !== 'boolean' ||
+        typeof paced !== 'boolean' || typeof armor !== 'boolean' || typeof cursor !== 'boolean' ||
         !before || !before.storage || !['diamond x4', 'air'].includes(before.off)) throw new Error('Invalid storage fixture')
     const [actor, observer] = this.bots
     const target = new Vec3(x, y, z)
@@ -618,6 +618,10 @@ class Controller {
           slot => piece(actor.inventory.slots[actor.getEquipmentDestSlot(slot)]))
         view.observer_armor = [2, 3, 4, 5].map(i => piece(entity.equipment[i]))
       }
+      if (cursor) {
+        view.actor_cursor = describe(actor.inventory.selectedItem)
+        view.observer_cursor = describe(observer.inventory.selectedItem)
+      }
       return view
     }
     const ready = () => {
@@ -636,16 +640,34 @@ class Controller {
     await this.sleep(500)
     this.check()
     if (!ready()) throw new Error('Starting contents changed')
-    actor.setQuickBarSlot(1)
-    await this.sleep(paced ? 4850 : 1050)
-    this.check()
-    const view = read()
-    await this.sleep(350)
-    this.check()
-    if (actor.quickBarSlot !== 1 || JSON.stringify(view) !== JSON.stringify(read())) {
-      throw new Error('Player storage did not settle')
+    const listeners = []
+    if (cursor) {
+      const Item = actor.inventory.slots[actor.QUICK_BAR_START + 1]?.constructor
+      if (!Item?.fromNotch || this.bots.some(bot => bot.currentWindow || bot.inventory.selectedItem)) {
+        throw new Error('Expected personal inventories and empty cursors')
+      }
+      // Mineflayer updates the cursor for window_items. Also handle standalone corrections.
+      for (const bot of this.bots) {
+        const receive = packet => { bot.inventory.selectedItem = Item.fromNotch(packet.contents) }
+        bot._client.on('set_cursor_item', receive)
+        listeners.push(() => bot._client.off('set_cursor_item', receive))
+      }
     }
-    return view
+    try {
+      actor.setQuickBarSlot(1)
+      await this.sleep(paced ? 4850 : 1050)
+      this.check()
+      const view = read()
+      await this.sleep(350)
+      this.check()
+      if (actor.quickBarSlot !== 1 || JSON.stringify(view) !== JSON.stringify(read()) ||
+          (cursor && this.bots.some(bot => bot.currentWindow))) {
+        throw new Error('Player storage did not settle')
+      }
+      return view
+    } finally {
+      for (const remove of listeners) remove()
+    }
   }
 
   async potion ({ x, y, z, material, step, speed = false }) {

@@ -68,7 +68,8 @@ STORAGE_MODES = ("storage_merge", "storage_full", "storage_remove", "storage_any
 VIEW_WRITE_MODES = ("viewwrite_selected", "viewwrite_inactive", "viewwrite_storage", "viewwrite_offhand",
                     "viewwrite_clear", "viewwrite_empty", "viewwrite_open", "viewwrite_opendirect",
                     "viewwrite_rename", "viewwrite_property", "viewwrite_direct")
-SEEDED_MODES = (*HAND_MODES, *CHANCE_MODES, *PERSONAL_MODES)
+CURSOR_MODES = ("cursor_read", "cursor_player", "cursor_view", "cursor_emptyplayer", "cursor_emptyview")
+SEEDED_MODES = (*HAND_MODES, *CHANCE_MODES, *PERSONAL_MODES, *CURSOR_MODES)
 READBACK_MODES = (*INFO_MODES, *ARMOR_MODES, *EXTRA_MODES, *SEEDED_MODES)
 INVENTORY_MODES = (*STORAGE_MODES, *INDEX_WRITE_MODES, *READBACK_MODES, *VIEW_WRITE_MODES)
 PERMISSION_MODES = ("perm_grant", "perm_deny", "perm_string", "perm_object", "perm_stacked", "perm_duplicate")
@@ -639,6 +640,8 @@ def observe_storage(server, bots, run, target, mode):
     timing = {"paced": True} if mode == "writes_paced" else {}
     if armor:
         timing["armor"] = True
+    if mode in CURSOR_MODES:
+        timing["cursor"] = True
     view = bots.request("storage", 30, **target, before=before, **timing)
     server.send(f"rpt inspect {run}")
     result = {k: view[k] for k in ("actor", "actor_hand", "observer", "observer_off")}
@@ -648,6 +651,8 @@ def observe_storage(server, bots, run, target, mode):
         result["actor_off"] = result.pop("actor")["off"]
     if armor:
         result.update(armor=view["armor"], observer_armor=view["observer_armor"])
+    if mode in CURSOR_MODES:
+        result.update(actor_cursor=view["actor_cursor"], observer_cursor=view["observer_cursor"])
     deadline = monotonic() + 30
     for phase in ("storage_action", "storage_inspected"):
         while True:

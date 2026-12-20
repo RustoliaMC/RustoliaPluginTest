@@ -399,6 +399,46 @@ test('indexed writes begin with empty storage and compare remote hands', async (
   assert.deepEqual(waits, [500, 4850, 350])
 })
 
+test('cursor observation tracks each client and removes the packet listeners', async () => {
+  class Item {
+    constructor (name, count) {
+      this.name = name
+      this.count = count
+    }
+
+    static fromNotch (data) { return data ? new Item(data.name, data.count) : null }
+  }
+  for (const mode of ['actor', 'observer', 'clear', 'failure', 'occupied']) {
+    const { controller, bots: [actor, observer] } = await fixture(false, false)
+    for (const bot of [actor, observer]) bot.entity.onGround = true
+    actor.entity.id = 7
+    actor.quickBarSlot = 0
+    actor.QUICK_BAR_START = 36
+    actor.inventory = { slots: { 37: new Item('diamond', 3) } }
+    actor.heldItem = null
+    observer.entities = { 7: { equipment: [null, null] } }
+    observer.inventory = { selectedItem: mode === 'occupied' ? new Item('stick', 1) : null }
+    actor.setQuickBarSlot = slot => {
+      actor.quickBarSlot = slot
+      actor.heldItem = observer.entities[7].equipment[0] = actor.inventory.slots[37]
+      if (mode === 'failure') throw new Error('selection failed')
+      const recipient = mode === 'observer' ? observer : actor
+      recipient._client.emit('set_cursor_item', { contents: { name: 'stick', count: 5 } })
+      if (mode === 'clear') recipient._client.emit('set_cursor_item', { contents: null })
+    }
+    const before = { storage: { 1: 'diamond x3' }, off: 'air' }
+    const reply = await controller.request(request('storage', { ...target, before, cursor: true }))
+    for (const bot of [actor, observer]) assert.equal(bot._client.listenerCount('set_cursor_item'), 0)
+    if (mode === 'failure' || mode === 'occupied') {
+      assert.equal(reply.ok, false)
+      if (mode === 'occupied') assert.equal(actor.quickBarSlot, 0)
+    } else {
+      assert.equal(reply.result.actor_cursor, mode === 'actor' ? 'stick x5' : 'air')
+      assert.equal(reply.result.observer_cursor, mode === 'observer' ? 'stick x5' : 'air')
+    }
+  }
+})
+
 test('storage maps the hotbar and checks the observer equipment independently', async () => {
   const { controller, bots: [actor, observer] } = await fixture(false, false)
   for (const bot of [actor, observer]) bot.entity.onGround = true
