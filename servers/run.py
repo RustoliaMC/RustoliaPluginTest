@@ -148,19 +148,33 @@ def observe_sneak(server, bots, run, target):
 
 
 def observe_ender(server, bots, run, target):
-    view = bots.request("ender-chest", 40, **target)
+    clients, events, views = [], [], []
+    fields = ("player", "owned", "item", "count", "size", "kind", "view_type")
+
+    def collect(until):
+        deadline = monotonic() + 30
+        while True:
+            item = marker(server.receive(deadline))
+            if not item or item.get("run") != run:
+                continue
+            if item["type"] == "ender_event":
+                keys = (*fields, "priority", "cancelled", "reason", "view")
+                events.append({k: item[k] for k in keys})
+            elif item["type"] == until:
+                return item
+
+    bots.request("ender-place", 30, **target)
+    for player in ("Alice", "Bob"):
+        clients.append(bots.request("ender-open", 15, player=player, **target))
+        server.send(f"rpt view {run} {player}")
+        sample = collect("ender_view")
+        if sample["player"] != player:
+            raise RuntimeError("Unexpected ender chest viewer")
+        views.append({k: sample[k] for k in (*fields, "viewer")})
+        bots.request("ender-close", 10, player=player)
     server.send(f"rpt inspect {run}")
-    events = []
-    deadline = monotonic() + 30
-    while True:
-        item = marker(server.receive(deadline))
-        if not item or item.get("run") != run:
-            continue
-        if item["type"] == "ender_event":
-            keys = ("priority", "player", "cancelled", "reason", "owned", "view", "item", "count", "size", "ender")
-            events.append({k: item[k] for k in keys})
-        elif item["type"] == "ender_inspected":
-            return dict(before=item["before"], after=item["after"], events=events, clients=view["clients"])
+    final = collect("ender_inspected")
+    return dict(before=final["before"], after=final["after"], events=events, clients=clients, views=views)
 
 
 def observe(server, bots, mode, run):

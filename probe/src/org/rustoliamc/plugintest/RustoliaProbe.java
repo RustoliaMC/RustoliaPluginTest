@@ -104,6 +104,8 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                         || PlaceProbe.supports(args[2]) || SneakProbe.supports(args[2])
                         || EnderChestProbe.supports(args[2]) || BlockWrites.supports(args[2]))) {
                 prepare(run, args[2]);
+            } else if (args.length == 3 && args[0].equals("view")) {
+                ender.view(run, args[2]);
             } else if (args.length == 2 && args[0].equals("inspect")) {
                 Trial trial = active;
                 if (trial == null || !run.equals(trial.run)) error(run, "not-prepared");

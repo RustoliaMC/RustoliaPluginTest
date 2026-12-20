@@ -1,6 +1,7 @@
 from copy import deepcopy
+import json
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 from lab import ender_chest
 from servers.run import observe_ender
@@ -16,7 +17,7 @@ class EnderChest(unittest.TestCase):
             self.assertEqual(ref["clients"][1]["item"], "emerald")
             self.assertEqual([e["player"] for e in ref["events"] if e["priority"] == "CLOSE"],
                              ["Alice", "Bob"] if mode == "allow" else ["Bob"])
-            for phase in ("before", "clients", "after", "events"):
+            for phase in ("before", "clients", "views", "after", "events"):
                 side = deepcopy(ref)
                 side[phase][-1]["item"] = "diamond"
                 pair["rustolia"] = side
@@ -34,7 +35,8 @@ class EnderChest(unittest.TestCase):
 
     def test_malformed_data_is_not_a_result(self):
         ref = ender_chest.expected("cancel")
-        for change in ({"count": False}, {"item": "private"}, {"reason": "path"}, {"other": True}):
+        for change in ({"count": False}, {"item": "private"}, {"reason": "path"}, {"other": True},
+                       {"kind": "private"}, {"view_type": "path"}):
             side = deepcopy(ref)
             side["events"][0].update(change)
             with self.assertRaises(ValueError):
@@ -42,11 +44,23 @@ class EnderChest(unittest.TestCase):
 
     def test_only_active_chest_callbacks_are_collected(self):
         server, bots = Mock(), Mock()
-        bots.request.return_value = {"clients": []}
+        ref = ender_chest.expected("allow")
+        bots.request.side_effect = [{}, ref["clients"][0], {}, ref["clients"][1], {}]
+
+        def packet(marker, **row):
+            return "RPT " + json.dumps(dict(type=marker, run="a", **row))
+
         server.receive.side_effect = [
             'RPT {"type":"ender_event","run":"old"}',
-            'RPT {"type":"ender_inspected","run":"a","before":[],"after":[]}',
+            packet("ender_event", **ref["events"][0]),
+            packet("ender_view", **ref["views"][0]),
+            packet("ender_event", **ref["events"][4]),
+            packet("ender_view", **ref["views"][1]),
+            packet("ender_inspected", before=ref["before"], after=ref["after"]),
         ]
-        result = observe_ender(server, bots, "a", dict(material="ender_chest"))
-        self.assertEqual(result["events"], [])
-        server.send.assert_called_once_with("rpt inspect a")
+        result = observe_ender(server, bots, "a", dict(material="stone"))
+        self.assertEqual(result["events"], [ref["events"][0], ref["events"][4]])
+        self.assertEqual(result["views"], ref["views"])
+        self.assertEqual(result["clients"], ref["clients"])
+        self.assertEqual(server.send.call_args_list,
+                         [call("rpt view a Alice"), call("rpt view a Bob"), call("rpt inspect a")])

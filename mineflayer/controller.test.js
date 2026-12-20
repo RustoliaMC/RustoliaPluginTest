@@ -192,10 +192,18 @@ for (const cancel of [true, false]) {
         bot._client.emit('acknowledge_player_digging', { sequenceId: packet.sequence })
       }
     })
-    const { result } = await controller.request(request('ender-chest', target))
+    assert.ok((await controller.request(request('ender-place', target))).ok)
+    const clients = []
+    for (const [i, player] of ['Alice', 'Bob'].entries()) {
+      const open = await controller.request(request('ender-open', { player, ...target }))
+      assert.ok(open.ok, open.error)
+      clients.push(open.result)
+      assert.equal(!!bots[i].currentWindow, !cancel || i === 1)
+      assert.ok((await controller.request(request('ender-close', { player }))).ok)
+    }
     assert.deepEqual(actions, cancel ? ['open 0', 'open 1', 'close 1'] : ['open 0', 'close 0', 'open 1', 'close 1'])
-    assert.deepEqual(result.clients.map(x => x.item), [cancel ? 'air' : 'diamond', 'emerald'])
-    assert.ok(result.clients.every(x => x.rest_empty && x.other_closed))
+    assert.deepEqual(clients.map(x => x.item), [cancel ? 'air' : 'diamond', 'emerald'])
+    assert.ok(clients.every(x => x.rest_empty && x.other_closed))
     assert.ok(bots.every(bot => bot.listenerCount('windowOpen') === 0))
   })
 }

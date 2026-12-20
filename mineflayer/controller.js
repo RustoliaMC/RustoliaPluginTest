@@ -189,7 +189,7 @@ class Controller {
     }
   }
 
-  async enderChest ({ x, y, z, material }) {
+  async placeEnderChest ({ x, y, z, material }) {
     if (this.bots.length !== 2) throw new Error('Join first')
     if (![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid chest support')
     const chest = new Vec3(x, y, z)
@@ -216,6 +216,16 @@ class Controller {
     )
     alice.setQuickBarSlot(1)
     await this.waitUntil(() => !alice.heldItem && !bob.heldItem, 3500, 'Expected empty hands before opening')
+    return {}
+  }
+
+  async openEnderChest ({ player, x, y, z }) {
+    const chest = new Vec3(x, y, z)
+    const [alice, bob] = this.bots
+    if (!['Alice', 'Bob'].includes(player) || this.bots.length !== 2 ||
+        this.bots.some(bot => bot.currentWindow || bot.blockAt(chest)?.name !== 'ender_chest')) {
+      throw new Error('Ender chest not ready')
+    }
     const use = async (bot, other, direction, cursorX, cursorZ) => {
       await bot.lookAt(chest.offset(cursorX, 0.5, cursorZ), true)
       await this.sleep(150)
@@ -249,9 +259,7 @@ class Controller {
           rest_empty: !opened || opened.slots.slice(1, opened.inventoryStart).every(slot => !slot),
           other_closed: otherClosed && !other.currentWindow
         }
-        if (opened) await bot.closeWindow(opened)
-        await this.sleep(400)
-        this.check()
+        this.chestAttempt = { player, bot, opened }
         return result
       } finally {
         bot._client.off('acknowledge_player_digging', ack)
@@ -259,9 +267,19 @@ class Controller {
         other.off('windowOpen', leak)
       }
     }
-    const first = await use(alice, bob, 3, 0.5, 0.9375)
-    const second = await use(bob, alice, 5, 0.9375, 0.5)
-    return { clients: [first, second] }
+    return player === 'Alice' ? use(alice, bob, 3, 0.5, 0.9375) : use(bob, alice, 5, 0.9375, 0.5)
+  }
+
+  async closeEnderChest ({ player }) {
+    const attempt = this.chestAttempt
+    if (!attempt || attempt.player !== player || (attempt.bot.currentWindow ?? null) !== attempt.opened) {
+      throw new Error('Chest window changed during inspection')
+    }
+    if (attempt.opened) await attempt.bot.closeWindow(attempt.opened)
+    this.chestAttempt = null
+    await this.sleep(400)
+    this.check()
+    return {}
   }
 
   async sneak ({ x, y, z, material }) {
@@ -346,7 +364,9 @@ class Controller {
         case 'swap-hands': result = await this.swapHands(); break
         case 'swap-tagged': result = await this.swapHands(true); break
         case 'sneak': result = await this.sneak(message); break
-        case 'ender-chest': result = await this.enderChest(message); break
+          case 'ender-place': result = await this.placeEnderChest(message); break
+          case 'ender-open': result = await this.openEnderChest(message); break
+          case 'ender-close': result = await this.closeEnderChest(message); break
         case 'quit': result = this.quit(); break
         default: throw new Error('Unknown client action')
       }

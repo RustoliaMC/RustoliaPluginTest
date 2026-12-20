@@ -42,6 +42,8 @@ After both clients see it, the players use it in turn. Alice has two
 diamonds and Bob has three emeralds in their own storage. Each player's
 entity scheduler prepares and inspects their private inventory. Compare
 both windows, Java views, open and close callbacks and the stored contents.
+The runner waits for a scheduled Java view sample after each interaction
+before it lets that client close the window.
 In the second mode, cancel only Alice's open at NORMAL.
 
 In `height`, an uncancelled break changes the highest stone in the column

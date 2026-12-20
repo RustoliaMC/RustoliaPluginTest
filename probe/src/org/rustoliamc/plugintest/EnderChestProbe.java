@@ -41,7 +41,7 @@ final class EnderChestProbe implements Listener {
         Material type = stack == null ? Material.AIR : stack.getType();
         int amount = stack == null ? 0 : stack.getAmount();
         return "\"item\":\"" + type.name().toLowerCase(Locale.ROOT) + "\",\"count\":" + amount
-            + ",\"size\":" + inventory.getSize() + ",\"ender\":" + (inventory.getType() == InventoryType.ENDER_CHEST);
+            + ",\"size\":" + inventory.getSize() + ",\"kind\":\"" + inventory.getType().name() + "\"";
     }
 
     private String contents(Player player, Material type, int count, boolean setup) {
@@ -112,12 +112,32 @@ final class EnderChestProbe implements Listener {
                 && view.getType() == inventory.getType()
                 && item(view.getTopInventory()).equals(item(inventory));
             plugin.emit("\"type\":\"ender_event\",\"run\":\"%s\",\"priority\":\"%s\","
-                + "\"player\":\"%s\",\"cancelled\":%b,\"reason\":\"%s\",\"owned\":%b,\"view\":%b,%s",
+                + "\"player\":\"%s\",\"cancelled\":%b,\"reason\":\"%s\",\"owned\":%b,\"view\":%b,"
+                + "\"view_type\":\"%s\",%s",
                 session.run, priority, alice ? "Alice" : "Bob", cancelled, reason,
-                Bukkit.isOwnedByCurrentRegion(actor), agrees, item(inventory));
+                Bukkit.isOwnedByCurrentRegion(actor), agrees, view.getType().name(), item(inventory));
         } catch (RuntimeException | LinkageError e) {
             plugin.failed(session.run, e);
         }
+    }
+
+    void view(String run, String name) {
+        Session session = active;
+        if (session == null || !session.run.equals(run)) throw new IllegalStateException("Inactive ender chest test");
+        Player player = switch (name) {
+            case "Alice" -> session.alice;
+            case "Bob" -> session.bob;
+            default -> throw new IllegalArgumentException("Unexpected viewer");
+        };
+        plugin.onPlayer(player, () -> {
+            var view = player.getOpenInventory();
+            return "\"view_type\":\"" + view.getType().name() + "\",\"owned\":" + Bukkit.isOwnedByCurrentRegion(player)
+                + ",\"viewer\":" + view.getPlayer().getUniqueId().equals(player.getUniqueId())
+                + "," + item(view.getTopInventory());
+        }).whenComplete((result, failure) -> {
+            if (failure != null) plugin.failed(run, failure);
+            else plugin.emit("\"type\":\"ender_view\",\"run\":\"%s\",\"player\":\"%s\",%s", run, name, result);
+        });
     }
 
     void inspect(String run) {
