@@ -37,11 +37,14 @@ def expected(mode):
                                old=description(active), new=description(new), override=override,
                                cancelled=cancel and priority != "LOWEST", owned=True, handlers=True))
         applied = not cancel and override is not False
+        # On Canvas the effect collection changes before the entity flag is refreshed.
+        previous_flag = active is not None
         if applied:
             active = new
         result = "void" if remove else str(applied).lower()
         packet = None if active is None else dict(amplifier=active, duration=-1)
-        steps.append(dict(result=result, immediate=state(active), later=state(active), actor=packet,
+        immediate = dict(state(active), invisible=previous_flag)
+        steps.append(dict(result=result, immediate=immediate, later=state(active), actor=packet,
                           actor_flag=active is not None, observer=None, observer_flag=active is not None,
                           observer_clear=True))
     return dict(events=events, steps=steps)

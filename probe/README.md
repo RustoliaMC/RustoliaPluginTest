@@ -90,6 +90,9 @@ The `potion_*` cases schedule infinite invisibility from a real slot
 change. Compare event delivery, cancellation, replacement, removal and
 the active effects before and after the clients settle. Check each client's
 invisibility flags separately from the effects delivered to that client.
+Read `isInvisible()` within the original task as well as later. The Canvas
+effect list can already have changed while the immediate flag still reflects
+the previous state.
 
 The `xp_*` cases compare grants, levels, progress, lifetime totals, point
 conversion and client-only displays. Each fresh player starts at zero.

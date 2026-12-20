@@ -25,6 +25,20 @@ class Potion(unittest.TestCase):
                 self.assertEqual(potion.validate(pair, mode), "difference")
                 self.assertIn(k, potion.report_fields(dict(mode=mode, observations=pair))["rows"])
 
+    def test_flag_is_distinct_from_the_immediate_effect_collection(self):
+        ref = potion.expected("remove")
+        for step, present in zip(ref["steps"], (True, False)):
+            self.assertEqual(step["immediate"]["has"], present)
+            self.assertEqual(step["immediate"]["invisible"], not present)
+            self.assertEqual(step["later"]["invisible"], present)
+        early = deepcopy(ref)
+        for step in early["steps"]:
+            step["immediate"]["invisible"] = step["later"]["invisible"]
+        pair = dict(canvas=ref, rustolia=early)
+        self.assertEqual(potion.validate(pair, "remove"), "difference")
+        with self.assertRaisesRegex(ValueError, "control"):
+            potion.validate(dict(canvas=early, rustolia=ref), "remove")
+
     def test_invalid_stream(self):
         ref = potion.expected("add")
         missing = dict(ref, events=[])
