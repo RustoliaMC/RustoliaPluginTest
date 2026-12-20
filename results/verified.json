@@ -11517,6 +11517,2185 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 2,
       "verified_at": "2026-12-20T13:52:31.966016+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "potion.allow",
+      "driver": "potion",
+      "harness": "813a895d7cd168222e91eb66ad51b857fa5bbee4e69a20d362f0f7fb440213e8",
+      "issue": 22,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.Entity#isInvisible()Z",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.LivingEntity#addPotionEffect(Lorg/bukkit/potion/PotionEffect;)Z",
+        "org.bukkit.entity.LivingEntity#getActivePotionEffects()Ljava/util/Collection;",
+        "org.bukkit.entity.LivingEntity#getPotionEffect(Lorg/bukkit/potion/PotionEffectType;)Lorg/bukkit/potion/PotionEffect;",
+        "org.bukkit.entity.LivingEntity#hasPotionEffect(Lorg/bukkit/potion/PotionEffectType;)Z",
+        "org.bukkit.event.HandlerList#getRegisteredListeners()[Lorg/bukkit/plugin/RegisteredListener;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getAction()Lorg/bukkit/event/entity/EntityPotionEffectEvent$Action;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getCause()Lorg/bukkit/event/entity/EntityPotionEffectEvent$Cause;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getEntity()Lorg/bukkit/entity/LivingEntity;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getModifiedType()Lorg/bukkit/potion/PotionEffectType;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getNewEffect()Lorg/bukkit/potion/PotionEffect;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getOldEffect()Lorg/bukkit/potion/PotionEffect;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getSource()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#isCancelled()Z",
+        "org.bukkit.event.entity.EntityPotionEffectEvent$Action#CHANGED:Lorg/bukkit/event/entity/EntityPotionEffectEvent$Action;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent$Cause#PLUGIN:Lorg/bukkit/event/entity/EntityPotionEffectEvent$Cause;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V",
+        "org.bukkit.plugin.RegisteredListener#getPlugin()Lorg/bukkit/plugin/Plugin;",
+        "org.bukkit.potion.PotionEffect#<init>(Lorg/bukkit/potion/PotionEffectType;IIZZZ)V",
+        "org.bukkit.potion.PotionEffect#INFINITE_DURATION:I",
+        "org.bukkit.potion.PotionEffect#getAmplifier()I",
+        "org.bukkit.potion.PotionEffect#getDuration()I",
+        "org.bukkit.potion.PotionEffect#getType()Lorg/bukkit/potion/PotionEffectType;",
+        "org.bukkit.potion.PotionEffect#hasIcon()Z",
+        "org.bukkit.potion.PotionEffect#hasParticles()Z",
+        "org.bukkit.potion.PotionEffect#isAmbient()Z",
+        "org.bukkit.potion.PotionEffect#isInfinite()Z",
+        "org.bukkit.potion.PotionEffectType#INVISIBILITY:Lorg/bukkit/potion/PotionEffectType;"
+      ],
+      "mode": "add",
+      "observations": {
+        "canvas": {
+          "events": [
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 1
+            }
+          ],
+          "steps": [
+            {
+              "actor": {
+                "amplifier": 0,
+                "duration": -1
+              },
+              "actor_flag": true,
+              "immediate": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 0,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": false,
+                "listed": true
+              },
+              "later": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 0,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": true,
+              "result": "true"
+            }
+          ]
+        },
+        "rustolia": {
+          "events": [
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 1
+            }
+          ],
+          "steps": [
+            {
+              "actor": {
+                "amplifier": 0,
+                "duration": -1
+              },
+              "actor_flag": true,
+              "immediate": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 0,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "later": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 0,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": true,
+              "result": "true"
+            }
+          ]
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "909800581aba6adf29da588acfdf98d6695ae8a24423edc9969092ad3bf02d3c",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T13:58:59.890663+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "potion-remove.allow",
+      "driver": "potion",
+      "harness": "813a895d7cd168222e91eb66ad51b857fa5bbee4e69a20d362f0f7fb440213e8",
+      "issue": 22,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.Entity#isInvisible()Z",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.LivingEntity#addPotionEffect(Lorg/bukkit/potion/PotionEffect;)Z",
+        "org.bukkit.entity.LivingEntity#getActivePotionEffects()Ljava/util/Collection;",
+        "org.bukkit.entity.LivingEntity#getPotionEffect(Lorg/bukkit/potion/PotionEffectType;)Lorg/bukkit/potion/PotionEffect;",
+        "org.bukkit.entity.LivingEntity#hasPotionEffect(Lorg/bukkit/potion/PotionEffectType;)Z",
+        "org.bukkit.entity.LivingEntity#removePotionEffect(Lorg/bukkit/potion/PotionEffectType;)V",
+        "org.bukkit.event.HandlerList#getRegisteredListeners()[Lorg/bukkit/plugin/RegisteredListener;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getAction()Lorg/bukkit/event/entity/EntityPotionEffectEvent$Action;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getCause()Lorg/bukkit/event/entity/EntityPotionEffectEvent$Cause;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getEntity()Lorg/bukkit/entity/LivingEntity;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getModifiedType()Lorg/bukkit/potion/PotionEffectType;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getNewEffect()Lorg/bukkit/potion/PotionEffect;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getOldEffect()Lorg/bukkit/potion/PotionEffect;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getSource()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#isCancelled()Z",
+        "org.bukkit.event.entity.EntityPotionEffectEvent$Action#CHANGED:Lorg/bukkit/event/entity/EntityPotionEffectEvent$Action;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent$Cause#PLUGIN:Lorg/bukkit/event/entity/EntityPotionEffectEvent$Cause;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V",
+        "org.bukkit.plugin.RegisteredListener#getPlugin()Lorg/bukkit/plugin/Plugin;",
+        "org.bukkit.potion.PotionEffect#<init>(Lorg/bukkit/potion/PotionEffectType;IIZZZ)V",
+        "org.bukkit.potion.PotionEffect#INFINITE_DURATION:I",
+        "org.bukkit.potion.PotionEffect#getAmplifier()I",
+        "org.bukkit.potion.PotionEffect#getDuration()I",
+        "org.bukkit.potion.PotionEffect#getType()Lorg/bukkit/potion/PotionEffectType;",
+        "org.bukkit.potion.PotionEffect#hasIcon()Z",
+        "org.bukkit.potion.PotionEffect#hasParticles()Z",
+        "org.bukkit.potion.PotionEffect#isAmbient()Z",
+        "org.bukkit.potion.PotionEffect#isInfinite()Z",
+        "org.bukkit.potion.PotionEffectType#INVISIBILITY:Lorg/bukkit/potion/PotionEffectType;"
+      ],
+      "mode": "remove",
+      "observations": {
+        "canvas": {
+          "events": [
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "REMOVED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": null,
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "REMOVED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": null,
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "REMOVED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": null,
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "REMOVED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": null,
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": {
+                "amplifier": 0,
+                "duration": -1
+              },
+              "actor_flag": true,
+              "immediate": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 0,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": false,
+                "listed": true
+              },
+              "later": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 0,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": true,
+              "result": "true"
+            },
+            {
+              "actor": null,
+              "actor_flag": false,
+              "immediate": {
+                "count": 0,
+                "effect": null,
+                "has": false,
+                "invisible": true,
+                "listed": false
+              },
+              "later": {
+                "count": 0,
+                "effect": null,
+                "has": false,
+                "invisible": false,
+                "listed": false
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": false,
+              "result": "void"
+            }
+          ]
+        },
+        "rustolia": {
+          "events": [
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "REMOVED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": null,
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "REMOVED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": null,
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "REMOVED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": null,
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "REMOVED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": null,
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": {
+                "amplifier": 0,
+                "duration": -1
+              },
+              "actor_flag": true,
+              "immediate": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 0,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "later": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 0,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": true,
+              "result": "true"
+            },
+            {
+              "actor": null,
+              "actor_flag": false,
+              "immediate": {
+                "count": 0,
+                "effect": null,
+                "has": false,
+                "invisible": false,
+                "listed": false
+              },
+              "later": {
+                "count": 0,
+                "effect": null,
+                "has": false,
+                "invisible": false,
+                "listed": false
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": false,
+              "result": "void"
+            }
+          ]
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "909800581aba6adf29da588acfdf98d6695ae8a24423edc9969092ad3bf02d3c",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T14:01:34.643165+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "potion-upgrade.allow",
+      "driver": "potion",
+      "harness": "813a895d7cd168222e91eb66ad51b857fa5bbee4e69a20d362f0f7fb440213e8",
+      "issue": 22,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.Entity#isInvisible()Z",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.LivingEntity#addPotionEffect(Lorg/bukkit/potion/PotionEffect;)Z",
+        "org.bukkit.entity.LivingEntity#getActivePotionEffects()Ljava/util/Collection;",
+        "org.bukkit.entity.LivingEntity#getPotionEffect(Lorg/bukkit/potion/PotionEffectType;)Lorg/bukkit/potion/PotionEffect;",
+        "org.bukkit.entity.LivingEntity#hasPotionEffect(Lorg/bukkit/potion/PotionEffectType;)Z",
+        "org.bukkit.event.HandlerList#getRegisteredListeners()[Lorg/bukkit/plugin/RegisteredListener;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getAction()Lorg/bukkit/event/entity/EntityPotionEffectEvent$Action;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getCause()Lorg/bukkit/event/entity/EntityPotionEffectEvent$Cause;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getEntity()Lorg/bukkit/entity/LivingEntity;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getModifiedType()Lorg/bukkit/potion/PotionEffectType;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getNewEffect()Lorg/bukkit/potion/PotionEffect;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getOldEffect()Lorg/bukkit/potion/PotionEffect;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getSource()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#isCancelled()Z",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#isOverride()Z",
+        "org.bukkit.event.entity.EntityPotionEffectEvent$Action#CHANGED:Lorg/bukkit/event/entity/EntityPotionEffectEvent$Action;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent$Cause#PLUGIN:Lorg/bukkit/event/entity/EntityPotionEffectEvent$Cause;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V",
+        "org.bukkit.plugin.RegisteredListener#getPlugin()Lorg/bukkit/plugin/Plugin;",
+        "org.bukkit.potion.PotionEffect#<init>(Lorg/bukkit/potion/PotionEffectType;IIZZZ)V",
+        "org.bukkit.potion.PotionEffect#INFINITE_DURATION:I",
+        "org.bukkit.potion.PotionEffect#getAmplifier()I",
+        "org.bukkit.potion.PotionEffect#getDuration()I",
+        "org.bukkit.potion.PotionEffect#getType()Lorg/bukkit/potion/PotionEffectType;",
+        "org.bukkit.potion.PotionEffect#hasIcon()Z",
+        "org.bukkit.potion.PotionEffect#hasParticles()Z",
+        "org.bukkit.potion.PotionEffect#isAmbient()Z",
+        "org.bukkit.potion.PotionEffect#isInfinite()Z",
+        "org.bukkit.potion.PotionEffectType#INVISIBILITY:Lorg/bukkit/potion/PotionEffectType;"
+      ],
+      "mode": "stronger",
+      "observations": {
+        "canvas": {
+          "events": [
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": true,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": true,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": true,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": true,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": {
+                "amplifier": 0,
+                "duration": -1
+              },
+              "actor_flag": true,
+              "immediate": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 0,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": false,
+                "listed": true
+              },
+              "later": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 0,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": true,
+              "result": "true"
+            },
+            {
+              "actor": {
+                "amplifier": 1,
+                "duration": -1
+              },
+              "actor_flag": true,
+              "immediate": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 1,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "later": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 1,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": true,
+              "result": "true"
+            }
+          ]
+        },
+        "rustolia": {
+          "events": [
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": true,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": true,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": true,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": true,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": {
+                "amplifier": 0,
+                "duration": -1
+              },
+              "actor_flag": true,
+              "immediate": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 0,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "later": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 0,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": true,
+              "result": "true"
+            },
+            {
+              "actor": {
+                "amplifier": 1,
+                "duration": -1
+              },
+              "actor_flag": true,
+              "immediate": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 1,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "later": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 1,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": true,
+              "result": "true"
+            }
+          ]
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "909800581aba6adf29da588acfdf98d6695ae8a24423edc9969092ad3bf02d3c",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T14:04:16.771365+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "potion-weaker.allow",
+      "driver": "potion",
+      "harness": "813a895d7cd168222e91eb66ad51b857fa5bbee4e69a20d362f0f7fb440213e8",
+      "issue": 22,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.Entity#isInvisible()Z",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.LivingEntity#addPotionEffect(Lorg/bukkit/potion/PotionEffect;)Z",
+        "org.bukkit.entity.LivingEntity#getActivePotionEffects()Ljava/util/Collection;",
+        "org.bukkit.entity.LivingEntity#getPotionEffect(Lorg/bukkit/potion/PotionEffectType;)Lorg/bukkit/potion/PotionEffect;",
+        "org.bukkit.entity.LivingEntity#hasPotionEffect(Lorg/bukkit/potion/PotionEffectType;)Z",
+        "org.bukkit.event.HandlerList#getRegisteredListeners()[Lorg/bukkit/plugin/RegisteredListener;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getAction()Lorg/bukkit/event/entity/EntityPotionEffectEvent$Action;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getCause()Lorg/bukkit/event/entity/EntityPotionEffectEvent$Cause;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getEntity()Lorg/bukkit/entity/LivingEntity;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getModifiedType()Lorg/bukkit/potion/PotionEffectType;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getNewEffect()Lorg/bukkit/potion/PotionEffect;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getOldEffect()Lorg/bukkit/potion/PotionEffect;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#getSource()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#isCancelled()Z",
+        "org.bukkit.event.entity.EntityPotionEffectEvent#isOverride()Z",
+        "org.bukkit.event.entity.EntityPotionEffectEvent$Action#CHANGED:Lorg/bukkit/event/entity/EntityPotionEffectEvent$Action;",
+        "org.bukkit.event.entity.EntityPotionEffectEvent$Cause#PLUGIN:Lorg/bukkit/event/entity/EntityPotionEffectEvent$Cause;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V",
+        "org.bukkit.plugin.RegisteredListener#getPlugin()Lorg/bukkit/plugin/Plugin;",
+        "org.bukkit.potion.PotionEffect#<init>(Lorg/bukkit/potion/PotionEffectType;IIZZZ)V",
+        "org.bukkit.potion.PotionEffect#INFINITE_DURATION:I",
+        "org.bukkit.potion.PotionEffect#getAmplifier()I",
+        "org.bukkit.potion.PotionEffect#getDuration()I",
+        "org.bukkit.potion.PotionEffect#getType()Lorg/bukkit/potion/PotionEffectType;",
+        "org.bukkit.potion.PotionEffect#hasIcon()Z",
+        "org.bukkit.potion.PotionEffect#hasParticles()Z",
+        "org.bukkit.potion.PotionEffect#isAmbient()Z",
+        "org.bukkit.potion.PotionEffect#isInfinite()Z",
+        "org.bukkit.potion.PotionEffectType#INVISIBILITY:Lorg/bukkit/potion/PotionEffectType;"
+      ],
+      "mode": "weaker",
+      "observations": {
+        "canvas": {
+          "events": [
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": false,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": false,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": false,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": false,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": {
+                "amplifier": 1,
+                "duration": -1
+              },
+              "actor_flag": true,
+              "immediate": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 1,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": false,
+                "listed": true
+              },
+              "later": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 1,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": true,
+              "result": "true"
+            },
+            {
+              "actor": {
+                "amplifier": 1,
+                "duration": -1
+              },
+              "actor_flag": true,
+              "immediate": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 1,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "later": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 1,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": true,
+              "result": "false"
+            }
+          ]
+        },
+        "rustolia": {
+          "events": [
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "ADDED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": null,
+              "override": null,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 1
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": false,
+              "owned": true,
+              "plugin": true,
+              "priority": "LOWEST",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": false,
+              "owned": true,
+              "plugin": true,
+              "priority": "NORMAL",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": false,
+              "owned": true,
+              "plugin": true,
+              "priority": "HIGH_IGNORE",
+              "source": false,
+              "step": 2
+            },
+            {
+              "action": "CHANGED",
+              "cancelled": false,
+              "handlers": true,
+              "modified": true,
+              "new": {
+                "ambient": false,
+                "amplifier": 0,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "old": {
+                "ambient": false,
+                "amplifier": 1,
+                "duration": -1,
+                "icon": true,
+                "infinite": true,
+                "invisibility": true,
+                "particles": false
+              },
+              "override": false,
+              "owned": true,
+              "plugin": true,
+              "priority": "MONITOR",
+              "source": false,
+              "step": 2
+            }
+          ],
+          "steps": [
+            {
+              "actor": {
+                "amplifier": 1,
+                "duration": -1
+              },
+              "actor_flag": true,
+              "immediate": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 1,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "later": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 1,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": true,
+              "result": "true"
+            },
+            {
+              "actor": {
+                "amplifier": 1,
+                "duration": -1
+              },
+              "actor_flag": true,
+              "immediate": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 1,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "later": {
+                "count": 1,
+                "effect": {
+                  "ambient": false,
+                  "amplifier": 1,
+                  "duration": -1,
+                  "icon": true,
+                  "infinite": true,
+                  "invisibility": true,
+                  "particles": false
+                },
+                "has": true,
+                "invisible": true,
+                "listed": true
+              },
+              "observer": null,
+              "observer_clear": true,
+              "observer_flag": true,
+              "result": "false"
+            }
+          ]
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "909800581aba6adf29da588acfdf98d6695ae8a24423edc9969092ad3bf02d3c",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T14:10:57.534724+00:00"
     }
   ],
   "schema": 1
