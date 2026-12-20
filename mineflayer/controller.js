@@ -223,7 +223,9 @@ class Controller {
   }
 
   async startHotbar ({ reply } = {}) {
-    if (reply !== undefined && !['reply', 'noreply', 'repeat'].includes(reply)) throw new Error('Unknown reply mode')
+    if (reply !== undefined && !['reply', 'noreply', 'repeat', 'delayed'].includes(reply)) {
+      throw new Error('Unknown reply mode')
+    }
     const [actor, observer] = this.bots
     if (!observer || this.hotbarWatch) throw new Error('Expected two players and no selection in progress')
     await this.waitUntil(() => {
@@ -240,13 +242,16 @@ class Controller {
     const client = actor._client
     const write = client.write
     const ownWrite = Object.hasOwn(client, 'write')
+    let pending
+    let sampled = false
     if (reply) {
       // Observe the real response after Mineflayer updates its selected slot.
       // The no-reply control drops only the response for slot zero.
       client.write = function (name, packet, ...args) {
         if (name === 'held_item_slot') {
-          if (reply === 'noreply' && packet.slotId === 0) {
+          if ((reply === 'noreply' || reply === 'delayed') && packet.slotId === 0) {
             withheld.push(packet.slotId)
+            if (reply === 'delayed') pending = [name, packet, ...args]
             return
           }
           sent.push(packet.slotId)
@@ -262,7 +267,21 @@ class Controller {
       return item.name + ' x' + item.count
     }
     this.hotbarWatch = {
+      sample: async () => {
+        if (reply !== 'delayed' || sampled) throw new Error('Unexpected intermediate selection check')
+        await this.waitUntil(() => pending !== undefined, 5000, 'No client selection reply to hold')
+        await this.sleep(3000)
+        this.check()
+        sampled = true
+        return this.hotbarWatch.read()
+      },
       begin: () => {
+        if (reply === 'delayed') {
+          if (!sampled || !pending || withheld.length !== 1) throw new Error('Missing delayed slot control')
+          write.call(client, ...pending)
+          sent.push(pending[1].slotId)
+          pending = undefined
+        }
         if (reply === 'repeat') client.write('held_item_slot', { slotId: 1 })
       },
       read: () => {
@@ -280,6 +299,18 @@ class Controller {
       }
     }
     return before
+  }
+
+  async waitHotbar () {
+    const watch = this.hotbarWatch
+    if (!watch) throw new Error('Missing hotbar monitor')
+    try {
+      return await watch.sample()
+    } catch (error) {
+      watch.stop()
+      this.hotbarWatch = null
+      throw error
+    }
   }
 
   async finishHotbar () {
@@ -1110,6 +1141,7 @@ class Controller {
         case 'place': result = await this.placeBlock(message); break
         case 'select-slot': result = await this.selectSlot(); break
         case 'hotbar-start': result = await this.startHotbar(message); break
+        case 'hotbar-wait': result = await this.waitHotbar(); break
         case 'hotbar-finish': result = await this.finishHotbar(); break
         case 'alternate-slot': result = await this.alternateSlot(message); break
         case 'swap-hands': result = await this.swapHands(); break

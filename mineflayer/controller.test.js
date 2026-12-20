@@ -70,6 +70,34 @@ test('record, withhold or repeat a slot reply without interfering with other pac
   }
 })
 
+test('hold one real slot response until the player and observer have been sampled', async () => {
+  const { controller, actor, observer } = await hotbarFixture()
+  const writes = []
+  const write = function (name, packet) { writes.push([name, packet]) }
+  actor._client.write = write
+  await controller.startHotbar({ reply: 'delayed' })
+  const delays = []
+  controller.sleep = async delay => { delays.push(delay) }
+  const packet = { slotId: 0 }
+  actor.quickBarSlot = 0
+  actor.heldItem = actor.inventory.slots[36]
+  actor._client.emit('held_item_slot', { slot: 0 })
+  actor._client.write('held_item_slot', packet)
+  const waiting = await controller.request(request('hotbar-wait'))
+  assert.deepEqual(writes, [])
+  assert.deepEqual(delays, [3000])
+  assert.equal(waiting.result.observer, 'diamond x1')
+  observer.entities[5].heldItem = actor.heldItem
+  const final = await controller.finishHotbar()
+  assert.equal(final.observer, 'stick x1')
+  assert.deepEqual(waiting.result.sent, [])
+  assert.deepEqual(final.sent, [0])
+  assert.deepEqual(writes, [['held_item_slot', packet]])
+  assert.equal(writes[0][1], packet)
+  assert.equal(actor._client.write, write)
+  await assert.rejects(controller.waitHotbar(), /monitor/)
+})
+
 test('restore outgoing traffic after an interrupted selection check', async () => {
   const { controller, actor } = await hotbarFixture()
   const write = actor._client.write

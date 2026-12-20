@@ -17,7 +17,7 @@ final class HeldSlotProbe implements Listener {
     private final RustoliaProbe plugin;
     private static final Map<String, Integer> TARGETS = Map.of("hotbar_first", 0, "hotbar_middle", 4,
         "hotbar_last", 8, "hotbar_same", 1, "hotbar_negative", -1, "hotbar_over", 9,
-        "hotbar_reply", 0, "hotbar_noreply", 0);
+        "hotbar_reply", 0, "hotbar_noreply", 0, "hotbar_delayed", 0);
     private record Session(Player actor, String run, String mode, AtomicBoolean issued) {}
     private volatile Session active;
 

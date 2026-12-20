@@ -23,7 +23,7 @@ else:
 EVENT_KEYS = ("priority", "player", "cancelled", "owned", "material")
 SLOT_MODES = ("slot_allow", "slot_cancel")
 HOTBAR_MODES = ("hotbar_watch", "hotbar_first", "hotbar_middle", "hotbar_last", "hotbar_same",
-                "hotbar_negative", "hotbar_over", "hotbar_reply", "hotbar_noreply", "hotbar_repeat")
+                "hotbar_negative", "hotbar_over", "hotbar_reply", "hotbar_noreply", "hotbar_repeat", "hotbar_delayed")
 SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace", "swap_data")
 PLACE_MODES = ("place_allow", "place_cancel", "place_deny", "place_snapshot")
 SNEAK_MODES = ("sneak_allow", "sneak_cancel")
@@ -163,14 +163,19 @@ def observe_hotbar(server, bots, run, mode="hotbar_watch"):
             events.append({k: row[k] for k in ("priority", "previous", "next", "owned", "cancelled", "selected")})
 
     reply = mode.removeprefix("hotbar_")
-    options = {"reply": reply} if reply in ("reply", "noreply", "repeat") else {}
+    options = {"reply": reply} if reply in ("reply", "noreply", "repeat", "delayed") else {}
     before = bots.request("hotbar-start", 38, **options)
     immediate = collect("now")
     if options:
         immediate["callbacks"] = len(events)
+    extra = {}
+    if reply == "delayed":
+        waiting = bots.request("hotbar-wait", 12)
+        sample = collect("later")
+        extra["waiting"] = dict(client=waiting, server=sample, callbacks=len(events))
     client = bots.request("hotbar-finish", 10)
     later = collect("later")
-    return dict(events=events, before=before, immediate=immediate, client=client, later=later)
+    return dict(events=events, before=before, immediate=immediate, client=client, later=later, **extra)
 
 
 def observe_inventory(server, bots, run, *, swap, tagged=False):

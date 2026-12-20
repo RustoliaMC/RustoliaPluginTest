@@ -144,6 +144,9 @@ outgoing selection while allowing Mineflayer to process the incoming
 packet normally. In `hotbar.repeat` a client sends its current slot
 again after a read-only task. Require the expected packet exchange on
 both servers and count callbacks before and after the first task read.
+In `hotbar.delayed` the client holds its original reply for three
+seconds and until both clients and another player task have been
+sampled. Release it once, then compare the clients and Java again.
 
 The `armor.*` cases use an empty player inventory, a real slot selection
 and two player tasks. Compare indices 36–39, armor arrays, named getters

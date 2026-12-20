@@ -28,6 +28,31 @@ class HotbarTest(unittest.TestCase):
         self.assertEqual(hotbar.expected("watch")["immediate"]["action"], "read")
         self.assertEqual(hotbar.expected("same")["immediate"]["action"], "accepted")
 
+    def test_delayed_exchange(self):
+        ref = hotbar.expected("delayed")
+        server, bots = Mock(), Mock()
+        bots.request.side_effect = [ref["before"], ref["waiting"]["client"], ref["client"]]
+        records = [dict(type="slot_event", **e) for e in ref["events"]]
+        records += [dict(type="hotbar_now", **ref["immediate"]), dict(type="hotbar_later", **ref["later"]),
+                    dict(type="slot_event", **ref["events"][0]), dict(type="hotbar_later", **ref["later"])]
+        del records[4]["callbacks"]
+        server.receive.side_effect = ["RPT " + json.dumps(dict(run="a", **r)) for r in records]
+        result = observe_hotbar(server, bots, "a", "hotbar_delayed")
+        self.assertEqual(result["waiting"], ref["waiting"])
+        self.assertEqual([c.args[0] for c in bots.request.call_args_list],
+                         ["hotbar-start", "hotbar-wait", "hotbar-finish"])
+        self.assertEqual(hotbar.validate(dict(canvas=ref, rustolia=result), "delayed"), "difference")
+        other = deepcopy(ref)
+        other["waiting"]["client"]["observer"] = "diamond x1"
+        self.assertEqual(hotbar.validate(dict(canvas=ref, rustolia=other), "delayed"), "difference")
+        with self.assertRaises(ValueError):
+            hotbar.validate(dict(canvas=other, rustolia=ref), "delayed")
+        for key, value in (("callbacks", 6), ("client", ref["client"]), ("server", {"private": "trace"})):
+            bad = deepcopy(ref)
+            bad["waiting"][key] = value
+            with self.assertRaises(ValueError):
+                hotbar.validate(dict(canvas=ref, rustolia=bad), "delayed")
+
     def test_selection_reply_controls(self):
         for mode, sent, withheld in [("reply", [0], []), ("noreply", [], [0]), ("repeat", [1], [])]:
             ref = hotbar.expected(mode)

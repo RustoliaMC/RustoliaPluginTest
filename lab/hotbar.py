@@ -2,8 +2,8 @@
 from . import held_slot, player_storage
 
 TARGETS = {"watch": None, "first": 0, "middle": 4, "last": 8, "same": 1, "negative": -1, "over": 9,
-           "reply": 0, "noreply": 0, "repeat": None}
-REPLIES = {"reply": ([0], []), "noreply": ([], [0]), "repeat": ([1], [])}
+           "reply": 0, "noreply": 0, "repeat": None, "delayed": 0}
+REPLIES = {"reply": ([0], []), "noreply": ([], [0]), "repeat": ([1], []), "delayed": ([0], [0])}
 MODES = tuple(TARGETS)
 ITEMS = {0: "stick x1", 1: "diamond x1", 4: "stick x4", 8: "diamond x8"}
 
@@ -26,6 +26,9 @@ def expected(mode):
         sent, withheld = REPLIES[mode]
         result["client"].update(sent=sent.copy(), withheld=withheld.copy())
         result["immediate"]["callbacks"] = len(result["events"])
+    if mode == "delayed":
+        waiting = expected("noreply")
+        result["waiting"] = dict(client=waiting["client"], server=waiting["later"], callbacks=len(waiting["events"]))
     return result
 
 
@@ -73,6 +76,16 @@ def validate(observations, mode):
                     or any(not _packets(client[k]) or client[k] != ref["client"][k] for k in ("sent", "withheld"))
                     or client["packets"] != ref["client"]["packets"]):
                 raise ValueError("Unconfirmed selection exchange or callback count")
+        if mode == "delayed":
+            waiting = side["waiting"]
+            if (not isinstance(waiting, dict) or waiting.keys() != ref["waiting"].keys()
+                    or type(waiting["callbacks"]) is not int
+                    or not side["immediate"]["callbacks"] <= waiting["callbacks"] <= len(events)):
+                raise ValueError("Invalid callback count before delayed reply")
+            # Validate the intermediate view just as strictly as a whole no-reply trial.
+            sample = dict(events=events[:waiting["callbacks"]], before=side["before"], immediate=side["immediate"],
+                          later=waiting["server"], client=waiting["client"])
+            validate(dict(canvas=expected("noreply"), rustolia=sample), "noreply")
     if observations["canvas"] != ref:
         raise ValueError("Canvas programmatic selection control failed")
     return "match" if observations["rustolia"] == ref else "difference"
@@ -88,6 +101,7 @@ def report_fields(record):
     call = "Keep the current selection." if requested is None else f"Call setHeldItemSlot({requested})."
     call += {"reply": " Let Mineflayer send the slot back.",
              "noreply": " Withhold Mineflayer's reply for slot zero.",
+             "delayed": " Wait three seconds. Compare both clients and Java before releasing the slot reply.",
              "repeat": " Have the client send slot one again."}.get(record["mode"], "")
     left, right = (record["observations"][k] for k in ("canvas", "rustolia"))
     rows = [f"| {k} | {left[k]} | {right[k]} |" for k in sorted(left) if left[k] != right[k]]
