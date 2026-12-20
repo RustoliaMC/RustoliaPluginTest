@@ -191,15 +191,31 @@ class Controller {
 
   async enderChest ({ x, y, z, material }) {
     if (this.bots.length !== 2) throw new Error('Join first')
-    if (![x, y, z].every(Number.isSafeInteger) || material !== 'ender_chest') throw new Error('Invalid chest fixture')
+    if (![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid chest support')
     const chest = new Vec3(x, y, z)
+    const support = chest.offset(0, -1, 0)
     const [alice, bob] = this.bots
     const ready = (bot, pos) => !bot.currentWindow && bot.game.gameMode === 'creative' &&
-      bot.entity.position.distanceTo(pos) < 0.6 && bot.blockAt(chest)?.name === material
+      bot.entity.position.distanceTo(pos) < 0.6 && bot.blockAt(chest)?.name === 'air' &&
+      bot.blockAt(support)?.name === material
     await this.waitUntil(
-      () => ready(alice, chest.offset(0.5, -1, 3.5)) && ready(bob, chest.offset(3.5, -1, 0.5)),
-      15000, 'Ender chest or player positions did not synchronize'
+      () => ready(alice, chest.offset(0.5, -1, 3.5)) && ready(bob, chest.offset(3.5, -1, 0.5)) &&
+        alice.heldItem?.name === 'ender_chest',
+      15000, 'Ender chest item, stone support or player positions did not synchronize'
     )
+    // Exercise player placement independently of the Block.setType container tests.
+    await alice.lookAt(support.offset(0.5, 1, 0.5), true)
+    await this.sleep(150)
+    alice._client.write('block_place', {
+      hand: 'main_hand', location: support, direction: 1, cursorX: 0.5, cursorY: 1, cursorZ: 0.5,
+      insideBlock: false, worldBorderHit: false, sequence: alice._nextSequence()
+    })
+    await this.waitUntil(
+      () => this.bots.every(bot => bot.blockAt(chest)?.name === 'ender_chest'),
+      6500, 'Player placement did not create an ender chest on both clients'
+    )
+    alice.setQuickBarSlot(1)
+    await this.waitUntil(() => !alice.heldItem && !bob.heldItem, 3500, 'Expected empty hands before opening')
     const use = async (bot, other, direction, cursorX, cursorZ) => {
       await bot.lookAt(chest.offset(cursorX, 0.5, cursorZ), true)
       await this.sleep(150)

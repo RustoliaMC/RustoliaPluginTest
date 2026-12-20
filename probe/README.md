@@ -37,8 +37,9 @@ and `write_physics`, the first stone is under test. A fifth position at
 X offset 3 repeats the physics-disabled stone write. That control and the
 separate player break must succeed on both servers.
 
-In `ender_allow` and `ender_cancel`, both players use the same ender chest
-in turn. Alice has two diamonds and Bob has three emeralds. Each player's
+In `ender_allow` and `ender_cancel`, Alice places an ender chest on stone.
+After both clients see it, the players use it in turn. Alice has two
+diamonds and Bob has three emeralds in their own storage. Each player's
 entity scheduler prepares and inspects their private inventory. Compare
 both windows, Java views, open and close callbacks and the stored contents.
 In the second mode, cancel only Alice's open at NORMAL.

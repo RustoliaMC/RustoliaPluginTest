@@ -176,8 +176,7 @@ def observe(server, bots, mode, run):
             raise RuntimeError("unexpected inventory fixture")
         return observe_inventory(server, bots, run, swap=mode in SWAP_MODES, tagged=mode == "swap_data")
     target = {key: prepared[key] for key in ("x", "y", "z", "material")}
-    expected = "ender_chest" if mode in ENDER_MODES else "stone"
-    if prepared["mode"] != mode or target["material"] != expected:
+    if prepared["mode"] != mode or target["material"] != "stone":
         raise RuntimeError("unexpected block fixture")
     if mode in ENDER_MODES:
         return observe_ender(server, bots, run, target)

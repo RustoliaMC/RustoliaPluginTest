@@ -157,7 +157,13 @@ for (const cancel of [true, false]) {
     const { controller, bots } = await fixture(false, false)
     const actions = []
     bots.forEach((bot, i) => {
-      bot.block = 'ender_chest'
+      bot.block = 'air'
+      bot.blockAt = pos => pos.equals(point.offset(0, -1, 0)) ? { name: 'stone' } : { name: bot.block }
+      if (!i) bot.heldItem = { name: 'ender_chest' }
+      bot.setQuickBarSlot = slot => {
+        assert.equal(slot, 1)
+        bot.heldItem = null
+      }
       bot.currentWindow = null
       bot.closeWindow = async window => {
         assert.equal(window, bot.currentWindow)
@@ -167,6 +173,12 @@ for (const cancel of [true, false]) {
       bot._client.write = (name, packet) => {
         assert.equal(name, 'block_place')
         assert.equal(packet.hand, 'main_hand')
+        if (packet.direction === 1) {
+          assert.equal(i, 0)
+          assert.ok(packet.location.equals(point.offset(0, -1, 0)))
+          for (const player of bots) player.block = 'ender_chest'
+          return
+        }
         assert.equal(packet.direction, i ? 5 : 3)
         assert.ok(packet.location.equals(point))
         actions.push('open ' + i)
@@ -180,7 +192,7 @@ for (const cancel of [true, false]) {
         bot._client.emit('acknowledge_player_digging', { sequenceId: packet.sequence })
       }
     })
-    const { result } = await controller.request(request('ender-chest', { ...point, material: 'ender_chest' }))
+    const { result } = await controller.request(request('ender-chest', target))
     assert.deepEqual(actions, cancel ? ['open 0', 'open 1', 'close 1'] : ['open 0', 'close 0', 'open 1', 'close 1'])
     assert.deepEqual(result.clients.map(x => x.item), [cancel ? 'air' : 'diamond', 'emerald'])
     assert.ok(result.clients.every(x => x.rest_empty && x.other_closed))

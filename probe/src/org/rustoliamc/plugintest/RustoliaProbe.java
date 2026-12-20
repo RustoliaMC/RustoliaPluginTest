@@ -38,8 +38,8 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
             return world.getBlockAt(x, Y, z);
         }
 
-        Material targetMaterial() {
-            return EnderChestProbe.supports(mode) ? Material.ENDER_CHEST : Material.STONE;
+        Block support() {
+            return EnderChestProbe.supports(mode) ? target().getRelative(0, -1, 0) : target();
         }
 
         boolean ownsChunk() {
@@ -166,8 +166,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
             preparing.set(false);
             if (failure != null) failed(run, failure);
             else emit("\"type\":\"prepared\",\"run\":\"%s\",\"mode\":\"%s\","
-                + "\"x\":%d,\"y\":%d,\"z\":%d,\"material\":\"%s\"", run, mode, trial.x, Y, trial.z,
-                trial.targetMaterial().name().toLowerCase(Locale.ROOT));
+                + "\"x\":%d,\"y\":%d,\"z\":%d,\"material\":\"stone\"", run, mode, trial.x, Y, trial.z);
         });
     }
 
@@ -188,8 +187,8 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 }
             }
         }
-        trial.target().setType(trial.targetMaterial(), false);
-        if (trial.target().getType() != trial.targetMaterial()) throw new IllegalStateException("Target missing");
+        trial.support().setType(Material.STONE, false);
+        if (trial.support().getType() != Material.STONE) throw new IllegalStateException("Target missing");
         if (BlockWrites.supports(mode)) writes = BlockWrites.prepare(trial.target(), mode);
         return trial;
     }

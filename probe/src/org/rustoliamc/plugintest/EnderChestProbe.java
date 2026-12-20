@@ -50,6 +50,9 @@ final class EnderChestProbe implements Listener {
         if (setup) {
             if (!inventory.isEmpty() || player.isSneaking()) throw new IllegalStateException("Expected fresh player");
             inventory.setItem(0, stack);
+            if (player.getName().equals("Alice")) {
+                player.getInventory().setItemInMainHand(ItemStack.of(Material.ENDER_CHEST));
+            }
         }
         var contents = inventory.getContents();
         boolean matches = contents.length == 27 && stack.equals(contents[0]) && inventory.firstEmpty() == 1
