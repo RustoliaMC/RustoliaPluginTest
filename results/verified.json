@@ -22163,6 +22163,288 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 2,
       "verified_at": "2026-12-20T16:21:47.473212+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "storage.clear",
+      "driver": "player_storage",
+      "harness": "18c73cd7132681c3da8157efe0bdd266f7b61271c3da34e0e689258e89d26b97",
+      "issue": 30,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND:Lorg/bukkit/Material;",
+        "org.bukkit.Material#STICK:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.Inventory#clear()V",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItem(ILorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.PlayerInventory#setItemInOffHand(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "clear",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "before": {
+            "off": "diamond x4",
+            "storage": {
+              "1": "diamond x3",
+              "2": "stick x2",
+              "5": "diamond x2",
+              "8": "diamond x3"
+            }
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_off": "air",
+          "result": "void"
+        },
+        "rustolia": {
+          "actor": {
+            "off": "diamond x4",
+            "storage": {
+              "1": "diamond x3",
+              "2": "stick x2",
+              "5": "diamond x2",
+              "8": "diamond x3"
+            }
+          },
+          "actor_hand": "diamond x3",
+          "before": {
+            "off": "diamond x4",
+            "storage": {
+              "1": "diamond x3",
+              "2": "stick x2",
+              "5": "diamond x2",
+              "8": "diamond x3"
+            }
+          },
+          "immediate": {
+            "off": "diamond x4",
+            "storage": {
+              "1": "diamond x3",
+              "2": "stick x2",
+              "5": "diamond x2",
+              "8": "diamond x3"
+            }
+          },
+          "later": {
+            "off": "diamond x4",
+            "storage": {
+              "1": "diamond x3",
+              "2": "stick x2",
+              "5": "diamond x2",
+              "8": "diamond x3"
+            }
+          },
+          "observer": "diamond x3",
+          "observer_off": "diamond x4",
+          "result": "unsupported"
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "f848ea54a588385b216f9bc103c216174633c1ecd6a05c4e3887836f3feca0f9",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T16:24:11.188730+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "storage.blank",
+      "driver": "player_storage",
+      "harness": "220416ee943b26661d0594030778c6bcd13c79abb059418346f90e3940047cb8",
+      "issue": 30,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.Inventory#clear()V",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "blank",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_off": "air",
+          "result": "void"
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_off": "air",
+          "result": "unsupported"
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "cb4ac1a817430b3bb6567c20ac9bed8a9f8a0a3495e3003c7012131f65545550",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T16:27:32.597481+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "storage.one",
+      "driver": "player_storage",
+      "harness": "220416ee943b26661d0594030778c6bcd13c79abb059418346f90e3940047cb8",
+      "issue": 30,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#STICK:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.Inventory#clear()V",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItem(ILorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "one",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "before": {
+            "off": "air",
+            "storage": {
+              "1": "stick x1"
+            }
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_off": "air",
+          "result": "void"
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {
+              "1": "stick x1"
+            }
+          },
+          "actor_hand": "stick x1",
+          "before": {
+            "off": "air",
+            "storage": {
+              "1": "stick x1"
+            }
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {
+              "1": "stick x1"
+            }
+          },
+          "later": {
+            "off": "air",
+            "storage": {
+              "1": "stick x1"
+            }
+          },
+          "observer": "stick x1",
+          "observer_off": "air",
+          "result": "unsupported"
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "cb4ac1a817430b3bb6567c20ac9bed8a9f8a0a3495e3003c7012131f65545550",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T16:30:08.009852+00:00"
     }
   ],
   "schema": 1
