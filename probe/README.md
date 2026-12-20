@@ -98,6 +98,13 @@ The separate `potion_speed_*` controls run the same transitions with
 Speed. Verify the effect and its amplifier on the actor and require
 the player to stay visible. Each family has its own uncancelled control.
 
+For `scheduled_slot`, alternate a stick and a diamond 48 times. Record
+the hand and slot during PlayerItemHeldEvent at MONITOR, from a task
+scheduled by that listener, and from a second task scheduled by the first.
+Wait for both tasks and both clients before the next input. A mixed reading
+means some samples still had the previous value while others had the
+requested value. Raw per-selection values remain in the private logs.
+
 The `xp_*` cases compare grants, levels, progress, lifetime totals, point
 conversion and client-only displays. Each fresh player starts at zero.
 Alice selects the next hotbar slot. Her entity task invokes one method,

@@ -189,6 +189,30 @@ class Controller {
     }
   }
 
+  async alternateSlot ({ x, y, z, material, slot, first }) {
+    if (this.bots.length !== 2 || ![0, 1].includes(slot) || typeof first !== 'boolean' ||
+        ![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid selection fixture')
+    const [actor, observer] = this.bots
+    const target = new Vec3(x, y, z)
+    const remote = () => observer.entities[actor.entity.id]
+    if (first) {
+      await this.waitUntil(() => this.bots.every(bot => bot.entity.onGround && bot.blockAt(target)?.name === material) &&
+        actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.08 &&
+        observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.08 &&
+        actor.inventory.slots[actor.QUICK_BAR_START + 1]?.name === 'diamond' &&
+        actor.heldItem?.name === 'stick' && remote()?.heldItem?.name === 'stick',
+        15000, 'Hotbar or starting positions not synchronized')
+      await this.sleep(600)
+    }
+    this.check()
+    if (actor.quickBarSlot !== 1 - slot) throw new Error('Unexpected selection before input')
+    actor.setQuickBarSlot(slot)
+    await this.sleep(250)
+    this.check()
+    if (!remote() || actor.quickBarSlot !== slot) throw new Error('Lost player or input')
+    return { actor: actor.heldItem?.name ?? 'air', observer: remote().heldItem?.name ?? 'air' }
+  }
+
   async selectSlot () {
     if (this.bots.length !== 2) throw new Error('Join first')
     const [actor, observer] = this.bots
@@ -847,6 +871,7 @@ class Controller {
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break
         case 'place': result = await this.placeBlock(message); break
         case 'select-slot': result = await this.selectSlot(); break
+        case 'alternate-slot': result = await this.alternateSlot(message); break
         case 'swap-hands': result = await this.swapHands(); break
         case 'swap-tagged': result = await this.swapHands(true); break
         case 'sneak': result = await this.sneak(message); break

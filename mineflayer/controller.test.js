@@ -195,6 +195,30 @@ test('check invisibility flags independently from the effect on each client', as
   }
 })
 
+test('alternating slots compare the held item on each client', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  for (const bot of [actor, observer]) bot.entity.onGround = true
+  const stick = { name: 'stick' }
+  const diamond = { name: 'diamond' }
+  actor.entity.id = 7
+  actor.quickBarSlot = 0
+  actor.QUICK_BAR_START = 36
+  actor.inventory = { slots: { 36: stick, 37: diamond } }
+  actor.heldItem = stick
+  observer.entities = { 7: { heldItem: stick } }
+  actor.setQuickBarSlot = slot => {
+    actor.quickBarSlot = slot
+    actor.heldItem = actor.inventory.slots[36 + slot]
+    observer.entities[7].heldItem = diamond
+  }
+  for (const slot of [1, 0]) {
+    const response = await controller.request(request('alternate-slot', { ...target, slot, first: slot === 1 }))
+    assert.deepEqual(response.result, { actor: slot ? 'diamond' : 'stick', observer: 'diamond' })
+  }
+  const invalid = await controller.request(request('alternate-slot', { ...target, slot: 0, first: false }))
+  assert.equal(invalid.ok, false)
+})
+
 for (const update of [true, false]) {
   test('experience records packet delivery and other player isolation ' + update, async () => {
     const { controller, bots: [actor, observer] } = await fixture(false, false)

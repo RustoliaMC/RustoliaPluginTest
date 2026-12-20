@@ -49,7 +49,7 @@ WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
          *SNEAK_MODES, *SPRINT_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
          *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES,
-         *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES, *SPEED_MODES)
+         *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES, *SPEED_MODES, "scheduled_slot")
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -497,6 +497,29 @@ def observe_potion(server, bots, run, target, mode):
     return dict(events=events, steps=steps)
 
 
+def observe_scheduled_slot(server, bots, run, target):
+    from lab.scheduled_slot import SAMPLES, summarize
+
+    def receive(kind):
+        deadline = monotonic() + 30
+        while True:
+            row = marker(server.receive(deadline))
+            if not row or row.get("run") != run:
+                continue
+            if row["type"] != kind:
+                raise RuntimeError("Unexpected scheduled slot response")
+            return row
+
+    samples = []
+    for n in range(1, SAMPLES + 1):
+        view = bots.request("alternate-slot", 30, **target, slot=n % 2, first=n == 1)
+        samples.append((receive("scheduled_slots"), view))
+    server.send(f"rpt inspect {run}")
+    if receive("scheduled_count")["total"] != SAMPLES:
+        raise RuntimeError("Wrong number of hotbar events")
+    return summarize(samples)
+
+
 def observe_experience(server, bots, run, target):
     view = bots.request("experience", 30, **target)
     server.send(f"rpt inspect {run}")
@@ -552,6 +575,8 @@ def observe(server, bots, mode, run):
         return observe_teleport(server, bots, run, target)
     if mode in XP_MODES:
         return observe_experience(server, bots, run, target)
+    if mode == "scheduled_slot":
+        return observe_scheduled_slot(server, bots, run, target)
     if mode in POTION_MODES or mode in SPEED_MODES:
         return observe_potion(server, bots, run, target, mode)
     if mode in VISIBILITY_MODES:
