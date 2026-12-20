@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Opt-in foreground supervisor for one dedicated Codex thread on a Linux test host."""
+"""Opt-in foreground supervisor on Linux, or Windows with a Debian test worker."""
 import argparse
 from datetime import datetime, timezone
+import errno
 import json
 import os
+from pathlib import Path
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -47,16 +50,41 @@ def prompt(reason, sha, args):
                if args.publish else "Local commits only. No remote writes.")
     report = ("You may submit independently reproduced Rustolia issues and test-only PRs per AGENTS.md."
               if args.report else "Keep upstream reports as private drafts. No upstream writes.")
+    worker = ""
+    if os.getenv("RPT_WORKER"):
+        worker = f"""Keep Codex, Git, GitHub authentication and the authoritative SQLite ledger on Windows.
+Use noninteractive PowerShell and python lab.py on Windows. Never copy credentials to Debian.
+Use the following Windows commands instead of local Linux build and trial instructions.
+python "$env:RPT_WORKER" status
+python "$env:RPT_WORKER" prepare {sha}
+python "$env:RPT_WORKER" run {sha} CASE --accept-eula
+python "$env:RPT_WORKER" logs RUN_ID
+Replace CASE and RUN_ID with actual case and run identifiers. The worker handles Debian builds and live tests.
+"""
     return f"""Conduct one {reason} investigation on Rustolia main at {sha}.
 Read AGENTS.md and docs/agent.md first. Private state is {state_path()}.
 The operator supplied --accept-eula for these isolated trials. {publish} {report}
-Use this exact SHA, check your prior tasks and run the relevant paired tests yourself.
+{worker}Use this exact SHA, check your prior tasks and run the relevant paired tests yourself.
 End your final response with a line containing only COMPLETE for a finished batch,
 or BLOCKED when the batch needs intervention. Stop after one batch. Never start a watcher."""
 
 
+def codex_program():
+    if sys.platform != "win32":
+        return ["codex"]
+    # Prefer the user's npm installation. Bypass cmd.exe and PowerShell shims so
+    # that paths, UUIDs and the stdin prompt need no shell escaping.
+    shim = shutil.which("codex.cmd")
+    node = shutil.which("node.exe")
+    if shim and node:
+        cli = Path(shim).parent / "node_modules/@openai/codex/bin/codex.js"
+        if cli.is_file():
+            return [node, str(cli)]
+    return [shutil.which("codex.exe") or "codex.exe"]
+
+
 def command(thread, state, message):
-    argv = ["codex", "exec", "--sandbox", "workspace-write", "--add-dir", str(state),
+    argv = [*codex_program(), "exec", "--sandbox", "workspace-write", "--add-dir", str(state),
             "-c", "sandbox_workspace_write.network_access=true",
             "-c", 'approval_policy="never"', "--json", "--output-last-message", str(message)]
     if ROOT.parent.name == "worktrees":
@@ -66,6 +94,27 @@ def command(thread, state, message):
     if thread:
         argv.extend(["resume", str(uuid.UUID(thread))])
     return argv + ["-"]
+
+
+def stop_tree(process):
+    if sys.platform == "win32":
+        taskkill = Path(os.environ["SystemRoot"]) / "System32/taskkill.exe"
+        try:
+            subprocess.run([str(taskkill), "/PID", str(process.pid), "/T", "/F"],
+                           timeout=15, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        if process.poll() is None:
+            process.kill()
+        process.wait()
+        return
+    os.killpg(process.pid, signal.SIGTERM)
+    try:
+        process.wait(15)
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
 
 
 def get_thread(log):
@@ -95,18 +144,15 @@ def turn(db, sha, reason, args):
     try:
         argv = command(thread, state, message)
         with log.open("xb") as stream, (logdir / "stderr.log").open("xb") as stderr:
+            flags = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW}
+                     if sys.platform == "win32" else {"start_new_session": True})
             process = subprocess.Popen(argv, cwd=ROOT, stdin=subprocess.PIPE, stdout=stream, stderr=stderr,
-                                       start_new_session=True)
+                                       **flags)
             try:
                 process.communicate(prompt(reason, sha, args).encode(), timeout=args.timeout)
             finally:
                 if process.poll() is None:
-                    os.killpg(process.pid, signal.SIGTERM)
-                    try:
-                        process.wait(15)
-                    except subprocess.TimeoutExpired:
-                        os.killpg(process.pid, signal.SIGKILL)
-                        process.wait()
+                    stop_tree(process)
         thread = get_thread(log) or thread
         if process.returncode or not thread or not message.is_file():
             raise RuntimeError("Codex did not finish cleanly")
@@ -130,6 +176,24 @@ def turn(db, sha, reason, args):
     return outcome
 
 
+def acquire_lock(path):
+    lock = path.open("a+b")
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as exc:
+        lock.close()
+        if exc.errno in (errno.EAGAIN, errno.EACCES, errno.EDEADLK):
+            raise BlockingIOError("another watcher holds this state directory") from exc
+        raise
+    return lock
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -145,23 +209,34 @@ def main():
     args = parser.parse_args()
     if args.report and not args.publish:
         parser.error("--report requires --publish")
-    if min(args.poll, args.idle, args.timeout) < 1 or sys.platform != "linux":
-        parser.error("requires Linux and positive intervals (seconds)")
-    import fcntl
-    os.umask(0o077)
+    if min(args.poll, args.idle, args.timeout) < 1:
+        parser.error("requires positive intervals (seconds)")
+    if sys.platform == "win32":
+        worker = Path(os.getenv("RPT_WORKER", ""))
+        if not worker.is_absolute() or worker.suffix.lower() != ".py" or not worker.is_file():
+            parser.error("set RPT_WORKER to the absolute path of the Windows Debian worker helper (.py)")
+    elif sys.platform == "linux":
+        os.umask(0o077)
+    else:
+        parser.error("requires Linux or Windows with RPT_WORKER")
     state = state_path()
     if not (state / "coverage.sqlite3").exists():
         parser.error("initialize the inventory with python lab.py init first")
     sources_path().mkdir(parents=True, exist_ok=True)
     os.environ["RPT_STATE"] = str(state)
-    os.environ["TMPDIR"] = str(state)
-    for var, folder in (("GRADLE_USER_HOME", "gradle"), ("CARGO_HOME", "cargo"), ("npm_config_cache", "npm")):
-        os.environ[var] = str(state / folder)
-    lock = (state / "watch.lock").open("a+")
+    if sys.platform == "linux":
+        os.environ["TMPDIR"] = str(state)
+        for var, folder in (("GRADLE_USER_HOME", "gradle"), ("CARGO_HOME", "cargo"), ("npm_config_cache", "npm")):
+            os.environ[var] = str(state / folder)
     try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        parser.error("another watcher holds this state directory")
+        lock = acquire_lock(state / "watch.lock")
+    except BlockingIOError as exc:
+        parser.error(str(exc))
+    with lock:
+        supervise(state, args)
+
+
+def supervise(state, args):
     db = connect(state / "coverage.sqlite3")
     sync_cases(db)
     with db:

@@ -6,6 +6,17 @@ Use an isolated Linux worker and a dedicated account. Provision JDK 25, Git (inc
 
 The server and Gradle builds execute upstream code. Only use trusted sources and disposable worlds. The server processes receive a restricted environment. The worker account can still access its files. Keep the test machine separate from production and avoid mounting unrelated repositories or credentials.
 
+### Windows host with a Debian worker
+
+Keep Codex and GitHub authentication and the campaign SQLite database on Windows. For this setup, set `RPT_WORKER` to the absolute path of your local Python SSH helper. The helper is site-specific and lives outside Git. Use `python` for the Windows commands. The supervisor passes these instructions to each investigation.
+
+- `python "$env:RPT_WORKER" status` checks the Debian toolchain and installed bundles.
+- `python "$env:RPT_WORKER" prepare SHA` synchronizes the clean committed harness, prepares the exact candidate, refreshes the probe and runs offline checks.
+- `python "$env:RPT_WORKER" run SHA CASE --accept-eula` runs the paired scenario on Debian. The helper checks the returned revisions and observations before recording the run in the host ledger.
+- `python "$env:RPT_WORKER" logs RUN_ID` reads private worker logs. Use the Windows ledger for tasks, review, verification and export.
+
+Use a dedicated SSH key with a pinned host key and agent forwarding disabled. Keep the worker signed out of Codex and GitHub. Use the Linux build and test commands below only on a Linux host.
+
 ## Explicit start
 
 The commands in this section launch a real campaign. Use the EULA flag only after accepting the [Minecraft EULA](https://aka.ms/MinecraftEULA). Choose one mode. Each line below is an alternative.
