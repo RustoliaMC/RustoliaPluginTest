@@ -11,7 +11,7 @@ def observations(mode, n=None):
     plan = writes.plan(mode)
     if n is None:
         n = len(plan)
-    values = dict(plan[:n])
+    values = {i: item for i, item in plan[:n] if item is not None}
     state = dict(storage=values, off="air")
     main = values.get("1", "air")
     result = dict(completed=n, status="complete" if n == len(plan) else "invalid")
@@ -25,6 +25,9 @@ class StorageWrite(unittest.TestCase):
         self.assertEqual(writes.plan("single"), [("17", "stick x64")])
         self.assertEqual(writes.plan("reverse"), list(reversed(writes.plan("forward"))))
         self.assertEqual(writes.plan("forward"), writes.plan("split"))
+        self.assertEqual(writes.plan("forward"), writes.plan("paced"))
+        self.assertEqual(observations("empty")["actor"], writes.initial())
+        self.assertEqual(writes.plan("light"), [(str(i), "stick x1") for i in range(36)])
         self.assertEqual(observations("repeat")["actor"]["storage"], {"1": "stick x36"})
         for mode in writes.MODES:
             ref = writes.summarize(observations(mode), mode)
@@ -60,7 +63,11 @@ class StorageWrite(unittest.TestCase):
                 writes.validate(dict(canvas=ref, rustolia=dict(ref, **{k: v})), "single")
 
     def test_one_player_action(self):
-        raw = observations("reverse", 18)
+        self.check_action("reverse", {})
+        self.check_action("paced", {"paced": True})
+
+    def check_action(self, mode, options):
+        raw = observations(mode, 18)
         server, bots = Mock(), Mock()
         bots.request.return_value = raw
         server.receive.side_effect = [
@@ -68,5 +75,5 @@ class StorageWrite(unittest.TestCase):
                                      result=raw["result"], after=raw["immediate"])),
             "RPT " + json.dumps(dict(type="storage_inspected", run="a", state=raw["later"])),
         ]
-        self.assertEqual(observe_storage(server, bots, "a", {}, "writes_reverse"), writes.summarize(raw, "reverse"))
-        bots.request.assert_called_once_with("storage", 30, before=writes.initial())
+        self.assertEqual(observe_storage(server, bots, "a", {}, "writes_" + mode), writes.summarize(raw, mode))
+        bots.request.assert_called_once_with("storage", 30, before=writes.initial(), **options)

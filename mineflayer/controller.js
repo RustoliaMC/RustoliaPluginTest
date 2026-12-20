@@ -426,8 +426,9 @@ class Controller {
     }
   }
 
-  async storage ({ x, y, z, material, before }) {
+  async storage ({ x, y, z, material, before, paced = false }) {
     if (this.bots.length !== 2 || ![x, y, z].every(Number.isSafeInteger) || material !== 'stone' ||
+        typeof paced !== 'boolean' ||
         !before || !before.storage || !['diamond x4', 'air'].includes(before.off)) throw new Error('Invalid storage fixture')
     const [actor, observer] = this.bots
     const target = new Vec3(x, y, z)
@@ -470,7 +471,7 @@ class Controller {
     this.check()
     if (!ready()) throw new Error('Starting contents changed')
     actor.setQuickBarSlot(1)
-    await this.sleep(1050)
+    await this.sleep(paced ? 4850 : 1050)
     this.check()
     const view = read()
     await this.sleep(350)

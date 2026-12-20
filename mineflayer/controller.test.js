@@ -228,11 +228,20 @@ test('indexed writes begin with empty storage and compare remote hands', async (
     actor.inventory.slots[17] = { name: 'stick', count: 64 }
   }
   const before = { storage: {}, off: 'air' }
+  const waits = []
+  controller.sleep = async ms => { waits.push(ms) }
   const reply = await controller.request(request('storage', { ...target, before }))
+  assert.deepEqual(waits, [500, 1050, 350])
   assert.deepEqual(reply.result, {
     actor: { storage: { 17: 'stick x64' }, off: 'air' },
     actor_hand: 'air', observer: 'air', observer_off: 'air'
   })
+  actor.quickBarSlot = 0
+  actor.inventory.slots = {}
+  waits.length = 0
+  const paced = await controller.request(request('storage', { ...target, before, paced: true }))
+  assert.deepEqual(paced.result, reply.result)
+  assert.deepEqual(waits, [500, 4850, 350])
 })
 
 test('storage maps the hotbar and checks the observer equipment independently', async () => {

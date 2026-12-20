@@ -37,7 +37,8 @@ TELEPORT_MODES = ("teleport_allow", "teleport_cause", "teleport_cancel", "telepo
 POTION_MODES = ("potion_add", "potion_cancel", "potion_remove", "potion_veto",
                 "potion_stronger", "potion_prevent", "potion_weaker", "potion_force")
 SPEED_MODES = tuple(mode.replace("potion_", "potion_speed_") for mode in POTION_MODES)
-INDEX_WRITE_MODES = ("writes_single", "writes_forward", "writes_reverse", "writes_repeat", "writes_split")
+INDEX_WRITE_MODES = ("writes_single", "writes_forward", "writes_reverse", "writes_repeat", "writes_split",
+                     "writes_light", "writes_paced", "writes_empty")
 STORAGE_MODES = ("storage_merge", "storage_full", "storage_remove", "storage_any", "storage_exact",
                  "storage_material", "storage_slot", "storage_clear", "storage_lookup",
                  "storage_assign", "storage_limit", "storage_invalid", "storage_contents")
@@ -533,7 +534,8 @@ def observe_storage(server, bots, run, target, mode):
     from lab import player_storage, storage_write
     indexed = mode in INDEX_WRITE_MODES
     before = storage_write.initial() if indexed else player_storage.initial(mode.removeprefix("storage_"))
-    view = bots.request("storage", 30, **target, before=before)
+    timing = {"paced": True} if mode == "writes_paced" else {}
+    view = bots.request("storage", 30, **target, before=before, **timing)
     server.send(f"rpt inspect {run}")
     result = {k: view[k] for k in ("actor", "actor_hand", "observer", "observer_off")}
     deadline = monotonic() + 30

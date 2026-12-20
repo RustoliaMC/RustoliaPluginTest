@@ -19,7 +19,7 @@ import org.bukkit.inventory.PlayerInventory;
 /** Inspect every storage slot and the offhand before and after a single inventory operation. */
 final class StorageProbe implements Listener {
     private static final Set<String> WRITES = Set.of("writes_single", "writes_forward", "writes_reverse",
-        "writes_repeat", "writes_split");
+        "writes_repeat", "writes_split", "writes_light", "writes_paced", "writes_empty");
     private static final Set<String> MODES = Set.of("storage_merge", "storage_full", "storage_remove",
         "storage_any", "storage_exact", "storage_material", "storage_slot", "storage_clear", "storage_lookup",
         "storage_assign", "storage_limit", "storage_invalid", "storage_contents");
@@ -154,7 +154,8 @@ final class StorageProbe implements Listener {
     // Stop at the first rejection. Keep exact progress and slot contents in private per-run logs.
     private CompletableFuture<Boolean> write(Session s, int start, String original) {
         int count = s.mode.equals("writes_single") ? 1 : 36;
-        int end = s.mode.equals("writes_split") ? start + 9 : count;
+        boolean paced = s.mode.equals("writes_paced");
+        int end = s.mode.equals("writes_split") || paced ? start + 9 : count;
         return plugin.onPlayer(s.actor, () -> {
             var inv = s.actor.getInventory();
             if (!Bukkit.isOwnedByCurrentRegion(s.actor) || inv.getHeldItemSlot() != 1) {
@@ -167,10 +168,15 @@ final class StorageProbe implements Listener {
                 int slot = switch (s.mode) {
                     case "writes_single" -> 17;
                     case "writes_reverse" -> 35 - i;
-                    case "writes_repeat" -> 1;
+                    case "writes_repeat", "writes_empty" -> 1;
                     default -> i;
                 };
-                var stack = s.mode.equals("writes_repeat") ? stick(i + 1) : slot == 1 ? diamond(61) : stick(64);
+                var stack = switch (s.mode) {
+                    case "writes_empty" -> null;
+                    case "writes_repeat" -> stick(i + 1);
+                    case "writes_light" -> stick(1);
+                    default -> slot == 1 ? diamond(61) : stick(64);
+                };
                 try {
                     inv.setItem(slot, stack);
                 } catch (IllegalArgumentException rejected) {
@@ -188,7 +194,15 @@ final class StorageProbe implements Listener {
             plugin.emit("\"type\":\"storage_action\",\"run\":\"%s\",\"before\":%s,\"result\":"
                 + "{\"completed\":%d,\"status\":\"%s\"},\"after\":%s", s.run, before, i, result, state(inv));
             return (String) null;
-        }).thenCompose(next -> next == null ? CompletableFuture.completedFuture(true) : write(s, end, next));
+        }).thenCompose(next -> {
+            if (next == null) return CompletableFuture.completedFuture(true);
+            if (!paced) return write(s, end, next);
+            var ready = new CompletableFuture<Void>();
+            Runnable retired = () -> ready.completeExceptionally(new IllegalStateException("Player retired"));
+            var wait = s.actor.getScheduler().runDelayed(plugin, task -> ready.complete(null), retired, 20L);
+            if (wait == null) retired.run();
+            return ready.thenCompose(ignored -> write(s, end, next));
+        });
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

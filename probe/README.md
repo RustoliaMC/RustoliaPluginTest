@@ -110,8 +110,11 @@ nor the message. Repeat each Java read once both clients have settled.
 
 The `writes_*` cases start with an empty inventory and offhand. Write
 slot 17 once, write the selected slot repeatedly, or fill 36 slots in
-ascending or descending order. Compare a single task with four tasks
-of nine writes each. Stop on the first rejected call. All agreement
+ascending or descending order. The light fill places one stick in each
+slot. The empty case clears the same empty slot 36 times. Compare a
+single task with four tasks of nine writes each, either consecutive
+or with a 20 tick delay between groups. Stop on the first rejected
+call. All agreement
 fields compare against the exact sequence of successful writes. Public
 progress distinguishes all, none and partial completion, with exact
 counts and slot contents retained privately. Invalid denotes an
