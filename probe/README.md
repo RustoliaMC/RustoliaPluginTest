@@ -116,6 +116,14 @@ queries, the backing attachment, effective entries, callbacks and a
 direct yes or no message to Alice. Bob must receive neither the node
 nor the message. Repeat each Java read once both clients have settled.
 
+The `armor.*` cases use an empty player inventory, a real slot selection
+and two player tasks. Compare indices 36–39, armor arrays, named getters
+and equipment slots through both PlayerInventory and EntityEquipment.
+Test each setter family independently. Both clients report the four
+pieces in boots-to-helmet order. Keep empty stacks distinct from null in
+Java. The silent overloads here check resulting equipment only. These
+cases make no claim about sound delivery.
+
 The `iterator.*` cases distinguish replacing a slot after moving
 forwards or backwards from resizing a fixed inventory or writing
 before moving. Check the returned stack and construct the replacement

@@ -247,6 +247,31 @@ test('permission messages check both recipients and retain no unrelated text', a
   assert.equal((await controller.request(request('permission', { ...target, step: 0 }))).ok, false)
 })
 
+test('read armor in boots-to-helmet order on each client independently', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  for (const bot of [actor, observer]) bot.entity.onGround = true
+  actor.entity.id = 7
+  actor.quickBarSlot = 0
+  actor.QUICK_BAR_START = 36
+  actor.inventory = { slots: {} }
+  actor.getEquipmentDestSlot = slot => ({ feet: 8, legs: 7, torso: 6, head: 5 })[slot]
+  const equipment = []
+  observer.entities = { 7: { equipment } }
+  actor.setQuickBarSlot = slot => {
+    actor.quickBarSlot = slot
+    equipment[2] = actor.inventory.slots[8] = { name: 'diamond_boots', count: 1 }
+    equipment[3] = { name: 'diamond_leggings', count: 1 }
+    actor.inventory.slots[6] = { name: 'diamond_chestplate', count: 1 }
+    equipment[5] = { name: 'private', count: 1 }
+    actor.inventory.slots[5] = { name: 'diamond_helmet', count: 1 }
+  }
+  const before = { storage: {}, off: 'air' }
+  controller.sleep = async () => {}
+  const reply = await controller.request(request('storage', { ...target, before, armor: true }))
+  assert.deepEqual(reply.result.armor, ['boots', 'air', 'chestplate', 'helmet'])
+  assert.deepEqual(reply.result.observer_armor, ['boots', 'leggings', 'air', 'other'])
+})
+
 test('indexed writes begin with empty storage and compare remote hands', async () => {
   const { controller, bots: [actor, observer] } = await fixture(false, false)
   for (const bot of [actor, observer]) bot.entity.onGround = true

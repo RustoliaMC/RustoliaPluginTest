@@ -471,9 +471,9 @@ class Controller {
     }
   }
 
-  async storage ({ x, y, z, material, before, paced = false }) {
+  async storage ({ x, y, z, material, before, paced = false, armor = false }) {
     if (this.bots.length !== 2 || ![x, y, z].every(Number.isSafeInteger) || material !== 'stone' ||
-        typeof paced !== 'boolean' ||
+        typeof paced !== 'boolean' || typeof armor !== 'boolean' ||
         !before || !before.storage || !['diamond x4', 'air'].includes(before.off)) throw new Error('Invalid storage fixture')
     const [actor, observer] = this.bots
     const target = new Vec3(x, y, z)
@@ -483,6 +483,11 @@ class Controller {
       if (!['stick', 'diamond'].includes(item.name)) return 'other'
       if (!Number.isSafeInteger(item.count)) throw new Error('Invalid storage count')
       return item.name + ' x' + item.count
+    }
+    const piece = item => {
+      if (!item) return 'air'
+      const match = /^diamond_(boots|leggings|chestplate|helmet)$/.exec(item.name)
+      return match && item.count === 1 ? match[1] : 'other'
     }
     const contents = () => {
       const storage = {}
@@ -495,15 +500,22 @@ class Controller {
     const read = () => {
       const entity = remote()
       if (!entity) throw new Error('Observer lost the actor')
-      return {
+      const view = {
         actor: contents(), actor_hand: describe(actor.heldItem),
         observer: describe(entity.equipment[0]), observer_off: describe(entity.equipment[1])
       }
+      if (armor) {
+        view.armor = ['feet', 'legs', 'torso', 'head'].map(
+          slot => piece(actor.inventory.slots[actor.getEquipmentDestSlot(slot)]))
+        view.observer_armor = [2, 3, 4, 5].map(i => piece(entity.equipment[i]))
+      }
+      return view
     }
     const ready = () => {
       if (actor.quickBarSlot !== 0 || !remote()?.equipment) return false
       const view = read()
       const initial = before.storage[0] ?? 'air'
+      if (armor && [...view.armor, ...view.observer_armor].some(v => v !== 'air')) return false
       return JSON.stringify(view.actor.storage) === JSON.stringify(before.storage) &&
         view.actor.off === before.off && view.observer_off === before.off &&
         view.actor_hand === initial && view.observer === initial
