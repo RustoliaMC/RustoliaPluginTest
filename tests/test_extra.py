@@ -45,6 +45,18 @@ class ExtraTest(unittest.TestCase):
             extra.validate(dict(canvas=broad, rustolia=dict(broad, readback=extra.expected("emptyfull")["readback"])),
                            "blank")
 
+    def test_single_occupied_extra_array_entries(self):
+        for mode, index, item in (("array_body", 1, "diamond x2"), ("array_saddle", 2, "stick x3")):
+            ref = extra.expected(mode)
+            slots = ["null"] * 3
+            slots[index] = item
+            self.assertEqual(ref["readback"], dict(indexed=slots, extra=slots))
+            self.assertEqual(ref["before"], extra.initial("blank"))
+            self.assertEqual(ref["immediate"], ref["before"])
+            rejected = deepcopy(ref)
+            rejected["result"]["action"] = "invalid"
+            self.assertEqual(extra.validate(dict(canvas=ref, rustolia=rejected), mode), "difference")
+
     def test_slot_order_and_rejection(self):
         self.assertEqual(extra.expected("blank")["readback"]["indexed"], ["null"] * 3)
         self.assertEqual(extra.expected("blank")["readback"]["inventory"], ["air"] * 3)

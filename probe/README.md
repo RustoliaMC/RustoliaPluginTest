@@ -161,7 +161,7 @@ maps updates for inventory indices 41 and 42 into window slots 41 and
 42, so its hotbar is unreliable for those writes. Include exceptions
 from overlong arrays and writes just outside the player inventory.
 The additional indexed offhand control, EquipmentSlot writes and
-null-padded arrays use indexed reads and getExtraContents for
+null-padded arrays (including body or saddle alone) use indexed reads and getExtraContents for
 confirmation. This isolates each write from empty equipment slot
 getter behavior. The original cases still compare both sets of
 equipment getters.

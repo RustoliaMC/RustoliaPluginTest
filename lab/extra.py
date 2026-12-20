@@ -14,6 +14,8 @@ FOCUSED = {
     "padpair": "Pass two entries to setExtraContents, five sticks and null.",
     "padfull": "Pass three entries to setExtraContents, five sticks and two nulls.",
     "emptyfull": "Pass an array of three null entries to setExtraContents.",
+    "array_body": "Call setExtraContents with null, two diamonds and null.",
+    "array_saddle": "Call setExtraContents with null, null and three sticks.",
 }
 STEPS = {
     **FOCUSED,
