@@ -2145,6 +2145,737 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 2,
       "verified_at": "2026-12-20T10:21:01.645384+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "held-slot.allow",
+      "driver": "held_slot",
+      "harness": "d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910",
+      "issue": null,
+      "members": [
+        "org.bukkit.event.player.PlayerItemHeldEvent",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItem(ILorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z"
+      ],
+      "mode": "allow",
+      "observations": {
+        "canvas": {
+          "actor": "diamond",
+          "actor_slot": 1,
+          "corrections": [],
+          "events": [
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "LOWEST",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "NORMAL",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "HIGH_IGNORE",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "MONITOR",
+              "selected": 0
+            }
+          ],
+          "observer": "diamond",
+          "server_hand": "diamond",
+          "server_slot": 1
+        },
+        "rustolia": {
+          "actor": "diamond",
+          "actor_slot": 1,
+          "corrections": [],
+          "events": [
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "LOWEST",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "NORMAL",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "HIGH_IGNORE",
+              "selected": 0
+            },
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "MONITOR",
+              "selected": 0
+            }
+          ],
+          "observer": "diamond",
+          "server_hand": "diamond",
+          "server_slot": 1
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6111c55b8ef9ddba7cbc74b4a831e9cb13c7b04615e9ec7ff47f5db77ab06069",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T10:22:55.436199+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "held-slot.cancel",
+      "driver": "held_slot",
+      "harness": "d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910",
+      "issue": null,
+      "members": [
+        "org.bukkit.event.player.PlayerItemHeldEvent",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerItemHeldEvent#setCancelled(Z)V",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItem(ILorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z"
+      ],
+      "mode": "cancel",
+      "observations": {
+        "canvas": {
+          "actor": "stick",
+          "actor_slot": 0,
+          "corrections": [
+            0
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "LOWEST",
+              "selected": 0
+            },
+            {
+              "cancelled": true,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "NORMAL",
+              "selected": 0
+            },
+            {
+              "cancelled": true,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "MONITOR",
+              "selected": 0
+            }
+          ],
+          "observer": "stick",
+          "server_hand": "stick",
+          "server_slot": 0
+        },
+        "rustolia": {
+          "actor": "stick",
+          "actor_slot": 0,
+          "corrections": [
+            0
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "LOWEST",
+              "selected": 0
+            },
+            {
+              "cancelled": true,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "NORMAL",
+              "selected": 0
+            },
+            {
+              "cancelled": true,
+              "next": 1,
+              "owned": true,
+              "previous": 0,
+              "priority": "MONITOR",
+              "selected": 0
+            }
+          ],
+          "observer": "stick",
+          "server_hand": "stick",
+          "server_slot": 0
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6111c55b8ef9ddba7cbc74b4a831e9cb13c7b04615e9ec7ff47f5db77ab06069",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T10:24:17.668162+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "swap-hands.allow",
+      "driver": "swap_hands",
+      "harness": "d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910",
+      "issue": null,
+      "members": [
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent",
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent#getMainHandItem()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent#getOffHandItem()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent#isCancelled()Z",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.PlayerInventory#setItemInOffHand(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;"
+      ],
+      "mode": "allow",
+      "observations": {
+        "canvas": {
+          "actor": [
+            "diamond",
+            "stick"
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": [
+            "diamond",
+            "stick"
+          ],
+          "server": [
+            "diamond",
+            "stick"
+          ]
+        },
+        "rustolia": {
+          "actor": [
+            "diamond",
+            "stick"
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": [
+            "diamond",
+            "stick"
+          ],
+          "server": [
+            "diamond",
+            "stick"
+          ]
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6111c55b8ef9ddba7cbc74b4a831e9cb13c7b04615e9ec7ff47f5db77ab06069",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T10:25:39.438220+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "swap-hands.cancel",
+      "driver": "swap_hands",
+      "harness": "d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910",
+      "issue": null,
+      "members": [
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent",
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent#getMainHandItem()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent#getOffHandItem()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent#setCancelled(Z)V",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.PlayerInventory#setItemInOffHand(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;"
+      ],
+      "mode": "cancel",
+      "observations": {
+        "canvas": {
+          "actor": [
+            "stick",
+            "diamond"
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": true,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": true,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": [
+            "stick",
+            "diamond"
+          ],
+          "server": [
+            "stick",
+            "diamond"
+          ]
+        },
+        "rustolia": {
+          "actor": [
+            "stick",
+            "diamond"
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": true,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": true,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": [
+            "stick",
+            "diamond"
+          ],
+          "server": [
+            "stick",
+            "diamond"
+          ]
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6111c55b8ef9ddba7cbc74b4a831e9cb13c7b04615e9ec7ff47f5db77ab06069",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T10:27:08.415493+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "swap-hands.replace",
+      "driver": "swap_hands",
+      "harness": "d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910",
+      "issue": null,
+      "members": [
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent",
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent#getMainHandItem()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent#getOffHandItem()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent#setMainHandItem(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.event.player.PlayerSwapHandItemsEvent#setOffHandItem(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.PlayerInventory#setItemInOffHand(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;"
+      ],
+      "mode": "replace",
+      "observations": {
+        "canvas": {
+          "actor": [
+            "emerald",
+            "air"
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "main": "emerald",
+              "off": "air",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "main": "emerald",
+              "off": "air",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "main": "emerald",
+              "off": "air",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": [
+            "emerald",
+            "air"
+          ],
+          "server": [
+            "emerald",
+            "air"
+          ]
+        },
+        "rustolia": {
+          "actor": [
+            "emerald",
+            "air"
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "main": "emerald",
+              "off": "air",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "main": "emerald",
+              "off": "air",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "main": "emerald",
+              "off": "air",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": [
+            "emerald",
+            "air"
+          ],
+          "server": [
+            "emerald",
+            "air"
+          ]
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6111c55b8ef9ddba7cbc74b4a831e9cb13c7b04615e9ec7ff47f5db77ab06069",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T10:28:29.531564+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "swap-hands.data",
+      "driver": "item_data",
+      "harness": "d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.persistence.PersistentDataContainerView#copyTo(Lorg/bukkit/persistence/PersistentDataContainer;Z)V",
+        "io.papermc.paper.persistence.PersistentDataContainerView#get(Lorg/bukkit/NamespacedKey;Lorg/bukkit/persistence/PersistentDataType;)Ljava/lang/Object;",
+        "io.papermc.paper.persistence.PersistentDataContainerView#getAdapterContext()Lorg/bukkit/persistence/PersistentDataAdapterContext;",
+        "io.papermc.paper.persistence.PersistentDataContainerView#getKeys()Ljava/util/Set;",
+        "io.papermc.paper.persistence.PersistentDataContainerView#getOrDefault(Lorg/bukkit/NamespacedKey;Lorg/bukkit/persistence/PersistentDataType;Ljava/lang/Object;)Ljava/lang/Object;",
+        "io.papermc.paper.persistence.PersistentDataContainerView#getSize()I",
+        "io.papermc.paper.persistence.PersistentDataContainerView#has(Lorg/bukkit/NamespacedKey;)Z",
+        "io.papermc.paper.persistence.PersistentDataContainerView#has(Lorg/bukkit/NamespacedKey;Lorg/bukkit/persistence/PersistentDataType;)Z",
+        "io.papermc.paper.persistence.PersistentDataContainerView#isEmpty()Z",
+        "io.papermc.paper.persistence.PersistentDataContainerView#serializeToBytes()[B",
+        "org.bukkit.NamespacedKey#<init>(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V",
+        "org.bukkit.inventory.ItemStack#clone()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#deserializeBytes([B)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#editPersistentDataContainer(Ljava/util/function/Consumer;)Z",
+        "org.bukkit.inventory.ItemStack#equals(Ljava/lang/Object;)Z",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getItemMeta()Lorg/bukkit/inventory/meta/ItemMeta;",
+        "org.bukkit.inventory.ItemStack#getPersistentDataContainer()Lio/papermc/paper/persistence/PersistentDataContainerView;",
+        "org.bukkit.inventory.ItemStack#isSimilar(Lorg/bukkit/inventory/ItemStack;)Z",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#serializeAsBytes()[B",
+        "org.bukkit.inventory.ItemStack#setAmount(I)V",
+        "org.bukkit.inventory.ItemStack#setItemMeta(Lorg/bukkit/inventory/meta/ItemMeta;)Z",
+        "org.bukkit.persistence.PersistentDataAdapterContext#newPersistentDataContainer()Lorg/bukkit/persistence/PersistentDataContainer;",
+        "org.bukkit.persistence.PersistentDataContainer#readFromBytes([B)V",
+        "org.bukkit.persistence.PersistentDataContainer#readFromBytes([BZ)V",
+        "org.bukkit.persistence.PersistentDataContainer#remove(Lorg/bukkit/NamespacedKey;)V",
+        "org.bukkit.persistence.PersistentDataContainer#set(Lorg/bukkit/NamespacedKey;Lorg/bukkit/persistence/PersistentDataType;Ljava/lang/Object;)V",
+        "org.bukkit.persistence.PersistentDataHolder#getPersistentDataContainer()Lorg/bukkit/persistence/PersistentDataContainer;",
+        "org.bukkit.persistence.PersistentDataType#INTEGER:Lorg/bukkit/persistence/PersistentDataType;",
+        "org.bukkit.persistence.PersistentDataType#STRING:Lorg/bukkit/persistence/PersistentDataType;"
+      ],
+      "mode": "data",
+      "observations": {
+        "canvas": {
+          "actor": [
+            "diamond",
+            "stick"
+          ],
+          "checks": {
+            "absent": true,
+            "actor_amounts": true,
+            "amount_independent": true,
+            "clear": true,
+            "clone_isolated": true,
+            "copy_preserve": true,
+            "copy_replace": true,
+            "detached_meta": true,
+            "edited": true,
+            "event_item": true,
+            "initial_empty": true,
+            "inventory_after": true,
+            "inventory_before": true,
+            "keys": true,
+            "merge": true,
+            "meta_independent": true,
+            "observer_amounts": true,
+            "removed": true,
+            "set_meta": true,
+            "stack_roundtrip": true,
+            "typed": true,
+            "wrong_type_rejected": true
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": [
+            "diamond",
+            "stick"
+          ],
+          "server": [
+            "diamond",
+            "stick"
+          ]
+        },
+        "rustolia": {
+          "actor": [
+            "diamond",
+            "stick"
+          ],
+          "checks": {
+            "absent": true,
+            "actor_amounts": true,
+            "amount_independent": true,
+            "clear": true,
+            "clone_isolated": true,
+            "copy_preserve": true,
+            "copy_replace": true,
+            "detached_meta": true,
+            "edited": true,
+            "event_item": true,
+            "initial_empty": true,
+            "inventory_after": true,
+            "inventory_before": true,
+            "keys": true,
+            "merge": true,
+            "meta_independent": true,
+            "observer_amounts": true,
+            "removed": true,
+            "set_meta": true,
+            "stack_roundtrip": true,
+            "typed": true,
+            "wrong_type_rejected": true
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "main": "diamond",
+              "off": "stick",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": [
+            "diamond",
+            "stick"
+          ],
+          "server": [
+            "diamond",
+            "stick"
+          ]
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6111c55b8ef9ddba7cbc74b4a831e9cb13c7b04615e9ec7ff47f5db77ab06069",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T10:29:51.056148+00:00"
     }
   ],
   "schema": 1
