@@ -90,6 +90,24 @@ class LocalLab(unittest.TestCase):
         self.addCleanup(copy.close)
         self.assertEqual(copy.execute("SELECT COUNT(*) FROM verified").fetchone()[0], 1)
 
+    def test_cancellation_reversed_before_monitor_needs_own_control(self):
+        side = block_break.expected("restore")
+        self.assertEqual([e["priority"] for e in side["events"]],
+                         ["LOWEST", "LOW", "NORMAL", "HIGH", "HIGHEST", "MONITOR"])
+        self.assertEqual([e["cancelled"] for e in side["events"]], [False, False, True, True, False, False])
+        self.assertEqual([side[k] for k in ("actor", "observer", "world")], ["air"] * 3)
+        self.trial("restore")
+        rid = self.trial("restore")
+        with self.assertRaisesRegex(ValueError, "allow control"):
+            evidence.verify(self.db, rid)
+        self.trial()
+        self.assertEqual(evidence.verify(self.db, rid)["outcome"], "match")
+        pair = dict(canvas=side, rustolia=block_break.expected("allow"))
+        self.assertEqual(block_break.validate(pair, "restore"), "difference")
+        pair["canvas"] = block_break.expected("cancel")
+        with self.assertRaisesRegex(ValueError, "control"):
+            block_break.validate(pair, "restore")
+
     def test_differences_need_consistent_repeats_and_control(self):
         for _ in range(3):
             rid = self.trial("cancel", {"actor": "air"})

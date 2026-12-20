@@ -104,8 +104,8 @@ def verify(db, run_id, issue=None, pr=None):
     if not run or run["outcome"] not in MIN_TRIALS:
         raise ValueError("Select a completed, conclusive run")
     spec = case_for(db, run["case_id"])
-    if run["case_id"].endswith(".cancel"):
-        control = run["case_id"].removesuffix(".cancel") + ".allow"
+    if run["case_id"].endswith((".cancel", ".restore")):
+        control = run["case_id"].rsplit(".", 1)[0] + ".allow"
         allowed = db.execute("""SELECT outcome FROM runs WHERE case_id=?
                               AND rustolia=? AND canvas=? AND harness=? AND probe=?
                               ORDER BY started DESC LIMIT 1""",

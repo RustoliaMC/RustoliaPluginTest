@@ -1,0 +1,13 @@
+{
+  "id": "block-break.restore",
+  "title": "Clear an earlier cancellation and let the original break complete",
+  "driver": "block_break",
+  "mode": "restore",
+  "members": [
+    "org.bukkit.event.block.BlockBreakEvent",
+    "org.bukkit.event.block.BlockBreakEvent#isCancelled()Z",
+    "org.bukkit.event.block.BlockBreakEvent#setCancelled(Z)V",
+    "org.bukkit.event.block.BlockEvent#getBlock()Lorg/bukkit/block/Block;",
+    "org.bukkit.block.Block#getType()Lorg/bukkit/Material;"
+  ]
+}

@@ -22,7 +22,7 @@ else:
 
 EVENT_KEYS = ("priority", "player", "cancelled", "owned", "material")
 SLOT_MODES = ("slot_allow", "slot_cancel")
-MODES = ("allow", "cancel", *SLOT_MODES)
+MODES = ("allow", "cancel", "restore", *SLOT_MODES)
 # Offline profiles used by the two Mineflayer clients on the pinned reference.
 PLAYERS = [
     {"name": "Alice", "uuid": "10920508-d5d8-3eed-93d2-92f193afe7d7"},

@@ -24,7 +24,7 @@ must also be reviewed when extending the probe.
 
 ## Console and observations
 
-The server console accepts `rpt prepare <run-id> <allow|cancel|slot_allow|slot_cancel>` and
+The server console accepts `rpt prepare <run-id> <allow|cancel|restore|slot_allow|slot_cancel>` and
 `rpt inspect <run-id>`. Use a fresh ID of 1–64 letters, digits, underscores
 or hyphens for each trial. Run one trial at a time. Wait for the client
 observations and final inspection before preparing the next trial.
@@ -59,6 +59,9 @@ coordinates for each server.
 
 The plugin observes all six Bukkit priorities. At NORMAL, `cancel` calls
 `setCancelled(true)` before recording that listener's observation.
+`restore` also cancels at NORMAL, then clears the flag at HIGHEST. The
+expected block is air after the break and the listener that ignores
+cancelled events at HIGH should have been skipped.
 `allow` leaves the event untouched. A second HIGH listener, labeled
 `HIGH_IGNORE`, registers with `ignoreCancelled=true`. Order within HIGH
 is unspecified. MONITOR is read-only. The explicit inspect also works when

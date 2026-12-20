@@ -86,7 +86,8 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         String run = args[1];
         try {
             if (args.length == 3 && args[0].equals("prepare")
-                    && (args[2].equals("cancel") || args[2].equals("allow") || HeldSlotProbe.supports(args[2]))) {
+                    && (args[2].equals("cancel") || args[2].equals("allow") || args[2].equals("restore")
+                        || HeldSlotProbe.supports(args[2]))) {
                 prepare(run, args[2]);
             } else if (args.length == 2 && args[0].equals("inspect")) {
                 Trial trial = active;
@@ -195,7 +196,9 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         try {
             Block block = event.getBlock();
             if (!trial.matches(block)) return;
-            if (priority.equals("NORMAL") && trial.mode.equals("cancel")) event.setCancelled(true);
+            boolean restore = trial.mode.equals("restore");
+            if (priority.equals("NORMAL") && (trial.mode.equals("cancel") || restore)) event.setCancelled(true);
+            if (priority.equals("HIGHEST") && restore) event.setCancelled(false);
             String player = event.getPlayer().getName();
             if (!player.matches("[a-zA-Z0-9_]{1,16}")) player = "invalid";
             emit("\"type\":\"event\",\"run\":\"%s\",\"priority\":\"%s\",\"player\":\"%s\","

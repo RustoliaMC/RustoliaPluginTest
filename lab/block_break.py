@@ -5,14 +5,18 @@ PRIORITIES = ["LOWEST", "LOW", "NORMAL", "HIGH", "HIGH_IGNORE", "HIGHEST", "MONI
 
 
 def expected(mode):
-    if mode not in ("allow", "cancel"):
+    if mode not in ("allow", "cancel", "restore"):
         raise ValueError("Unknown probe mode")
     cancel = mode == "cancel"
     block = "stone" if cancel else "air"
-    events = [
-        dict(priority=p, player="Alice", material="stone", owned=True, cancelled=cancel and n >= 2)
-        for n, p in enumerate(PRIORITIES) if p != "HIGH_IGNORE" or not cancel
-    ]
+    events = []
+    for priority in PRIORITIES:
+        if priority == "HIGH_IGNORE" and mode != "allow":
+            continue
+        cancelled = (mode != "allow" and priority in ("NORMAL", "HIGH")) or (
+            cancel and priority in ("HIGHEST", "MONITOR"))
+        events.append(dict(priority=priority, player="Alice", material="stone", owned=True,
+                           cancelled=cancelled))
     return dict(events=events, world=block, actor=block, observer=block)
 
 
@@ -48,6 +52,8 @@ def report_fields(record):
     """Summarize client, world and listener evidence without diagnosing the cause."""
     cancel = record["mode"] == "cancel"
     action = "after BlockBreakEvent cancellation" if cancel else "after an uncancelled BlockBreakEvent"
+    if record["mode"] == "restore":
+        action = "after a higher-priority listener clears BlockBreakEvent cancellation"
     expected = record["observations"]["canvas"]
     actual = record["observations"]["rustolia"]
     rows = []
@@ -87,6 +93,8 @@ def report_fields(record):
 
     behavior = ("Cancel the event at `NORMAL` with `setCancelled(true)`."
                 if cancel else "Leave the event uncancelled.")
+    if record["mode"] == "restore":
+        behavior = "Call `setCancelled(true)` at `NORMAL` and `setCancelled(false)` at `HIGHEST`."
     steps = [
         "1. Load RustoliaProbe on each clean server. Connect Alice and Bob in creative mode.",
         "2. Observe `BlockBreakEvent` at every priority, including a second `HIGH` listener "
