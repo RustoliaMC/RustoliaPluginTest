@@ -7356,6 +7356,766 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 2,
       "verified_at": "2026-12-20T12:30:40.370925+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "inventory-click.allow",
+      "driver": "inventory_click",
+      "harness": "feab2a1f1c768e6f966388377fc1034b2159985271df4a88561c86d5583ea685",
+      "issue": 20,
+      "members": [
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getGameMode()Lorg/bukkit/GameMode;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.HumanEntity#getItemOnCursor()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.entity.HumanEntity#setGameMode(Lorg/bukkit/GameMode;)V",
+        "org.bukkit.entity.Player#updateInventory()V",
+        "org.bukkit.event.inventory.InventoryClickEvent#getAction()Lorg/bukkit/event/inventory/InventoryAction;",
+        "org.bukkit.event.inventory.InventoryClickEvent#getClick()Lorg/bukkit/event/inventory/ClickType;",
+        "org.bukkit.event.inventory.InventoryClickEvent#getCurrentItem()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.inventory.InventoryClickEvent#getCursor()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.inventory.InventoryClickEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryClickEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryClickEvent#getHotbarButton()I",
+        "org.bukkit.event.inventory.InventoryClickEvent#getRawSlot()I",
+        "org.bukkit.event.inventory.InventoryClickEvent#getSlot()I",
+        "org.bukkit.event.inventory.InventoryClickEvent#getSlotType()Lorg/bukkit/event/inventory/InventoryType$SlotType;",
+        "org.bukkit.event.inventory.InventoryClickEvent#isLeftClick()Z",
+        "org.bukkit.event.inventory.InventoryClickEvent#isRightClick()Z",
+        "org.bukkit.event.inventory.InventoryClickEvent#isShiftClick()Z",
+        "org.bukkit.event.inventory.InventoryInteractEvent#getResult()Lorg/bukkit/event/Event$Result;",
+        "org.bukkit.event.inventory.InventoryInteractEvent#getWhoClicked()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryInteractEvent#isCancelled()Z",
+        "org.bukkit.inventory.Inventory#isEmpty()Z",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#isEmpty()Z",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V"
+      ],
+      "mode": "allow",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "count": 0,
+            "item": "air"
+          },
+          "carried": {
+            "count": 5,
+            "item": "diamond"
+          },
+          "cursor": {
+            "count": 5,
+            "item": "diamond"
+          },
+          "events": [
+            {
+              "action": "PICKUP_ALL",
+              "cancelled": false,
+              "category": "QUICKBAR",
+              "click": "LEFT",
+              "current": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "hotbar": -1,
+              "left": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "raw": 36,
+              "result": "ALLOW",
+              "right": false,
+              "shift": false,
+              "slot": 0
+            },
+            {
+              "action": "PICKUP_ALL",
+              "cancelled": false,
+              "category": "QUICKBAR",
+              "click": "LEFT",
+              "current": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "hotbar": -1,
+              "left": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "raw": 36,
+              "result": "ALLOW",
+              "right": false,
+              "shift": false,
+              "slot": 0
+            },
+            {
+              "action": "PICKUP_ALL",
+              "cancelled": false,
+              "category": "QUICKBAR",
+              "click": "LEFT",
+              "current": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "hotbar": -1,
+              "left": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "raw": 36,
+              "result": "ALLOW",
+              "right": false,
+              "shift": false,
+              "slot": 0
+            },
+            {
+              "action": "PICKUP_ALL",
+              "cancelled": false,
+              "category": "QUICKBAR",
+              "click": "LEFT",
+              "current": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "hotbar": -1,
+              "left": true,
+              "owned": true,
+              "priority": "HIGHEST",
+              "raw": 36,
+              "result": "ALLOW",
+              "right": false,
+              "shift": false,
+              "slot": 0
+            },
+            {
+              "action": "PICKUP_ALL",
+              "cancelled": false,
+              "category": "QUICKBAR",
+              "click": "LEFT",
+              "current": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "hotbar": -1,
+              "left": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "raw": 36,
+              "result": "ALLOW",
+              "right": false,
+              "shift": false,
+              "slot": 0
+            }
+          ],
+          "hand": {
+            "count": 0,
+            "item": "air"
+          },
+          "observer": {
+            "count": 0,
+            "item": "air"
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "count": 0,
+            "item": "air"
+          },
+          "carried": {
+            "count": 5,
+            "item": "diamond"
+          },
+          "cursor": {
+            "count": 0,
+            "item": "air"
+          },
+          "events": [],
+          "hand": {
+            "count": 0,
+            "item": "air"
+          },
+          "observer": {
+            "count": 0,
+            "item": "air"
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "76129ee2ed8dcf9ef524823e05c63fe14147fc6fcb0732ffad13978f8efc3fc2",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T12:36:22.562651+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "inventory-click.right",
+      "driver": "inventory_click",
+      "harness": "feab2a1f1c768e6f966388377fc1034b2159985271df4a88561c86d5583ea685",
+      "issue": 20,
+      "members": [
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getGameMode()Lorg/bukkit/GameMode;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.HumanEntity#getItemOnCursor()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.entity.HumanEntity#setGameMode(Lorg/bukkit/GameMode;)V",
+        "org.bukkit.entity.Player#updateInventory()V",
+        "org.bukkit.event.inventory.InventoryClickEvent#getAction()Lorg/bukkit/event/inventory/InventoryAction;",
+        "org.bukkit.event.inventory.InventoryClickEvent#getClick()Lorg/bukkit/event/inventory/ClickType;",
+        "org.bukkit.event.inventory.InventoryClickEvent#getCurrentItem()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.inventory.InventoryClickEvent#getCursor()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.inventory.InventoryClickEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryClickEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryClickEvent#getHotbarButton()I",
+        "org.bukkit.event.inventory.InventoryClickEvent#getRawSlot()I",
+        "org.bukkit.event.inventory.InventoryClickEvent#getSlot()I",
+        "org.bukkit.event.inventory.InventoryClickEvent#getSlotType()Lorg/bukkit/event/inventory/InventoryType$SlotType;",
+        "org.bukkit.event.inventory.InventoryClickEvent#isLeftClick()Z",
+        "org.bukkit.event.inventory.InventoryClickEvent#isRightClick()Z",
+        "org.bukkit.event.inventory.InventoryClickEvent#isShiftClick()Z",
+        "org.bukkit.event.inventory.InventoryInteractEvent#getResult()Lorg/bukkit/event/Event$Result;",
+        "org.bukkit.event.inventory.InventoryInteractEvent#getWhoClicked()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryInteractEvent#isCancelled()Z",
+        "org.bukkit.inventory.Inventory#isEmpty()Z",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#isEmpty()Z",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V"
+      ],
+      "mode": "right",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "count": 2,
+            "item": "diamond"
+          },
+          "carried": {
+            "count": 3,
+            "item": "diamond"
+          },
+          "cursor": {
+            "count": 3,
+            "item": "diamond"
+          },
+          "events": [
+            {
+              "action": "PICKUP_HALF",
+              "cancelled": false,
+              "category": "QUICKBAR",
+              "click": "RIGHT",
+              "current": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "hotbar": -1,
+              "left": false,
+              "owned": true,
+              "priority": "LOWEST",
+              "raw": 36,
+              "result": "ALLOW",
+              "right": true,
+              "shift": false,
+              "slot": 0
+            },
+            {
+              "action": "PICKUP_HALF",
+              "cancelled": false,
+              "category": "QUICKBAR",
+              "click": "RIGHT",
+              "current": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "hotbar": -1,
+              "left": false,
+              "owned": true,
+              "priority": "NORMAL",
+              "raw": 36,
+              "result": "ALLOW",
+              "right": true,
+              "shift": false,
+              "slot": 0
+            },
+            {
+              "action": "PICKUP_HALF",
+              "cancelled": false,
+              "category": "QUICKBAR",
+              "click": "RIGHT",
+              "current": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "hotbar": -1,
+              "left": false,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "raw": 36,
+              "result": "ALLOW",
+              "right": true,
+              "shift": false,
+              "slot": 0
+            },
+            {
+              "action": "PICKUP_HALF",
+              "cancelled": false,
+              "category": "QUICKBAR",
+              "click": "RIGHT",
+              "current": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "hotbar": -1,
+              "left": false,
+              "owned": true,
+              "priority": "HIGHEST",
+              "raw": 36,
+              "result": "ALLOW",
+              "right": true,
+              "shift": false,
+              "slot": 0
+            },
+            {
+              "action": "PICKUP_HALF",
+              "cancelled": false,
+              "category": "QUICKBAR",
+              "click": "RIGHT",
+              "current": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "hotbar": -1,
+              "left": false,
+              "owned": true,
+              "priority": "MONITOR",
+              "raw": 36,
+              "result": "ALLOW",
+              "right": true,
+              "shift": false,
+              "slot": 0
+            }
+          ],
+          "hand": {
+            "count": 2,
+            "item": "diamond"
+          },
+          "observer": {
+            "count": 2,
+            "item": "diamond"
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "count": 2,
+            "item": "diamond"
+          },
+          "carried": {
+            "count": 3,
+            "item": "diamond"
+          },
+          "cursor": {
+            "count": 0,
+            "item": "air"
+          },
+          "events": [],
+          "hand": {
+            "count": 2,
+            "item": "diamond"
+          },
+          "observer": {
+            "count": 2,
+            "item": "diamond"
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "76129ee2ed8dcf9ef524823e05c63fe14147fc6fcb0732ffad13978f8efc3fc2",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T12:38:35.263486+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "inventory-transfer.cursor",
+      "driver": "inventory_transfer",
+      "harness": "06dcd934b317833caa33b2972f1c8f4effd56f5900d83ade775f2df757fcdd79",
+      "issue": 19,
+      "members": [
+        "org.bukkit.entity.HumanEntity#getGameMode()Lorg/bukkit/GameMode;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.HumanEntity#getItemOnCursor()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.entity.HumanEntity#getOpenInventory()Lorg/bukkit/inventory/InventoryView;",
+        "org.bukkit.entity.HumanEntity#setGameMode(Lorg/bukkit/GameMode;)V",
+        "org.bukkit.entity.Player#updateInventory()V",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.Inventory#isEmpty()Z",
+        "org.bukkit.inventory.InventoryView#getCursor()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#isEmpty()Z",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V"
+      ],
+      "mode": "transfer",
+      "observations": {
+        "canvas": {
+          "events": [],
+          "states": [
+            {
+              "actor": {
+                "count": 0,
+                "item": "air"
+              },
+              "carried": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "cursor": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "next_slot": {
+                "count": 0,
+                "item": "air"
+              },
+              "observer": {
+                "count": 0,
+                "item": "air"
+              },
+              "step": "pickup",
+              "view_cursor": {
+                "count": 5,
+                "item": "diamond"
+              }
+            },
+            {
+              "actor": {
+                "count": 0,
+                "item": "air"
+              },
+              "carried": {
+                "count": 0,
+                "item": "air"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "next_slot": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "observer": {
+                "count": 0,
+                "item": "air"
+              },
+              "second": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "step": "deposit",
+              "view_cursor": {
+                "count": 0,
+                "item": "air"
+              }
+            }
+          ]
+        },
+        "rustolia": {
+          "events": [],
+          "states": [
+            {
+              "actor": {
+                "count": 0,
+                "item": "air"
+              },
+              "carried": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "next_slot": {
+                "count": 0,
+                "item": "air"
+              },
+              "observer": {
+                "count": 0,
+                "item": "air"
+              },
+              "step": "pickup",
+              "view_cursor": {
+                "count": 0,
+                "item": "air"
+              }
+            },
+            {
+              "actor": {
+                "count": 0,
+                "item": "air"
+              },
+              "carried": {
+                "count": 0,
+                "item": "air"
+              },
+              "cursor": {
+                "count": 0,
+                "item": "air"
+              },
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "next_slot": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "observer": {
+                "count": 0,
+                "item": "air"
+              },
+              "second": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "step": "deposit",
+              "view_cursor": {
+                "count": 0,
+                "item": "air"
+              }
+            }
+          ]
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "13df5c3e396b1191ce3d3940d67123f8ad8df80d7e3a2915f48f62f43f613f57",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T12:42:06.454660+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "inventory-transfer.events",
+      "driver": "inventory_transfer",
+      "harness": "06dcd934b317833caa33b2972f1c8f4effd56f5900d83ade775f2df757fcdd79",
+      "issue": 20,
+      "members": [
+        "org.bukkit.entity.HumanEntity#getGameMode()Lorg/bukkit/GameMode;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.HumanEntity#getItemOnCursor()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.entity.HumanEntity#setGameMode(Lorg/bukkit/GameMode;)V",
+        "org.bukkit.entity.Player#updateInventory()V",
+        "org.bukkit.event.inventory.InventoryClickEvent#getRawSlot()I",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.Inventory#isEmpty()Z",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#isEmpty()Z",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V"
+      ],
+      "mode": "watch",
+      "observations": {
+        "canvas": {
+          "events": [
+            {
+              "raw": 36,
+              "step": "pickup"
+            },
+            {
+              "raw": 37,
+              "step": "deposit"
+            }
+          ],
+          "states": [
+            {
+              "actor": {
+                "count": 0,
+                "item": "air"
+              },
+              "carried": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "next_slot": {
+                "count": 0,
+                "item": "air"
+              },
+              "observer": {
+                "count": 0,
+                "item": "air"
+              },
+              "step": "pickup"
+            },
+            {
+              "actor": {
+                "count": 0,
+                "item": "air"
+              },
+              "carried": {
+                "count": 0,
+                "item": "air"
+              },
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "next_slot": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "observer": {
+                "count": 0,
+                "item": "air"
+              },
+              "second": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "step": "deposit"
+            }
+          ]
+        },
+        "rustolia": {
+          "events": [],
+          "states": [
+            {
+              "actor": {
+                "count": 0,
+                "item": "air"
+              },
+              "carried": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "next_slot": {
+                "count": 0,
+                "item": "air"
+              },
+              "observer": {
+                "count": 0,
+                "item": "air"
+              },
+              "step": "pickup"
+            },
+            {
+              "actor": {
+                "count": 0,
+                "item": "air"
+              },
+              "carried": {
+                "count": 0,
+                "item": "air"
+              },
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "next_slot": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "observer": {
+                "count": 0,
+                "item": "air"
+              },
+              "second": {
+                "count": 5,
+                "item": "diamond"
+              },
+              "step": "deposit"
+            }
+          ]
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "13df5c3e396b1191ce3d3940d67123f8ad8df80d7e3a2915f48f62f43f613f57",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T12:44:28.359553+00:00"
     }
   ],
   "schema": 1

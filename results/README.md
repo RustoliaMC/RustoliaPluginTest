@@ -1,8 +1,8 @@
 # Verified Java behaviors
 
-**27 matched Canvas** and **12 differed** in the latest verified observation of each scenario. Each row identifies the revision tested.
+**27 matched Canvas** and **16 differed** in the latest verified observation of each scenario. Each row identifies the revision tested.
 
-The rows below represent **90 paired trials**. Their scenarios reference **205 distinct API declarations** across **45 Java types**. Each match applies only to the behavior exercised.
+The rows below represent **102 paired trials**. Their scenarios reference **225 distinct API declarations** across **47 Java types**. Each match applies only to the behavior exercised.
 
 | Scenario | Outcome | Rustolia | Test code | Date (UTC) | Tracking |
 | --- | --- | --- | --- | --- | --- |
@@ -29,6 +29,10 @@ The rows below represent **90 paired trials**. Their scenarios reference **205 d
 | held-slot.allow | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d781429d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910) | 2026-12-20 | — |
 | held-slot.cancel | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d781429d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910) | 2026-12-20 | — |
 | interact.allow | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [b366c039](https://github.com/RustoliaMC/RustoliaPluginTest/tree/b366c0393a68b8dc44cb8bf7ddd1a437b36c610c6d23636235f169c2ad00322a) | 2026-12-20 | [#17](https://github.com/RustoliaMC/Rustolia/issues/17) [PR 18](https://github.com/RustoliaMC/Rustolia/pull/18) |
+| inventory-click.allow | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [feab2a1f](https://github.com/RustoliaMC/RustoliaPluginTest/tree/feab2a1f1c768e6f966388377fc1034b2159985271df4a88561c86d5583ea685) | 2026-12-20 | [#20](https://github.com/RustoliaMC/Rustolia/issues/20) |
+| inventory-click.right | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [feab2a1f](https://github.com/RustoliaMC/RustoliaPluginTest/tree/feab2a1f1c768e6f966388377fc1034b2159985271df4a88561c86d5583ea685) | 2026-12-20 | [#20](https://github.com/RustoliaMC/Rustolia/issues/20) |
+| inventory-transfer.cursor | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [06dcd934](https://github.com/RustoliaMC/RustoliaPluginTest/tree/06dcd934b317833caa33b2972f1c8f4effd56f5900d83ade775f2df757fcdd79) | 2026-12-20 | [#19](https://github.com/RustoliaMC/Rustolia/issues/19) |
+| inventory-transfer.events | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [06dcd934](https://github.com/RustoliaMC/RustoliaPluginTest/tree/06dcd934b317833caa33b2972f1c8f4effd56f5900d83ade775f2df757fcdd79) | 2026-12-20 | [#20](https://github.com/RustoliaMC/Rustolia/issues/20) |
 | player-command.alias | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d6f1a209](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d6f1a20961b22a137d6fb6ca910e7f2683e8b2f2d93504eda6b900457b155770) | 2026-12-20 | — |
 | player-command.allow | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d6f1a209](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d6f1a20961b22a137d6fb6ca910e7f2683e8b2f2d93504eda6b900457b155770) | 2026-12-20 | — |
 | player-command.cancel | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d6f1a209](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d6f1a20961b22a137d6fb6ca910e7f2683e8b2f2d93504eda6b900457b155770) | 2026-12-20 | — |
