@@ -3788,6 +3788,467 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
       "verified_at": "2026-12-20T10:47:12.739102+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "ender-chest.allow",
+      "driver": "ender_chest",
+      "harness": "0a4611f60125afd07caa6116053bae1b32c42d775df370ffe107c05bc6b71456",
+      "issue": 7,
+      "members": [
+        "org.bukkit.entity.HumanEntity#getEnderChest()Lorg/bukkit/inventory/Inventory;",
+        "org.bukkit.entity.HumanEntity#getOpenInventory()Lorg/bukkit/inventory/InventoryView;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getReason()Lorg/bukkit/event/inventory/InventoryCloseEvent$Reason;",
+        "org.bukkit.event.inventory.InventoryEvent#getInventory()Lorg/bukkit/inventory/Inventory;",
+        "org.bukkit.event.inventory.InventoryEvent#getView()Lorg/bukkit/inventory/InventoryView;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+        "org.bukkit.inventory.Inventory#contains(Lorg/bukkit/Material;)Z",
+        "org.bukkit.inventory.Inventory#contains(Lorg/bukkit/Material;I)Z",
+        "org.bukkit.inventory.Inventory#contains(Lorg/bukkit/inventory/ItemStack;)Z",
+        "org.bukkit.inventory.Inventory#contains(Lorg/bukkit/inventory/ItemStack;I)Z",
+        "org.bukkit.inventory.Inventory#containsAtLeast(Lorg/bukkit/inventory/ItemStack;I)Z",
+        "org.bukkit.inventory.Inventory#firstEmpty()I",
+        "org.bukkit.inventory.Inventory#getContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.Inventory#getSize()I",
+        "org.bukkit.inventory.Inventory#getType()Lorg/bukkit/event/inventory/InventoryType;",
+        "org.bukkit.inventory.Inventory#isEmpty()Z",
+        "org.bukkit.inventory.Inventory#setItem(ILorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.InventoryView#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.inventory.InventoryView#getTopInventory()Lorg/bukkit/inventory/Inventory;",
+        "org.bukkit.inventory.InventoryView#getType()Lorg/bukkit/event/inventory/InventoryType;"
+      ],
+      "mode": "allow",
+      "observations": {
+        "canvas": {
+          "after": [
+            {
+              "closed": true,
+              "count": 2,
+              "item": "diamond",
+              "kind": "ENDER_CHEST",
+              "matches": true,
+              "size": 27
+            },
+            {
+              "closed": true,
+              "count": 3,
+              "item": "emerald",
+              "kind": "ENDER_CHEST",
+              "matches": true,
+              "size": 27
+            }
+          ],
+          "before": [
+            {
+              "closed": true,
+              "count": 2,
+              "item": "diamond",
+              "kind": "ENDER_CHEST",
+              "matches": true,
+              "size": 27
+            },
+            {
+              "closed": true,
+              "count": 3,
+              "item": "emerald",
+              "kind": "ENDER_CHEST",
+              "matches": true,
+              "size": 27
+            }
+          ],
+          "clients": [
+            {
+              "count": 2,
+              "item": "diamond",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            },
+            {
+              "count": 3,
+              "item": "emerald",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "count": 2,
+              "item": "diamond",
+              "kind": "ENDER_CHEST",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "reason": "NONE",
+              "size": 27,
+              "view": true,
+              "view_type": "ENDER_CHEST"
+            },
+            {
+              "cancelled": false,
+              "count": 2,
+              "item": "diamond",
+              "kind": "ENDER_CHEST",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "reason": "NONE",
+              "size": 27,
+              "view": true,
+              "view_type": "ENDER_CHEST"
+            },
+            {
+              "cancelled": false,
+              "count": 2,
+              "item": "diamond",
+              "kind": "ENDER_CHEST",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "reason": "NONE",
+              "size": 27,
+              "view": true,
+              "view_type": "ENDER_CHEST"
+            },
+            {
+              "cancelled": false,
+              "count": 2,
+              "item": "diamond",
+              "kind": "ENDER_CHEST",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "reason": "NONE",
+              "size": 27,
+              "view": true,
+              "view_type": "ENDER_CHEST"
+            },
+            {
+              "cancelled": false,
+              "count": 2,
+              "item": "diamond",
+              "kind": "ENDER_CHEST",
+              "owned": true,
+              "player": "Alice",
+              "priority": "CLOSE",
+              "reason": "PLAYER",
+              "size": 27,
+              "view": true,
+              "view_type": "ENDER_CHEST"
+            },
+            {
+              "cancelled": false,
+              "count": 3,
+              "item": "emerald",
+              "kind": "ENDER_CHEST",
+              "owned": true,
+              "player": "Bob",
+              "priority": "LOWEST",
+              "reason": "NONE",
+              "size": 27,
+              "view": true,
+              "view_type": "ENDER_CHEST"
+            },
+            {
+              "cancelled": false,
+              "count": 3,
+              "item": "emerald",
+              "kind": "ENDER_CHEST",
+              "owned": true,
+              "player": "Bob",
+              "priority": "NORMAL",
+              "reason": "NONE",
+              "size": 27,
+              "view": true,
+              "view_type": "ENDER_CHEST"
+            },
+            {
+              "cancelled": false,
+              "count": 3,
+              "item": "emerald",
+              "kind": "ENDER_CHEST",
+              "owned": true,
+              "player": "Bob",
+              "priority": "HIGH_IGNORE",
+              "reason": "NONE",
+              "size": 27,
+              "view": true,
+              "view_type": "ENDER_CHEST"
+            },
+            {
+              "cancelled": false,
+              "count": 3,
+              "item": "emerald",
+              "kind": "ENDER_CHEST",
+              "owned": true,
+              "player": "Bob",
+              "priority": "MONITOR",
+              "reason": "NONE",
+              "size": 27,
+              "view": true,
+              "view_type": "ENDER_CHEST"
+            },
+            {
+              "cancelled": false,
+              "count": 3,
+              "item": "emerald",
+              "kind": "ENDER_CHEST",
+              "owned": true,
+              "player": "Bob",
+              "priority": "CLOSE",
+              "reason": "PLAYER",
+              "size": 27,
+              "view": true,
+              "view_type": "ENDER_CHEST"
+            }
+          ],
+          "views": [
+            {
+              "count": 2,
+              "item": "diamond",
+              "kind": "ENDER_CHEST",
+              "owned": true,
+              "player": "Alice",
+              "size": 27,
+              "view_type": "ENDER_CHEST",
+              "viewer": true
+            },
+            {
+              "count": 3,
+              "item": "emerald",
+              "kind": "ENDER_CHEST",
+              "owned": true,
+              "player": "Bob",
+              "size": 27,
+              "view_type": "ENDER_CHEST",
+              "viewer": true
+            }
+          ]
+        },
+        "rustolia": {
+          "after": [
+            {
+              "closed": true,
+              "count": 2,
+              "item": "diamond",
+              "kind": "ENDER_CHEST",
+              "matches": true,
+              "size": 27
+            },
+            {
+              "closed": true,
+              "count": 3,
+              "item": "emerald",
+              "kind": "ENDER_CHEST",
+              "matches": true,
+              "size": 27
+            }
+          ],
+          "before": [
+            {
+              "closed": true,
+              "count": 2,
+              "item": "diamond",
+              "kind": "ENDER_CHEST",
+              "matches": true,
+              "size": 27
+            },
+            {
+              "closed": true,
+              "count": 3,
+              "item": "emerald",
+              "kind": "ENDER_CHEST",
+              "matches": true,
+              "size": 27
+            }
+          ],
+          "clients": [
+            {
+              "count": 2,
+              "item": "diamond",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            },
+            {
+              "count": 3,
+              "item": "emerald",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "count": 0,
+              "item": "air",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "reason": "NONE",
+              "size": 5,
+              "view": true,
+              "view_type": "CRAFTING"
+            },
+            {
+              "cancelled": false,
+              "count": 0,
+              "item": "air",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "reason": "NONE",
+              "size": 5,
+              "view": true,
+              "view_type": "CRAFTING"
+            },
+            {
+              "cancelled": false,
+              "count": 0,
+              "item": "air",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "reason": "NONE",
+              "size": 5,
+              "view": true,
+              "view_type": "CRAFTING"
+            },
+            {
+              "cancelled": false,
+              "count": 0,
+              "item": "air",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "reason": "NONE",
+              "size": 5,
+              "view": true,
+              "view_type": "CRAFTING"
+            },
+            {
+              "cancelled": false,
+              "count": 0,
+              "item": "air",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Alice",
+              "priority": "CLOSE",
+              "reason": "UNKNOWN",
+              "size": 5,
+              "view": true,
+              "view_type": "CRAFTING"
+            },
+            {
+              "cancelled": false,
+              "count": 0,
+              "item": "air",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Bob",
+              "priority": "LOWEST",
+              "reason": "NONE",
+              "size": 5,
+              "view": true,
+              "view_type": "CRAFTING"
+            },
+            {
+              "cancelled": false,
+              "count": 0,
+              "item": "air",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Bob",
+              "priority": "NORMAL",
+              "reason": "NONE",
+              "size": 5,
+              "view": true,
+              "view_type": "CRAFTING"
+            },
+            {
+              "cancelled": false,
+              "count": 0,
+              "item": "air",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Bob",
+              "priority": "HIGH_IGNORE",
+              "reason": "NONE",
+              "size": 5,
+              "view": true,
+              "view_type": "CRAFTING"
+            },
+            {
+              "cancelled": false,
+              "count": 0,
+              "item": "air",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Bob",
+              "priority": "MONITOR",
+              "reason": "NONE",
+              "size": 5,
+              "view": true,
+              "view_type": "CRAFTING"
+            },
+            {
+              "cancelled": false,
+              "count": 0,
+              "item": "air",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Bob",
+              "priority": "CLOSE",
+              "reason": "UNKNOWN",
+              "size": 5,
+              "view": true,
+              "view_type": "CRAFTING"
+            }
+          ],
+          "views": [
+            {
+              "count": 0,
+              "item": "air",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Alice",
+              "size": 5,
+              "view_type": "CRAFTING",
+              "viewer": true
+            },
+            {
+              "count": 0,
+              "item": "air",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Bob",
+              "size": 5,
+              "view_type": "CRAFTING",
+              "viewer": true
+            }
+          ]
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "01c15dc343cd55f29d3fb5629f027e321cd266d738c918efbd95d1c581f34a4b",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T11:02:19.936679+00:00"
     }
   ],
   "schema": 1
