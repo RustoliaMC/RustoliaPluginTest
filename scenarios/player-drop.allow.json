@@ -1,0 +1,24 @@
+{
+  "id": "player-drop.allow",
+  "title": "Drop one diamond from a held stack while another player watches",
+  "driver": "player_drop",
+  "mode": "allow",
+  "members": [
+    "org.bukkit.Material#isAir()Z",
+    "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+    "org.bukkit.entity.Item#getItemStack()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.event.player.PlayerDropItemEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.player.PlayerDropItemEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.player.PlayerDropItemEvent#getItemDrop()Lorg/bukkit/entity/Item;",
+    "org.bukkit.event.player.PlayerDropItemEvent#isCancelled()Z",
+    "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+    "org.bukkit.inventory.Inventory#getContents()[Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.Inventory#isEmpty()Z",
+    "org.bukkit.inventory.ItemStack#getAmount()I",
+    "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+    "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+    "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V"
+  ]
+}

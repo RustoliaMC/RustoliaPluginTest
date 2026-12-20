@@ -54,6 +54,61 @@ async function fixture (correct, broadcast) {
   return { controller, bots, packets }
 }
 
+for (const mode of ['allow', 'stack', 'cancel', 'replace']) {
+  test(`drop key debits the local stack before the server can correct it, mode=${mode}`, async () => {
+    const { controller, bots: [actor, observer] } = await fixture(false, false)
+    class Item {
+      constructor (type, count) {
+        this.type = type
+        this.name = type
+        this.count = count
+      }
+    }
+    const initial = new Item('diamond', 3)
+    actor.entity.id = 1
+    actor.quickBarSlot = 0
+    actor.QUICK_BAR_START = 36
+    actor.heldItem = initial
+    actor.inventory = {
+      updateSlot: (index, item) => {
+        assert.equal(index, 36)
+        actor.heldItem = item
+      }
+    }
+    actor.entities = {}
+    observer.entities = { 1: { equipment: [initial] } }
+    actor._client.write = (name, packet) => {
+      assert.equal(name, 'block_dig')
+      assert.equal(packet.status, mode === 'stack' ? 4 : 5)
+      assert.equal(actor.heldItem?.count ?? 0, mode === 'stack' ? 0 : 2)
+      if (mode === 'cancel') {
+        actor.inventory.updateSlot(36, initial)
+        return
+      }
+      observer.entities[1].equipment[0] = actor.heldItem
+      for (const bot of [actor, observer]) {
+        const entity = {
+          id: 42,
+          name: 'item',
+          position: point,
+          getDroppedItem: () => mode === 'replace' ? new Item('emerald', 2) : new Item('diamond', mode === 'stack' ? 3 : 1)
+        }
+        bot.entities[42] = entity
+        bot.emit('entitySpawn', entity)
+      }
+    }
+    const reply = await controller.request(request('drop', { ...target, stack: mode === 'stack' }))
+    assert.ok(reply.ok, reply.error)
+    assert.ok(reply.result.same_entities)
+    for (const view of reply.result.clients) {
+      assert.equal(view.spawned, mode === 'cancel' ? 0 : 1)
+      assert.equal(view.hand.count, mode === 'cancel' ? 3 : mode === 'stack' ? 0 : 2)
+      assert.equal(view.drops[0]?.item, mode === 'cancel' ? undefined : mode === 'replace' ? 'emerald' : 'diamond')
+    }
+    assert.equal(actor.listenerCount('entitySpawn') + observer.listenerCount('entitySpawn'), 0)
+  })
+}
+
 for (const chest of [true, false]) {
   test(`Alice disconnects while Bob watches, chest=${chest}`, async () => {
     const { controller, bots: [alice, bob] } = await fixture(false, false)

@@ -28,9 +28,10 @@ SNEAK_MODES = ("sneak_allow", "sneak_cancel")
 ENDER_MODES = ("ender_allow", "ender_cancel")
 CHEST_MODES = ("chest_allow", "chest_cancel", "chest_reason", "chest_view")
 DISCONNECT_MODES = ("disconnect_idle", "disconnect_chest")
+DROP_MODES = ("drop_allow", "drop_cancel", "drop_stack", "drop_replace")
 WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
-         *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES)
+         *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -218,6 +219,23 @@ def observe_disconnect(server, bots, run, target, mode):
             return dict(events=events, client=client, server={k: item[k] for k in keys})
 
 
+def observe_drop(server, bots, run, target, mode):
+    view = bots.request("drop", 25, stack=mode == "drop_stack", **target)
+    server.send(f"rpt inspect {run}")
+    events = []
+    deadline = monotonic() + 30
+    while True:
+        item = marker(server.receive(deadline))
+        if not item or item.get("run") != run:
+            continue
+        if item["type"] == "drop_event":
+            keys = ("priority", "cancelled", "owned", "handlers", "hand", "dropped", "rejected")
+            events.append({k: item[k] for k in keys})
+        elif item["type"] == "drop_inspected":
+            return dict(events=events, hand=item["hand"], same_slot=item["same_slot"], total=item["total"],
+                        clients=view["clients"], same_entities=view["same_entities"])
+
+
 def observe(server, bots, mode, run):
     """Gather evidence without treating a missing event as proof of success."""
     server.send(f"rpt prepare {run} {mode}")
@@ -237,6 +255,8 @@ def observe(server, bots, mode, run):
         return observe_chest(server, bots, run, target, mode)
     if mode in DISCONNECT_MODES:
         return observe_disconnect(server, bots, run, target, mode)
+    if mode in DROP_MODES:
+        return observe_drop(server, bots, run, target, mode)
     if mode in SNEAK_MODES:
         return observe_sneak(server, bots, run, target)
     place = mode in PLACE_MODES

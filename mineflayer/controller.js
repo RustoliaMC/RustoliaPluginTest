@@ -340,6 +340,65 @@ class Controller {
     return view
   }
 
+  async dropItem ({ x, y, z, material, stack }) {
+    if (this.bots.length !== 2 || typeof stack !== 'boolean' ||
+        ![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid drop fixture')
+    const [actor, observer] = this.bots
+    const target = new Vec3(x, y, z)
+    const otherHand = () => observer.entities[actor.entity.id]?.equipment[0]
+    const ready = item => item?.name === 'diamond' && item.count === 3
+    await this.waitUntil(() => ready(actor.heldItem) && ready(otherHand()) &&
+      actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.6 &&
+      observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.6 &&
+      this.bots.every(bot => bot.game.gameMode === 'creative' && bot.blockAt(target)?.name === 'stone'),
+      15000, 'Drop stack and platform did not synchronize')
+    await actor.lookAt(target.offset(2.5, -1, 1.5), true)
+    await this.sleep(150)
+    const nearby = entity => (entity.name === 'item' || entity.name === 'item_stack') &&
+      entity.position.distanceTo(target) < 9
+    const entities = bot => Object.values(bot.entities).filter(nearby)
+    if (this.bots.some(bot => entities(bot).length)) throw new Error('Unexpected item near drop platform')
+    const spawned = [new Set(), new Set()]
+    const listeners = this.bots.map((bot, i) => {
+      const add = entity => { if (nearby(entity)) spawned[i].add(entity.id) }
+      bot.on('entitySpawn', add)
+      return add
+    })
+    const describe = item => ({ item: item?.name ?? 'air', count: item?.count ?? 0 })
+    const read = () => {
+      if (!observer.entities[actor.entity.id]) throw new Error('Observer lost the player')
+      const ids = []
+      const clients = this.bots.map((bot, i) => {
+        const found = entities(bot)
+        ids.push(found.map(entity => entity.id).sort((a, b) => a - b))
+        const drops = found.map(entity => {
+          const item = entity.getDroppedItem()
+          if (!item) throw new Error('Missing dropped item metadata')
+          return describe(item)
+        })
+        return { hand: describe(i ? otherHand() : actor.heldItem), drops, spawned: spawned[i].size }
+      })
+      return { clients, same_entities: JSON.stringify(ids[0]) === JSON.stringify(ids[1]) }
+    }
+    try {
+      // Predict the vanilla inventory debit so cancellation requires an actual server correction.
+      const held = actor.heldItem
+      const slot = actor.QUICK_BAR_START + actor.quickBarSlot
+      actor.inventory.updateSlot(slot, stack ? null : new held.constructor(held.type, held.count - 1))
+      // Protocol 777 counts CHANGE_DESTROY_DIRECTION before the two drop actions.
+      actor._client.write('block_dig', { status: stack ? 4 : 5, location: new Vec3(0, 0, 0), face: 0, sequence: 0 })
+      await this.sleep(900)
+      this.check()
+      const result = read()
+      await this.sleep(300)
+      this.check()
+      if (JSON.stringify(result) !== JSON.stringify(read())) throw new Error('Drop did not settle')
+      return result
+    } finally {
+      this.bots.forEach((bot, i) => bot.off('entitySpawn', listeners[i]))
+    }
+  }
+
   async swapHands (tagged = false) {
     if (this.bots.length !== 2) throw new Error('Join first')
     const [actor, observer] = this.bots
@@ -387,6 +446,7 @@ class Controller {
       switch (message.action) {
         case 'join': result = await this.join(message.port); break
           case 'disconnect': result = await this.disconnectAlice(message); break
+          case 'drop': result = await this.dropItem(message); break
         case 'break': result = await this.breakBlock(message); break
         case 'break-write': result = await this.breakBlock(message, [-1, 1, 2, 4]); break
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break

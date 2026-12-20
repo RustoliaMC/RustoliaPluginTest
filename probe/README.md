@@ -62,6 +62,13 @@ on Bob's scheduler while the server is still running. The pinned Canvas
 control closes the personal crafting inventory after the quit event.
 With the chest open it also closes that inventory before the quit event.
 
+In the `drop_*` cases Alice starts with three diamonds. Mineflayer predicts
+the inventory debit and sends the drop action for one item or the entire
+stack. Compare the hand during the event with the later selected slot
+and total diamond count. Both clients observe the hand and dropped entities.
+At NORMAL, `drop_cancel` cancels the event and `drop_replace` changes the
+drop to two emeralds. The normal and whole-stack controls leave it alone.
+
 In `height`, an uncancelled break changes the highest stone in the column
 from Y=201 to Y=199. The plugin compares the default and four live heightmaps
 at LOWEST and again on the owning region. It checks Y and block lookups by
