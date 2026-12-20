@@ -377,7 +377,7 @@ def observe_teleport(server, bots, run, target):
         elif row["type"] == "teleport_done":
             if completion is not None:
                 raise RuntimeError("Duplicate teleport completion")
-            completion = dict(success=row["success"], after=len(events))
+            completion = dict(success=row["success"], post_seen=row["post_seen"], after=len(events))
             server.send(f"rpt inspect {run}")
         elif row["type"] == "teleport_inspected":
             if completion is None:

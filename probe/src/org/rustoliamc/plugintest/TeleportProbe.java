@@ -18,7 +18,8 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 final class TeleportProbe implements Listener {
     private static final Set<String> MODES = Set.of("teleport_allow", "teleport_cancel", "teleport_replace",
         "teleport_cause");
-    private record Session(Player actor, String run, String mode, Location start, AtomicBoolean requested) {
+    private record Session(Player actor, String run, String mode, Location start, AtomicBoolean requested,
+                           AtomicBoolean postSeen) {
         String position(Location location) {
             if (location == null || !start.getWorld().equals(location.getWorld())) return "other";
             double x = location.getX() - start.getX(), z = location.getZ() - start.getZ();
@@ -56,7 +57,7 @@ final class TeleportProbe implements Listener {
                 || !listening(EntityPostTeleportAsyncEvent.getHandlerList())) {
             throw new IllegalStateException("Teleport listener registration missing");
         }
-        active = new Session(actor, run, mode, actor.getLocation(), new AtomicBoolean());
+        active = new Session(actor, run, mode, actor.getLocation(), new AtomicBoolean(), new AtomicBoolean());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -73,13 +74,19 @@ final class TeleportProbe implements Listener {
                 throw new IllegalStateException("Unexpected start state");
             }
             Location target = s.start.clone().add(3, 0, 0);
-            return s.mode.equals("teleport_cause")
+            var teleport = s.mode.equals("teleport_cause")
                 ? s.actor.teleportAsync(target, PlayerTeleportEvent.TeleportCause.COMMAND)
                 : s.actor.teleportAsync(target);
-        }).thenCompose(result -> result).whenComplete((success, failure) -> {
+            teleport.whenComplete((success, failure) -> {
+                boolean postSeen = s.postSeen.get();
+                if (failure != null) plugin.failed(s.run, failure);
+                else if (success == null) plugin.failed(s.run, new IllegalStateException("Missing teleport result"));
+                else plugin.emit("\"type\":\"teleport_done\",\"run\":\"%s\",\"success\":%b,\"post_seen\":%b",
+                    s.run, success, postSeen);
+            });
+            return true;
+        }).whenComplete((ignored, failure) -> {
             if (failure != null) plugin.failed(s.run, failure);
-            else if (success == null) plugin.failed(s.run, new IllegalStateException("Missing teleport result"));
-            else plugin.emit("\"type\":\"teleport_done\",\"run\":\"%s\",\"success\":%b", s.run, success);
         });
     }
 
@@ -137,6 +144,7 @@ final class TeleportProbe implements Listener {
             if (s == null || !s.requested.get()) return;
             try {
                 if (!s.actor.getUniqueId().equals(event.getEntity().getUniqueId())) return;
+                s.postSeen.set(true);
                 plugin.emit("\"type\":\"teleport_post\",\"run\":\"%s\",\"cause\":\"%s\","
                     + "\"from\":\"%s\",\"to\":\"%s\",\"owned\":%b,\"handlers\":%b",
                     s.run, event.getCause().name(), s.position(event.getFrom()), s.position(event.getTo()),

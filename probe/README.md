@@ -76,6 +76,8 @@ destination two blocks east and one north. Record event order, the future
 result, the next scheduled position read and the positions on both clients.
 Check listener registration before the request. Track Canvas pre- and
 post-teleport events separately from Bukkit PlayerTeleportEvent.
+Record whether the post-event listener has run when the callback on the
+original teleport future begins. Log order alone cannot establish this.
 
 The `click_*` cases give a Survival player five diamonds in hotbar slot
 zero and request a full inventory update before the click. Mineflayer uses

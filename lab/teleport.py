@@ -22,8 +22,8 @@ def expected(mode):
                        "owned": True, "handlers": True})
     post = [] if cancelled else [{"cause": events[0]["cause"], "from": "start", "to": location,
                                  "owned": True, "handlers": True, "after": len(events)}]
-    return dict(events=events, post=post, player_events=0, success=not cancelled, after=len(events), location=location,
-                actor=location, observer=location, bob="bob")
+    return dict(events=events, post=post, player_events=0, success=not cancelled, post_seen=not cancelled,
+                after=len(events), location=location, actor=location, observer=location, bob="bob")
 
 
 def validate(observations, mode):
