@@ -1,0 +1,24 @@
+{
+  "id": "inventory-transfer.cursor",
+  "title": "Read the cursor from the player and inventory view before a second click",
+  "driver": "inventory_transfer",
+  "mode": "transfer",
+  "members": [
+    "org.bukkit.entity.HumanEntity#getGameMode()Lorg/bukkit/GameMode;",
+    "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+    "org.bukkit.entity.HumanEntity#getItemOnCursor()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.entity.HumanEntity#getOpenInventory()Lorg/bukkit/inventory/InventoryView;",
+    "org.bukkit.entity.HumanEntity#setGameMode(Lorg/bukkit/GameMode;)V",
+    "org.bukkit.entity.Player#updateInventory()V",
+    "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.Inventory#isEmpty()Z",
+    "org.bukkit.inventory.InventoryView#getCursor()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.ItemStack#getAmount()I",
+    "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+    "org.bukkit.inventory.ItemStack#isEmpty()Z",
+    "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+    "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V"
+  ]
+}

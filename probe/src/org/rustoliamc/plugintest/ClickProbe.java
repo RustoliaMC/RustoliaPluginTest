@@ -16,7 +16,7 @@ import org.bukkit.inventory.ItemStack;
 /** Pickup from the first hotbar slot in the personal survival inventory. */
 final class ClickProbe implements Listener {
     private static final Set<String> MODES = Set.of("click_allow", "click_cancel", "click_deny",
-        "click_right", "click_restore", "click_view");
+        "click_right", "click_restore", "click_view", "click_transfer", "click_watch");
     private record Session(Player actor, String run, String mode) {}
     private final RustoliaProbe plugin;
     private volatile Session active;
@@ -79,6 +79,13 @@ final class ClickProbe implements Listener {
         var s = active;
         if (s == null) return;
         try {
+            if (s.mode.equals("click_transfer")) return;
+            if (s.mode.equals("click_watch")) {
+                if (priority.equals("LOWEST")) {
+                    plugin.emit("\"type\":\"observed_click\",\"run\":\"%s\",\"raw\":%d", s.run, event.getRawSlot());
+                }
+                return;
+            }
             if (!s.actor.getUniqueId().equals(event.getWhoClicked().getUniqueId())) return;
             if (priority.equals("NORMAL")) {
                 if (s.mode.equals("click_cancel") || s.mode.equals("click_restore")) event.setCancelled(true);
@@ -106,6 +113,16 @@ final class ClickProbe implements Listener {
         plugin.onPlayer(s.actor, () -> {
             if (s.actor.getGameMode() != GameMode.SURVIVAL || s.actor.getInventory().getHeldItemSlot() != 0) {
                 throw new IllegalStateException("Unexpected click context");
+            }
+            if (s.mode.equals("click_transfer") || s.mode.equals("click_watch")) {
+                var inventory = s.actor.getInventory();
+                String cursors = s.mode.equals("click_transfer")
+                    ? ",\"cursor\":" + item(s.actor.getItemOnCursor())
+                        + ",\"view_cursor\":" + item(s.actor.getOpenInventory().getCursor())
+                    : "";
+                plugin.emit("\"type\":\"transfer_inspected\",\"run\":\"%s\",\"hand\":%s,\"next_slot\":%s%s",
+                    run, item(inventory.getItemInMainHand()), item(inventory.getItem(1)), cursors);
+                return true;
             }
             plugin.emit("\"type\":\"click_inspected\",\"run\":\"%s\",\"hand\":%s,\"cursor\":%s", run,
                 item(s.actor.getInventory().getItemInMainHand()), item(s.actor.getItemOnCursor()));

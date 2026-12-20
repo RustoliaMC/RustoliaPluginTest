@@ -76,6 +76,12 @@ Record the click and action, local and raw slots, cancellation and result at
 each listener. Compare the later hand and cursor on the player scheduler
 with the inventory and carried item seen by Alice and the hand seen by Bob.
 
+The transfer cases add a second click on the empty neighboring slot after
+an intermediate inspection. One compares the two Java cursor reads with
+the client's prediction and the result of the deposit. The other records
+all raw click slots without filtering by player or inspecting the cursor
+during the move. Both inspect the actual destination slot on the server.
+
 The player command `/rptcheck Green 7` and alias `/rptalias Green 7` are for
 the `command_*` cases. The event cases compare preprocessing with the
 executor call. The alias, metadata and usage cases isolate dispatch.

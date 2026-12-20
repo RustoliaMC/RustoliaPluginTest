@@ -31,6 +31,7 @@ DISCONNECT_MODES = ("disconnect_idle", "disconnect_chest")
 DROP_MODES = ("drop_allow", "drop_cancel", "drop_stack", "drop_replace")
 GAME_MODES = ("mode_allow", "mode_cancel", "mode_same", "mode_adventure")
 CLICK_MODES = ("click_allow", "click_cancel", "click_deny", "click_right", "click_restore", "click_view")
+TRANSFER_MODES = ("click_transfer", "click_watch")
 COMMAND_MODES = ("command_allow", "command_cancel", "command_replace", "command_alias",
                  "command_metadata", "command_usage")
 INTERACT_MODES = ("interact_allow", "interact_hit", "interact_cancel", "interact_restore",
@@ -38,7 +39,7 @@ INTERACT_MODES = ("interact_allow", "interact_hit", "interact_cancel", "interact
 WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
          *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
-         *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES)
+         *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -331,6 +332,31 @@ def observe_click(server, bots, run, target, mode):
                         carried=client["carried"], observer=client["observer"])
 
 
+def observe_transfer(server, bots, run, target, mode):
+    events, states = [], []
+    for step in ("pickup", "deposit"):
+        view = (bots.request("inventory-click", 30, **target, right=False) if step == "pickup"
+                else bots.request("inventory-deposit", 30))
+        server.send(f"rpt inspect {run}")
+        deadline = monotonic() + 30
+        while True:
+            row = marker(server.receive(deadline))
+            if not row or row.get("run") != run:
+                continue
+            if row["type"] == "observed_click":
+                events.append(dict(step=step, raw=row["raw"]))
+            if row["type"] == "transfer_inspected":
+                state = dict(step=step, hand=row["hand"], next_slot=row["next_slot"], actor=view["actor"],
+                             observer=view["observer"], carried=view["carried"])
+                if step == "deposit":
+                    state["second"] = view["second"]
+                if mode == "click_transfer":
+                    state.update(cursor=row["cursor"], view_cursor=row["view_cursor"])
+                states.append(state)
+                break
+    return dict(events=events, states=states)
+
+
 def observe(server, bots, mode, run):
     """Gather evidence without treating a missing event as proof of success."""
     server.send(f"rpt prepare {run} {mode}")
@@ -358,6 +384,8 @@ def observe(server, bots, mode, run):
         return observe_command(server, bots, run, target, mode)
     if mode in CLICK_MODES:
         return observe_click(server, bots, run, target, mode)
+    if mode in TRANSFER_MODES:
+        return observe_transfer(server, bots, run, target, mode)
     if mode in INTERACT_MODES:
         return observe_interact(server, bots, run, target, mode)
     if mode in SNEAK_MODES:

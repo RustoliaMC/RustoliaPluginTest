@@ -54,6 +54,35 @@ async function fixture (correct, broadcast) {
   return { controller, bots, packets }
 }
 
+test('deposit sends a second click on the empty neighboring slot', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  actor.entity.id = 7
+  actor.quickBarSlot = 0
+  actor.inventory = {
+    id: 0,
+    slots: {},
+    selectedItem: { name: 'diamond', type: 1012, count: 5 },
+    acceptClick (click) {
+      assert.equal(click.slot, 37)
+      this.slots[37] = this.selectedItem
+      this.selectedItem = null
+    }
+  }
+  actor._client.emit('window_items', { windowId: 0, stateId: 11 })
+  observer.entities = { 7: { equipment: [null] } }
+  actor._client.write = (name, packet) => {
+    assert.equal(name, 'window_click')
+    assert.equal(packet.slot, 37)
+    assert.equal(packet.stateId, 11)
+    assert.equal(packet.cursorItem, null)
+    assert.equal(packet.changedSlots[0].item.itemCount, 5)
+  }
+  const reply = await controller.request(request('inventory-deposit'))
+  assert.deepEqual(reply.result.second, { item: 'diamond', count: 5 })
+  assert.equal(reply.result.carried.count, 0)
+  assert.equal((await controller.request(request('inventory-deposit'))).ok, false)
+})
+
 for (const [right, cancel] of [[false, false], [true, false], [false, true]]) {
   test('inventory pickup records the predicted and corrected cursor, right=' + right + ', cancel=' + cancel, async () => {
     const { controller, bots: [actor, observer] } = await fixture(false, false)

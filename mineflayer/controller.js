@@ -346,6 +346,48 @@ class Controller {
     return view
   }
 
+  async deposit () {
+    if (this.bots.length !== 2) throw new Error('Join before deposit')
+    const [actor, observer] = this.bots
+    const inventory = actor.inventory
+    const stack = inventory.selectedItem
+    const stateId = this.inventoryStates.get(actor)
+    if (actor.currentWindow || inventory.id !== 0 || !Number.isInteger(stateId) ||
+        actor.quickBarSlot !== 0 || inventory.slots[36] || inventory.slots[37] ||
+        stack?.name !== 'diamond' || stack.count !== 5) {
+      throw new Error('Expected five carried diamonds and two empty hotbar slots')
+    }
+    const describe = item => ({ item: item?.name ?? 'air', count: item?.count ?? 0 })
+    const read = () => {
+      const remote = observer.entities[actor.entity.id]
+      if (!remote || actor.currentWindow || actor.quickBarSlot !== 0) throw new Error('Lost inventory context')
+      return {
+        actor: describe(inventory.slots[36]), second: describe(inventory.slots[37]),
+        carried: describe(inventory.selectedItem), observer: describe(remote.equipment[0])
+      }
+    }
+    const cursor = packet => { inventory.selectedItem = stack.constructor.fromNotch(packet.contents) }
+    actor._client.on('set_cursor_item', cursor)
+    try {
+      inventory.acceptClick({ slot: 37, mouseButton: 0, mode: 0, windowId: 0, item: null })
+      if (inventory.selectedItem || inventory.slots[37]?.count !== 5) throw new Error('Bad deposit prediction')
+      const item = { itemId: stack.type, itemCount: 5, components: [], removeComponents: [] }
+      actor._client.write('window_click', {
+        windowId: 0, stateId, slot: 37, mouseButton: 0, mode: 0,
+        changedSlots: [{ location: 37, item }], cursorItem: null
+      })
+      await this.sleep(900)
+      this.check()
+      const state = read()
+      await this.sleep(400)
+      this.check()
+      if (JSON.stringify(state) !== JSON.stringify(read())) throw new Error('Deposit did not settle')
+      return state
+    } finally {
+      actor._client.off('set_cursor_item', cursor)
+    }
+  }
+
   async inventoryClick ({ x, y, z, material, right }) {
     if (this.bots.length !== 2 || typeof right !== 'boolean' ||
         ![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid click fixture')
@@ -583,6 +625,7 @@ class Controller {
           case 'change-mode': result = await this.changeMode(message); break
           case 'player-command': result = await this.playerCommand(message); break
           case 'inventory-click': result = await this.inventoryClick(message); break
+          case 'inventory-deposit': result = await this.deposit(); break
         case 'break': result = await this.breakBlock(message); break
         case 'break-write': result = await this.breakBlock(message, [-1, 1, 2, 4]); break
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break
