@@ -2,7 +2,7 @@
 from copy import deepcopy
 
 MODES = ("merge", "full", "remove", "any", "exact", "material", "slot", "clear", "lookup",
-         "assign", "limit", "invalid", "nullfirst", "nullarray", "contents")
+         "assign", "limit", "invalid", "nullfirst", "nullarray", "contents", "blank", "one")
 NULL_INPUTS = ("invalid", "nullfirst", "nullarray")
 ITEMS = {"air", "null", "other"} | {f"{name} x{n}" for name in ("stick", "diamond") for n in range(1, 100)}
 
@@ -10,6 +10,8 @@ ITEMS = {"air", "null", "other"} | {f"{name} x{n}" for name in ("stick", "diamon
 def initial(mode):
     if mode not in MODES:
         raise ValueError("Unknown storage test")
+    if mode in ("blank", "one"):
+        return dict(storage={"1": "stick x1"} if mode == "one" else {}, off="air")
     if mode == "merge":
         storage = {"1": "diamond x61", "2": "stick x62"}
     elif mode == "full":
@@ -44,7 +46,7 @@ def expected(mode):
         after["storage"] = {"2": "stick x2"}
     elif mode == "slot":
         del slots["1"]
-    elif mode == "clear":
+    elif mode in ("clear", "blank", "one"):
         after = dict(storage={}, off="air")
     elif mode == "assign":
         after["storage"] = {"1": "stick x5", "2": "diamond x1"}
@@ -134,6 +136,8 @@ def report_fields(record):
         "nullarray": "Call addItem with a null ItemStack array.",
         "contents": "Check the length and occupied indices of getStorageContents.",
         "clear": "Call clear with no arguments.",
+        "blank": "Call clear with no arguments.",
+        "one": "Call clear with no arguments.",
         "lookup": "Compare first, all, contains, containsAtLeast and firstEmpty for diamond stacks."
     }[mode]
     left, right = (record["observations"][k] for k in ("canvas", "rustolia"))
@@ -154,10 +158,12 @@ def report_fields(record):
         "full": ("Put 61 diamonds in 1 and 64 sticks in each other storage slot. "
                  "Work in groups of nine with a 20 tick pause between groups.")
     }.get(mode, "Put three diamonds each in 1 and 8, two diamonds in 5 and two sticks in 2.")
+    setup = {"blank": "Start with an empty inventory.", "one": "Start with just one stick in slot 1."}.get(
+        mode, setup + " Put four diamonds in the offhand.")
     return dict(title=f"Player inventory differs during {mode}",
                 impact="The plugin or the clients see different player inventory contents or returned values.",
                 rows="\n".join(rows), steps="\n".join([
-                    f"1. {setup} Put four diamonds in the offhand.",
+                    f"1. {setup}",
                     "2. With Bob watching, switch Alice from slot zero to slot one.",
                     "3. On the player scheduler, check the starting contents. " + action,
                     "4. Check the return value, all storage slots and both clients. Repeat the Java reads."

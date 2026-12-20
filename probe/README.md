@@ -144,6 +144,10 @@ null and a trailing null. Canvas retains the earlier valid stack when
 it rejects a trailing null. Require that effect on both Java reads
 and the actor's client.
 
+For the no-argument clear call, compare an empty player, one stick in
+the selected slot and a populated inventory including the offhand.
+Check for exceptions even when clearing an already empty inventory.
+
 For `empty_hands`, select slot one from slot zero once. Compare the
 indexed slot, both direct hand accessors and the corresponding equipment
 slots on PlayerInventory and EntityEquipment. Read during the event and

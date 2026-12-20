@@ -45,6 +45,19 @@ class PlayerStorage(unittest.TestCase):
         self.assertIn("5", storage.expected("exact")["actor"]["storage"])
         self.assertNotIn("5", storage.expected("material")["actor"]["storage"])
 
+    def test_clear_on_sparse_inventories(self):
+        empty = dict(storage={}, off="air")
+        self.assertEqual(storage.initial("blank"), empty)
+        self.assertEqual(storage.initial("one"), dict(storage={"1": "stick x1"}, off="air"))
+        for mode in ("clear", "one", "blank"):
+            ref = storage.expected(mode)
+            self.assertEqual(ref["result"], "void")
+            self.assertEqual(ref["actor"], empty)
+            self.assertEqual(ref["observer"], "air")
+            pair = dict(canvas=ref, rustolia=dict(ref, result="unsupported"))
+            self.assertEqual(storage.validate(pair, mode), "difference")
+            self.assertIn("clear with no arguments", storage.report_fields(dict(observations=pair, mode=mode))["steps"])
+
     def test_storage_limit_and_invalid_entries(self):
         for mode in ("invalid", "nullfirst", "nullarray", "limit"):
             failure = "bounds" if mode == "limit" else "null_pointer"

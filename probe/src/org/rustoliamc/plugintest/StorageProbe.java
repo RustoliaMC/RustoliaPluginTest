@@ -23,7 +23,7 @@ final class StorageProbe implements Listener {
     private static final Set<String> MODES = Set.of("storage_merge", "storage_full", "storage_remove",
         "storage_any", "storage_exact", "storage_material", "storage_slot", "storage_clear", "storage_lookup",
         "storage_assign", "storage_limit", "storage_invalid", "storage_nullfirst", "storage_nullarray",
-        "storage_contents");
+        "storage_contents", "storage_blank", "storage_one");
     private record Session(Player actor, String run, String mode, AtomicBoolean selected) {}
     private final RustoliaProbe plugin;
     private volatile Session active;
@@ -89,7 +89,8 @@ final class StorageProbe implements Listener {
         if (mode.equals("storage_full")) throw new IllegalStateException("Use prepareFull");
         checkEmpty(actor);
         var inv = actor.getInventory();
-        if (WRITES.contains(mode)) {
+        if (WRITES.contains(mode) || mode.equals("storage_blank") || mode.equals("storage_one")) {
+            if (mode.equals("storage_one")) inv.setItem(1, stick(1));
             active = new Session(actor, run, mode, new AtomicBoolean());
             return;
         }
@@ -171,7 +172,7 @@ final class StorageProbe implements Listener {
                 case "storage_exact" -> { inv.remove(diamond(3)); yield "\"void\""; }
                 case "storage_material" -> { inv.remove(Material.DIAMOND); yield "\"void\""; }
                 case "storage_slot" -> { inv.clear(1); yield "\"void\""; }
-                case "storage_clear" -> { inv.clear(); yield "\"void\""; }
+                case "storage_clear", "storage_blank", "storage_one" -> { inv.clear(); yield "\"void\""; }
                 default -> throw new IllegalStateException("Unknown inventory operation");
             };
         } catch (UnsupportedOperationException unsupported) {
