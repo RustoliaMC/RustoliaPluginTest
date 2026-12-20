@@ -28026,6 +28026,3890 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
       "verified_at": "2026-12-20T18:09:02.669933+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "armor.empty",
+      "driver": "armor",
+      "harness": "143e5458ba74dc4d1b5ab999f1d535c306badf4735b7441679697087eb5da1cb",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getEquipment()Lorg/bukkit/inventory/EntityEquipment;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.EntityEquipment#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHolder()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.inventory.EntityEquipment#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EquipmentSlot#CHEST:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#FEET:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#HEAD:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#LEGS:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.PlayerInventory#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "empty",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "air",
+            "air",
+            "air",
+            "air"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "air",
+            "air",
+            "air",
+            "air"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "equip_slots": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "equipment": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "holder": true,
+            "indices": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "inventory": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "outfit": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "same": true,
+            "slots": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ]
+          },
+          "result": {
+            "actions": [],
+            "worn": {
+              "array": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "equip_slots": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "equipment": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "holder": true,
+              "indices": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "inventory": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "outfit": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "same": true,
+              "slots": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ]
+            }
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "air",
+            "air",
+            "air",
+            "air"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "air",
+            "air",
+            "air",
+            "air"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "equip_slots": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "equipment": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "holder": true,
+            "indices": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "inventory": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "outfit": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "same": true,
+            "slots": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ]
+          },
+          "result": {
+            "actions": [],
+            "worn": {
+              "array": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "equip_slots": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "equipment": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "holder": true,
+              "indices": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "inventory": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "outfit": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "same": true,
+              "slots": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ]
+            }
+          }
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6c6306dda0f8d0f369ed0e72b59c0462ddf4e1ea28a33b331b782c32163ca83f",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T18:17:08.877914+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "armor.index",
+      "driver": "armor",
+      "harness": "143e5458ba74dc4d1b5ab999f1d535c306badf4735b7441679697087eb5da1cb",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_BOOTS:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_CHESTPLATE:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_HELMET:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_LEGGINGS:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getEquipment()Lorg/bukkit/inventory/EntityEquipment;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.EntityEquipment#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHolder()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.inventory.EntityEquipment#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EquipmentSlot#CHEST:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#FEET:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#HEAD:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#LEGS:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItem(ILorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "index",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6c6306dda0f8d0f369ed0e72b59c0462ddf4e1ea28a33b331b782c32163ca83f",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T18:18:40.415833+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "armor.named",
+      "driver": "armor",
+      "harness": "143e5458ba74dc4d1b5ab999f1d535c306badf4735b7441679697087eb5da1cb",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_BOOTS:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_CHESTPLATE:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_HELMET:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_LEGGINGS:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getEquipment()Lorg/bukkit/inventory/EntityEquipment;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.EntityEquipment#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHolder()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.inventory.EntityEquipment#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EquipmentSlot#CHEST:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#FEET:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#HEAD:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#LEGS:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setBoots(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.PlayerInventory#setChestplate(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.PlayerInventory#setHelmet(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.PlayerInventory#setLeggings(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "named",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6c6306dda0f8d0f369ed0e72b59c0462ddf4e1ea28a33b331b782c32163ca83f",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T18:20:20.214599+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "armor.wear",
+      "driver": "armor",
+      "harness": "143e5458ba74dc4d1b5ab999f1d535c306badf4735b7441679697087eb5da1cb",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_BOOTS:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_CHESTPLATE:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_HELMET:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_LEGGINGS:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getEquipment()Lorg/bukkit/inventory/EntityEquipment;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.EntityEquipment#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHolder()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.inventory.EntityEquipment#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#setBoots(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.EntityEquipment#setChestplate(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.EntityEquipment#setHelmet(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.EntityEquipment#setLeggings(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.EquipmentSlot#CHEST:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#FEET:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#HEAD:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#LEGS:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "wear",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6c6306dda0f8d0f369ed0e72b59c0462ddf4e1ea28a33b331b782c32163ca83f",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T18:21:56.915596+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "armor.quiet",
+      "driver": "armor",
+      "harness": "143e5458ba74dc4d1b5ab999f1d535c306badf4735b7441679697087eb5da1cb",
+      "issue": 39,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_BOOTS:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_CHESTPLATE:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_HELMET:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_LEGGINGS:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getEquipment()Lorg/bukkit/inventory/EntityEquipment;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.EntityEquipment#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHolder()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.inventory.EntityEquipment#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#setBoots(Lorg/bukkit/inventory/ItemStack;Z)V",
+        "org.bukkit.inventory.EntityEquipment#setChestplate(Lorg/bukkit/inventory/ItemStack;Z)V",
+        "org.bukkit.inventory.EntityEquipment#setHelmet(Lorg/bukkit/inventory/ItemStack;Z)V",
+        "org.bukkit.inventory.EntityEquipment#setLeggings(Lorg/bukkit/inventory/ItemStack;Z)V",
+        "org.bukkit.inventory.EquipmentSlot#CHEST:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#FEET:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#HEAD:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#LEGS:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "quiet",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "air",
+            "air",
+            "air",
+            "air"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "air",
+            "air",
+            "air",
+            "air"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "equip_slots": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "equipment": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "holder": true,
+            "indices": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "inventory": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "outfit": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "same": true,
+            "slots": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ]
+          },
+          "result": {
+            "actions": [
+              "unsupported",
+              "unsupported",
+              "unsupported",
+              "unsupported"
+            ],
+            "worn": {
+              "array": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "equip_slots": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "equipment": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "holder": true,
+              "indices": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "inventory": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "outfit": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "same": true,
+              "slots": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ]
+            }
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": 40,
+      "probe": "6c6306dda0f8d0f369ed0e72b59c0462ddf4e1ea28a33b331b782c32163ca83f",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T18:24:16.412694+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "armor.namedfalse",
+      "driver": "armor",
+      "harness": "8df43010cf65dd14257f1db27f718ff68bf09d27c23022153364be0f2296d876",
+      "issue": 39,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_BOOTS:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_CHESTPLATE:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_HELMET:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_LEGGINGS:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getEquipment()Lorg/bukkit/inventory/EntityEquipment;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.EntityEquipment#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHolder()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.inventory.EntityEquipment#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#setBoots(Lorg/bukkit/inventory/ItemStack;Z)V",
+        "org.bukkit.inventory.EntityEquipment#setChestplate(Lorg/bukkit/inventory/ItemStack;Z)V",
+        "org.bukkit.inventory.EntityEquipment#setHelmet(Lorg/bukkit/inventory/ItemStack;Z)V",
+        "org.bukkit.inventory.EntityEquipment#setLeggings(Lorg/bukkit/inventory/ItemStack;Z)V",
+        "org.bukkit.inventory.EquipmentSlot#CHEST:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#FEET:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#HEAD:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#LEGS:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "namedfalse",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "air",
+            "air",
+            "air",
+            "air"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "air",
+            "air",
+            "air",
+            "air"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "equip_slots": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "equipment": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "holder": true,
+            "indices": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "inventory": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "outfit": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "same": true,
+            "slots": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ]
+          },
+          "result": {
+            "actions": [
+              "unsupported",
+              "unsupported",
+              "unsupported",
+              "unsupported"
+            ],
+            "worn": {
+              "array": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "equip_slots": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "equipment": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "holder": true,
+              "indices": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "inventory": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "outfit": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "same": true,
+              "slots": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ]
+            }
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": 40,
+      "probe": "ca0bccbed179f8c924a6064769d56235bc1981a0e8489f2dba55fd29f89f2667",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T18:27:46.392354+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "armor.slots",
+      "driver": "armor",
+      "harness": "8df43010cf65dd14257f1db27f718ff68bf09d27c23022153364be0f2296d876",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_BOOTS:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_CHESTPLATE:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_HELMET:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_LEGGINGS:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getEquipment()Lorg/bukkit/inventory/EntityEquipment;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.EntityEquipment#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHolder()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.inventory.EntityEquipment#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EquipmentSlot#CHEST:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#FEET:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#HEAD:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#LEGS:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItem(Lorg/bukkit/inventory/EquipmentSlot;Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "slots",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "ca0bccbed179f8c924a6064769d56235bc1981a0e8489f2dba55fd29f89f2667",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T18:29:23.469741+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "armor.equip",
+      "driver": "armor",
+      "harness": "8df43010cf65dd14257f1db27f718ff68bf09d27c23022153364be0f2296d876",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_BOOTS:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_CHESTPLATE:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_HELMET:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_LEGGINGS:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getEquipment()Lorg/bukkit/inventory/EntityEquipment;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.EntityEquipment#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHolder()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.inventory.EntityEquipment#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#setItem(Lorg/bukkit/inventory/EquipmentSlot;Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.EquipmentSlot#CHEST:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#FEET:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#HEAD:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#LEGS:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "equip",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "ca0bccbed179f8c924a6064769d56235bc1981a0e8489f2dba55fd29f89f2667",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T18:30:55.840803+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "armor.silent",
+      "driver": "armor",
+      "harness": "8df43010cf65dd14257f1db27f718ff68bf09d27c23022153364be0f2296d876",
+      "issue": 39,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_BOOTS:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_CHESTPLATE:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_HELMET:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_LEGGINGS:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getEquipment()Lorg/bukkit/inventory/EntityEquipment;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.EntityEquipment#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHolder()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.inventory.EntityEquipment#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#setItem(Lorg/bukkit/inventory/EquipmentSlot;Lorg/bukkit/inventory/ItemStack;Z)V",
+        "org.bukkit.inventory.EquipmentSlot#CHEST:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#FEET:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#HEAD:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#LEGS:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "silent",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "air",
+            "air",
+            "air",
+            "air"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "air",
+            "air",
+            "air",
+            "air"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "equip_slots": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "equipment": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "holder": true,
+            "indices": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "inventory": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "outfit": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "same": true,
+            "slots": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ]
+          },
+          "result": {
+            "actions": [
+              "unsupported",
+              "unsupported",
+              "unsupported",
+              "unsupported"
+            ],
+            "worn": {
+              "array": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "equip_slots": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "equipment": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "holder": true,
+              "indices": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "inventory": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "outfit": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "same": true,
+              "slots": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ]
+            }
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": 40,
+      "probe": "ca0bccbed179f8c924a6064769d56235bc1981a0e8489f2dba55fd29f89f2667",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T18:34:57.024192+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "armor.slotfalse",
+      "driver": "armor",
+      "harness": "8df43010cf65dd14257f1db27f718ff68bf09d27c23022153364be0f2296d876",
+      "issue": 39,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_BOOTS:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_CHESTPLATE:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_HELMET:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_LEGGINGS:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getEquipment()Lorg/bukkit/inventory/EntityEquipment;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.EntityEquipment#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHolder()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.inventory.EntityEquipment#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#setItem(Lorg/bukkit/inventory/EquipmentSlot;Lorg/bukkit/inventory/ItemStack;Z)V",
+        "org.bukkit.inventory.EquipmentSlot#CHEST:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#FEET:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#HEAD:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#LEGS:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "slotfalse",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted",
+              "accepted",
+              "accepted",
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "air",
+            "air",
+            "air",
+            "air"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "air",
+            "air",
+            "air",
+            "air"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "equip_slots": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "equipment": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "holder": true,
+            "indices": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "inventory": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ],
+            "outfit": [
+              "null",
+              "null",
+              "null",
+              "null"
+            ],
+            "same": true,
+            "slots": [
+              "air",
+              "air",
+              "air",
+              "air"
+            ]
+          },
+          "result": {
+            "actions": [
+              "unsupported",
+              "unsupported",
+              "unsupported",
+              "unsupported"
+            ],
+            "worn": {
+              "array": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "equip_slots": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "equipment": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "holder": true,
+              "indices": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "inventory": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ],
+              "outfit": [
+                "null",
+                "null",
+                "null",
+                "null"
+              ],
+              "same": true,
+              "slots": [
+                "air",
+                "air",
+                "air",
+                "air"
+              ]
+            }
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": 40,
+      "probe": "ca0bccbed179f8c924a6064769d56235bc1981a0e8489f2dba55fd29f89f2667",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T18:37:27.302435+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "armor.array",
+      "driver": "armor",
+      "harness": "8df43010cf65dd14257f1db27f718ff68bf09d27c23022153364be0f2296d876",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_BOOTS:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_CHESTPLATE:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_HELMET:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_LEGGINGS:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getEquipment()Lorg/bukkit/inventory/EntityEquipment;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.EntityEquipment#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHolder()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.inventory.EntityEquipment#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EquipmentSlot#CHEST:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#FEET:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#HEAD:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#LEGS:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setArmorContents([Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "array",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "ca0bccbed179f8c924a6064769d56235bc1981a0e8489f2dba55fd29f89f2667",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T18:39:00.040075+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "armor.outfit",
+      "driver": "armor",
+      "harness": "8df43010cf65dd14257f1db27f718ff68bf09d27c23022153364be0f2296d876",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#AIR:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_BOOTS:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_CHESTPLATE:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_HELMET:Lorg/bukkit/Material;",
+        "org.bukkit.Material#DIAMOND_LEGGINGS:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getEquipment()Lorg/bukkit/inventory/EntityEquipment;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.EntityEquipment#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getHolder()Lorg/bukkit/entity/Entity;",
+        "org.bukkit.inventory.EntityEquipment#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.EntityEquipment#setArmorContents([Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.inventory.EquipmentSlot#CHEST:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#FEET:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#HEAD:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.EquipmentSlot#LEGS:Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.inventory.Inventory#getItem(I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getArmorContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getBoots()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getChestplate()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getHelmet()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItem(Lorg/bukkit/inventory/EquipmentSlot;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getItemInOffHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getLeggings()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "outfit",
+      "observations": {
+        "canvas": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        },
+        "rustolia": {
+          "actor": {
+            "off": "air",
+            "storage": {}
+          },
+          "actor_hand": "air",
+          "armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "before": {
+            "off": "air",
+            "storage": {}
+          },
+          "immediate": {
+            "off": "air",
+            "storage": {}
+          },
+          "later": {
+            "off": "air",
+            "storage": {}
+          },
+          "observer": "air",
+          "observer_armor": [
+            "boots",
+            "leggings",
+            "chestplate",
+            "helmet"
+          ],
+          "observer_off": "air",
+          "readback": {
+            "array": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equip_slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "equipment": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "holder": true,
+            "indices": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "inventory": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "outfit": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ],
+            "same": true,
+            "slots": [
+              "boots",
+              "leggings",
+              "chestplate",
+              "helmet"
+            ]
+          },
+          "result": {
+            "actions": [
+              "accepted"
+            ],
+            "worn": {
+              "array": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equip_slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "equipment": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "holder": true,
+              "indices": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "inventory": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "outfit": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ],
+              "same": true,
+              "slots": [
+                "boots",
+                "leggings",
+                "chestplate",
+                "helmet"
+              ]
+            }
+          }
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "ca0bccbed179f8c924a6064769d56235bc1981a0e8489f2dba55fd29f89f2667",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T18:40:33.723960+00:00"
     }
   ],
   "schema": 1
