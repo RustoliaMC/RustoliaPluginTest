@@ -116,6 +116,13 @@ queries, the backing attachment, effective entries, callbacks and a
 direct yes or no message to Alice. Bob must receive neither the node
 nor the message. Repeat each Java read once both clients have settled.
 
+The `chance.*` cases read player equipment drop chances before and
+after each group of calls and in a later player task. The named order is
+main hand, offhand, feet, legs, chest and head. Slot-based checks append
+body and saddle. The deprecated methods use the main hand. Canvas
+returns 1.0 for each and rejects changes on a player. These tests do
+not measure mob drops or actual drops on death.
+
 The `hands.*` cases replace an occupied main hand and offhand after
 a real selection. Check each setter separately for exceptions and read
 back through both inventory and equipment interfaces, immediately and
