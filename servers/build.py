@@ -87,7 +87,10 @@ def paperclip(canvas):
     for parent in (canvas, canvas / "canvas-server"):
         for jar in (parent / "build/libs").glob("*.jar"):
             with zipfile.ZipFile(jar) as archive:
-                if "META-INF/MANIFEST.MF" not in archive.namelist():
+                # The intermediate bundler has the same launcher class but
+                # only the Paperclip artifact contains the patch metadata.
+                required = {"META-INF/MANIFEST.MF", "META-INF/download-context", "META-INF/patches.list"}
+                if not required.issubset(archive.namelist()):
                     continue
                 lines = archive.read("META-INF/MANIFEST.MF").lower().splitlines()
                 if any(line.startswith(b"main-class:") and b"paperclip" in line for line in lines):
