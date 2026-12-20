@@ -24,10 +24,16 @@ must also be reviewed when extending the probe.
 
 ## Console and observations
 
-The server console accepts `rpt prepare <run-id> <allow|cancel>` and
+The server console accepts `rpt prepare <run-id> <allow|cancel|slot_allow|slot_cancel>` and
 `rpt inspect <run-id>`. Use a fresh ID of 1–64 letters, digits, underscores
 or hyphens for each trial. Run one trial at a time. Wait for the client
 observations and final inspection before preparing the next trial.
+
+The `slot_` modes equip Alice with a stick and a diamond in slots 0 and 1.
+After both clients see the initial equipment, Alice selects slot 1.
+The probe records `slot_event` at LOWEST, NORMAL, HIGH with ignoreCancelled
+and MONITOR. The `slot_cancel` mode cancels at NORMAL. A later
+`slot_inspected` observation reads her inventory on her entity scheduler.
 
 The plugin logs one JSON object per observation after the marker `RPT `.
 The runner should treat a timeout, failed preparation or plugin exception as

@@ -1,0 +1,16 @@
+{
+  "id": "held-slot.allow",
+  "title": "Change the selected hotbar slot and compare main-hand equipment",
+  "driver": "held_slot",
+  "mode": "allow",
+  "members": [
+    "org.bukkit.event.player.PlayerItemHeldEvent",
+    "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+    "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+    "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+    "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+    "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+    "org.bukkit.inventory.PlayerInventory#setItem(ILorg/bukkit/inventory/ItemStack;)V",
+    "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z"
+  ]
+}

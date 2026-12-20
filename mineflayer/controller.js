@@ -100,6 +100,42 @@ class Controller {
     }
   }
 
+  async selectSlot () {
+    if (this.bots.length !== 2) throw new Error('Join first')
+    const [actor, observer] = this.bots
+    const seenActor = () => observer.entities[actor.entity.id]
+    await this.waitUntil(
+      () => actor.quickBarSlot === 0 && actor.heldItem?.name === 'stick' &&
+        actor.inventory.slots[actor.QUICK_BAR_START + 1]?.name === 'diamond' &&
+        seenActor()?.heldItem?.name === 'stick',
+      15000, 'Hotbar or initial observer equipment was not synchronized'
+    )
+    const read = () => {
+      const entity = seenActor()
+      if (!entity) throw new Error('Observer lost the actor')
+      return {
+        selected: actor.quickBarSlot,
+        actor: actor.heldItem?.name ?? 'air',
+        observer: entity.heldItem?.name ?? 'air'
+      }
+    }
+    const corrections = []
+    const received = packet => corrections.push(packet.slot)
+    actor._client.on('held_item_slot', received)
+    try {
+      actor.setQuickBarSlot(1)
+      await this.sleep(1000)
+      this.check()
+      const view = read()
+      await this.sleep(350)
+      this.check()
+      if (JSON.stringify(view) !== JSON.stringify(read())) throw new Error('Hotbar did not settle')
+      return { ...view, corrections }
+    } finally {
+      actor._client.off('held_item_slot', received)
+    }
+  }
+
   quit () {
     for (const bot of this.bots.splice(0)) bot.end('Scenario complete')
     return {}
@@ -114,6 +150,7 @@ class Controller {
       switch (message.action) {
         case 'join': result = await this.join(message.port); break
         case 'break': result = await this.breakBlock(message); break
+        case 'select-slot': result = await this.selectSlot(); break
         case 'quit': result = this.quit(); break
         default: throw new Error('Unknown client action')
       }

@@ -4,10 +4,10 @@ import re
 import subprocess
 import uuid
 
-from . import block_break
+from . import block_break, held_slot
 from .storage import BASE, ROOT, now, save, sha, state_path
 
-DRIVERS = {"block_break": block_break}
+DRIVERS = {"block_break": block_break, "held_slot": held_slot}
 MIN_TRIALS = {"match": 2, "difference": 3}
 REPORT = ROOT / "results/verified.json"
 
@@ -104,11 +104,12 @@ def verify(db, run_id, issue=None, pr=None):
     if not run or run["outcome"] not in MIN_TRIALS:
         raise ValueError("Select a completed, conclusive run")
     spec = case_for(db, run["case_id"])
-    if run["case_id"] == "block-break.cancel":
-        allowed = db.execute("""SELECT outcome FROM runs WHERE case_id='block-break.allow'
+    if run["case_id"].endswith(".cancel"):
+        control = run["case_id"].removesuffix(".cancel") + ".allow"
+        allowed = db.execute("""SELECT outcome FROM runs WHERE case_id=?
                               AND rustolia=? AND canvas=? AND harness=? AND probe=?
                               ORDER BY started DESC LIMIT 1""",
-                             (run["rustolia"], run["canvas"], run["harness"], run["probe"])).fetchone()
+                             (control, run["rustolia"], run["canvas"], run["harness"], run["probe"])).fetchone()
         if not allowed or allowed["outcome"] != "match":
             raise ValueError("Obtain a clean allow control on this build before verifying cancellation")
     count = MIN_TRIALS[run["outcome"]]

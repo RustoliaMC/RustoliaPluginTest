@@ -8,6 +8,8 @@ Can a Java plugin built for Canvas run unchanged on Rustolia? This project compa
 
 The first two scenarios exercise a real block break and a cancelled break. Alice tries to mine stone while Bob watches. The Java probe logs listener priorities, cancellation, player identity and region ownership. Both Mineflayer clients sample their block views, then an independent Bukkit read checks the world. A healthy Canvas control is required before a difference counts.
 
+The hotbar scenarios check whether Alice can select a diamond instead of a stick and what happens when a listener cancels the change. They compare the event slots and cancellation flags, inventory reads on Alice's scheduler, correction packets and the item Bob sees in Alice's hand.
+
 The [reference](baseline.json) is Minecraft 26.3, protocol 777. The inventory has 2,174 public types, 12,842 methods, 18,589 fields and 1,188 constructors. Each overload has its own JVM descriptor. The inventory is a backlog. A passing scenario proves only the behavior it exercises.
 
 | Component | Purpose |

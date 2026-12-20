@@ -26,6 +26,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
     private static final int Y = 201;
     private final AtomicBoolean preparing = new AtomicBoolean();
     private volatile Trial active;
+    private final HeldSlotProbe slots = new HeldSlotProbe(this);
 
     private record Trial(String run, String mode, World world, int x, int z) {
         Block target() {
@@ -43,7 +44,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
     }
 
     // Only enum names, validated identifiers, literals, booleans and integers enter the protocol.
-    private void emit(String format, Object... args) {
+    void emit(String format, Object... args) {
         getLogger().info("RPT {" + String.format(Locale.ROOT, format, args) + "}");
     }
 
@@ -51,7 +52,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         emit("\"type\":\"error\",\"run\":\"%s\",\"reason\":\"%s\"", run, reason);
     }
 
-    private void failed(String run, Throwable failure) {
+    void failed(String run, Throwable failure) {
         error(run, "probe-failure");
         getLogger().log(java.util.logging.Level.WARNING, "Probe failed for " + run, failure);
     }
@@ -60,6 +61,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
     public void onEnable() {
         var manager = getServer().getPluginManager();
         manager.registerEvents(this, this);
+        manager.registerEvents(slots, this);
         for (var priority : EventPriority.values()) {
             manager.registerEvent(BlockBreakEvent.class, this, priority,
                 (listener, event) -> observe((BlockBreakEvent) event, priority.name()), this);
@@ -84,11 +86,12 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         String run = args[1];
         try {
             if (args.length == 3 && args[0].equals("prepare")
-                    && (args[2].equals("cancel") || args[2].equals("allow"))) {
+                    && (args[2].equals("cancel") || args[2].equals("allow") || HeldSlotProbe.supports(args[2]))) {
                 prepare(run, args[2]);
             } else if (args.length == 2 && args[0].equals("inspect")) {
                 Trial trial = active;
                 if (trial == null || !run.equals(trial.run)) error(run, "not-prepared");
+                else if (HeldSlotProbe.supports(trial.mode)) slots.inspect(run);
                 else sample(trial, "inspected", 1);
             } else {
                 return false;
@@ -111,11 +114,18 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
             return;
         }
         active = null;
+        slots.reset();
         onPlayer(alice, () -> platform(run, mode, alice)).thenCompose(trial -> {
             var a = move(alice, new Location(trial.world, trial.x + 0.5, Y - 1, trial.z + 3.5));
             var b = move(bob, new Location(trial.world, trial.x + 3.5, Y - 1, trial.z + 0.5));
             return a.thenCombine(b, (movedA, movedB) -> {
                 if (!movedA || !movedB) throw new IllegalStateException("Teleport rejected");
+                return trial;
+            });
+        }).thenCompose(trial -> {
+            if (!HeldSlotProbe.supports(mode)) return CompletableFuture.completedFuture(trial);
+            return onPlayer(alice, () -> {
+                slots.prepare(alice, run, mode);
                 return trial;
             });
         }).whenComplete((trial, failure) -> {
@@ -157,7 +167,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         }).thenCompose(future -> future);
     }
 
-    private <T> CompletableFuture<T> onPlayer(Player player, Supplier<T> work) {
+    <T> CompletableFuture<T> onPlayer(Player player, Supplier<T> work) {
         var result = new CompletableFuture<T>();
         Runnable retired = () -> result.completeExceptionally(new IllegalStateException("Player retired"));
         try {
@@ -181,7 +191,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
 
     private void observe(BlockBreakEvent event, String priority) {
         Trial trial = active;
-        if (trial == null) return;
+        if (trial == null || HeldSlotProbe.supports(trial.mode)) return;
         try {
             Block block = event.getBlock();
             if (!trial.matches(block)) return;

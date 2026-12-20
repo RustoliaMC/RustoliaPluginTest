@@ -21,6 +21,8 @@ else:
     from channel import controlled
 
 EVENT_KEYS = ("priority", "player", "cancelled", "owned", "material")
+SLOT_MODES = ("slot_allow", "slot_cancel")
+MODES = ("allow", "cancel", *SLOT_MODES)
 # Offline profiles used by the two Mineflayer clients on the pinned reference.
 PLAYERS = [
     {"name": "Alice", "uuid": "10920508-d5d8-3eed-93d2-92f193afe7d7"},
@@ -91,6 +93,23 @@ def wait_for_joins(server):
             missing.remove(name)
 
 
+def observe_slot(server, bots, run):
+    view = bots.request("select-slot", 30)
+    server.send(f"rpt inspect {run}")
+    events = []
+    deadline = monotonic() + 30
+    while True:
+        item = marker(server.receive(deadline))
+        if not item or item.get("run") != run:
+            continue
+        if item["type"] == "slot_event":
+            events.append({k: item[k] for k in ("priority", "previous", "next", "cancelled", "owned", "selected")})
+        elif item["type"] == "slot_inspected":
+            return {"events": events, "server_slot": item["selected"], "server_hand": item["hand"],
+                    "actor_slot": view["selected"], "actor": view["actor"], "observer": view["observer"],
+                    "corrections": view["corrections"]}
+
+
 def observe(server, bots, mode, run):
     """Gather evidence without treating a missing event as proof of success."""
     server.send(f"rpt prepare {run} {mode}")
@@ -99,6 +118,10 @@ def observe(server, bots, mode, run):
         prepared = marker(server.receive(deadline))
         if prepared and prepared.get("run") == run and prepared["type"] == "prepared":
             break
+    if mode in SLOT_MODES:
+        if prepared["mode"] != mode:
+            raise RuntimeError("unexpected hotbar fixture")
+        return observe_slot(server, bots, run)
     target = {key: prepared[key] for key in ("x", "y", "z", "material")}
     if prepared["mode"] != mode or target["material"] != "stone":
         raise RuntimeError("unexpected block break fixture")
@@ -209,8 +232,8 @@ def trial(bundle, directory, mode, side):
 def run_pair(bundle: Path, work: Path, mode: str, accept_eula: bool) -> dict:
     if accept_eula is not True:
         raise RuntimeError("explicit EULA acceptance required")
-    if mode not in ("allow", "cancel"):
-        raise RuntimeError("expected allow or cancel")
+    if mode not in MODES:
+        raise RuntimeError("unknown scenario mode")
     if sys.platform != "linux":
         raise RuntimeError("the packaged runner requires Linux")
     bundle = bundle.resolve()
@@ -232,7 +255,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
-    parser.add_argument("--mode", choices=["allow", "cancel"], required=True)
+    parser.add_argument("--mode", choices=MODES, required=True)
     parser.add_argument("--accept-eula", action="store_true", required=True)
     args = parser.parse_args()
     try:

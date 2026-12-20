@@ -88,3 +88,31 @@ test('reject invalid ports before creating clients', async () => {
   const controller = new Controller(() => { throw new Error('unexpected client') })
   assert.match((await controller.request(request('join', { port: 0 }))).error, /port/)
 })
+
+for (const [cancelled, update, selected, seen] of [
+  [false, true, 1, 'diamond'],
+  [true, false, 0, 'stick'],
+  [false, false, 1, 'stick']
+]) {
+  test(`hotbar selection and independent equipment, cancel=${cancelled} update=${update}`, async () => {
+    const { controller, bots: [actor, observer] } = await fixture(false, false)
+    actor.entity.id = 5
+    actor.QUICK_BAR_START = 36
+    actor.quickBarSlot = 0
+    actor.inventory = { slots: { 36: { name: 'stick' }, 37: { name: 'diamond' } } }
+    actor.heldItem = actor.inventory.slots[36]
+    observer.entities = { 5: { heldItem: { name: 'stick' } } }
+    actor.setQuickBarSlot = slot => {
+      assert.equal(slot, 1)
+      actor.quickBarSlot = cancelled ? 0 : 1
+      actor.heldItem = actor.inventory.slots[36 + actor.quickBarSlot]
+      if (cancelled) actor._client.emit('held_item_slot', { slot: 0 })
+      if (update) observer.entities[5].heldItem = { name: 'diamond' }
+    }
+    const result = await controller.selectSlot()
+    assert.deepEqual(result, {
+      actor: cancelled ? 'stick' : 'diamond', selected, observer: seen, corrections: cancelled ? [0] : []
+    })
+    assert.equal(actor._client.listenerCount('held_item_slot'), 0)
+  })
+}
