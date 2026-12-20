@@ -43,7 +43,7 @@ SPEED_MODES = tuple(mode.replace("potion_", "potion_speed_") for mode in POTION_
 INDEX_WRITE_MODES = ("writes_single", "writes_forward", "writes_reverse", "writes_repeat", "writes_split",
                      "writes_light", "writes_paced", "writes_empty")
 ARMOR_MODES = ("armor_empty", "armor_index", "armor_named", "armor_wear", "armor_quiet", "armor_slots",
-               "armor_equip", "armor_silent", "armor_array", "armor_outfit")
+               "armor_equip", "armor_silent", "armor_array", "armor_outfit", "armor_namedfalse", "armor_slotfalse")
 INFO_MODES = ("info_owners", "info_viewers", "info_location", "info_limit", "info_lower", "info_negative",
               "info_zero", "info_previous", "info_contents", "info_iterator", "info_offset", "info_reverse", "info_edit",
               "info_replace_empty", "info_replace_short", "info_replace_full", "info_replace_over",

@@ -9,6 +9,8 @@ STEPS = {
     "named": "Call setBoots through setHelmet on PlayerInventory.",
     "wear": "Call setBoots through setHelmet on EntityEquipment.",
     "quiet": "Call the four EntityEquipment armor setters with silent set to true.",
+    "namedfalse": "Call the four EntityEquipment armor setters with silent set to false.",
+    "slotfalse": "Call EntityEquipment.setItem with each armor slot and silent set to false.",
     "slots": "Call PlayerInventory.setItem with FEET, LEGS, CHEST and HEAD.",
     "equip": "Call EntityEquipment.setItem with FEET, LEGS, CHEST and HEAD.",
     "silent": "Call EntityEquipment.setItem with each armor slot and silent set to true.",

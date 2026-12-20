@@ -26,6 +26,9 @@ class ArmorTest(unittest.TestCase):
         self.assertEqual(armor.expected("index")["result"]["actions"], ["accepted"] * 4)
 
     def test_empty_and_partial(self):
+        self.assertEqual(armor.expected("wear"), armor.expected("namedfalse"))
+        self.assertEqual(armor.expected("quiet"), armor.expected("namedfalse"))
+        self.assertEqual(armor.expected("silent"), armor.expected("slotfalse"))
         ref = armor.expected("empty")
         for key in ("indices", "array", "outfit"):
             self.assertEqual(ref["readback"][key], ["null"] * 4)

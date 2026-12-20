@@ -13,7 +13,8 @@ import org.bukkit.inventory.PlayerInventory;
 /** Compare the same four slots through the inventory and equipment APIs, in boots-to-helmet order. */
 final class ArmorProbe {
     private static final Set<String> MODES = Set.of("armor_empty", "armor_index", "armor_named", "armor_wear",
-        "armor_quiet", "armor_slots", "armor_equip", "armor_silent", "armor_array", "armor_outfit");
+        "armor_quiet", "armor_slots", "armor_equip", "armor_silent", "armor_array", "armor_outfit",
+        "armor_namedfalse", "armor_slotfalse");
     private static final EquipmentSlot[] SLOTS = {
         EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
     };
@@ -111,11 +112,12 @@ final class ArmorProbe {
                 results.add(write(() -> eq.setChestplate(gear[2])));
                 results.add(write(() -> eq.setHelmet(gear[3])));
             }
-            case "armor_quiet" -> {
-                results.add(write(() -> eq.setBoots(gear[0], true)));
-                results.add(write(() -> eq.setLeggings(gear[1], true)));
-                results.add(write(() -> eq.setChestplate(gear[2], true)));
-                results.add(write(() -> eq.setHelmet(gear[3], true)));
+            case "armor_quiet", "armor_namedfalse" -> {
+                boolean silent = mode.equals("armor_quiet");
+                results.add(write(() -> eq.setBoots(gear[0], silent)));
+                results.add(write(() -> eq.setLeggings(gear[1], silent)));
+                results.add(write(() -> eq.setChestplate(gear[2], silent)));
+                results.add(write(() -> eq.setHelmet(gear[3], silent)));
             }
             default -> {
                 for (int i = 0; i < SLOTS.length; i++) {
@@ -124,7 +126,8 @@ final class ArmorProbe {
                         case "armor_index" -> write(() -> inv.setItem(36 + index, gear[index]));
                         case "armor_slots" -> write(() -> inv.setItem(SLOTS[index], gear[index]));
                         case "armor_equip" -> write(() -> eq.setItem(SLOTS[index], gear[index]));
-                        case "armor_silent" -> write(() -> eq.setItem(SLOTS[index], gear[index], true));
+                        case "armor_silent", "armor_slotfalse" ->
+                            write(() -> eq.setItem(SLOTS[index], gear[index], mode.equals("armor_silent")));
                         default -> throw new IllegalStateException("Unexpected armor mode");
                     });
                 }
