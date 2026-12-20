@@ -43,6 +43,12 @@ prepare a new bundle instead.
 
 ## Manual live trials
 
+Both servers use a fresh whitelist for Alice and Bob. The runner waits for
+both client spawns and both Java join callbacks before setting up the world.
+Rustolia debug builds use `-Xss16m` in the disposable plugin host to allow
+room for unoptimized native calls during startup. Release builds retain
+their default stack settings.
+
 To avoid repeated downloads, optionally set `RPT_MOJANG_JAR` to the absolute
 path of the vanilla server JAR already downloaded by Gradle. The runner checks
 the filename and SHA-256 in Paperclip's download metadata before copying the

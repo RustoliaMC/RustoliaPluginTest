@@ -78,6 +78,19 @@ def ready(server, side, port):
             listening = True
 
 
+def wait_for_joins(server):
+    # A client's spawn packet can precede plugin-visible player registration.
+    missing = {player["name"] for player in PLAYERS}
+    deadline = monotonic() + 60
+    while missing:
+        record = marker(server.receive(deadline))
+        if record and record.get("type") == "join":
+            name = record["player"]
+            if name not in missing:
+                raise RuntimeError(f"unexpected or repeated join for {name}")
+            missing.remove(name)
+
+
 def observe(server, bots, mode, run):
     """Gather evidence without treating a missing event as proof of success."""
     server.send(f"rpt prepare {run} {mode}")
@@ -153,9 +166,18 @@ def seed_paperclip_cache(directory, source):
     shutil.copyfile(source, cache / name)
 
 
+def stage_rustolia(bundle, directory):
+    shutil.copytree(bundle / "rustolia", directory, dirs_exist_ok=True)
+    # Unoptimized native frames can exhaust the default 1 MiB Java thread
+    # stack during world creation. The packaged launcher reads jvm.args.
+    if json.loads((bundle / "manifest.json").read_text())["profile"] == "debug":
+        with (directory / "plugin-host/jvm.args").open("x") as args:
+            args.write("-Xss16m\n")
+
+
 def trial(bundle, directory, mode, side):
     if side == "rustolia":
-        shutil.copytree(bundle / side, directory, dirs_exist_ok=True)
+        stage_rustolia(bundle, directory)
         argv = ["./rustolia", "--accept-eula"]
     else:
         shutil.copyfile(bundle / "canvas.jar", directory / "canvas.jar")
@@ -175,6 +197,7 @@ def trial(bundle, directory, mode, side):
         ready(server, side, port)
         with controlled(["node", ROOT / "mineflayer/controller.js"], directory, "bots") as bots:
             bots.request("join", 80, port=port)
+            wait_for_joins(server)
             evidence = observe(server, bots, mode, uuid.uuid4().hex)
             bots.request("quit", 10)
             bots.finish(10)

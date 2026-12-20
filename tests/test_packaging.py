@@ -1,13 +1,44 @@
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import Mock
 import zipfile
 
 from servers.build import MINECRAFT, paperclip, sha256
-from servers.run import PLAYERS, collect_failure_logs, properties, seed_paperclip_cache
+from servers.run import PLAYERS, collect_failure_logs, properties, seed_paperclip_cache, stage_rustolia, wait_for_joins
 
 
 class LocalWorld(unittest.TestCase):
+    def test_plugin_joins_required_in_either_order(self):
+        a = 'INFO: RPT {"type":"join","player":"Alice"}'
+        b = 'INFO: RPT {"type":"join","player":"Bob"}'
+        for first, second in ((a, b), (b, a)):
+            server = Mock()
+            server.receive.side_effect = [first, "Player joined", second]
+            wait_for_joins(server)
+            self.assertEqual(server.receive.call_count, 3)
+        server.receive.side_effect = [a, a]
+        with self.assertRaisesRegex(RuntimeError, "repeated join"):
+            wait_for_joins(server)
+        server.receive.side_effect = [a, RuntimeError("timeout")]
+        with self.assertRaisesRegex(RuntimeError, "timeout"):
+            wait_for_joins(server)
+
+    def test_only_staged_debug_host_gets_a_larger_stack(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp) / "bundle"
+            (bundle / "rustolia/plugin-host").mkdir(parents=True)
+            for profile in ("debug", "release"):
+                (bundle / "manifest.json").write_text('{"profile":"' + profile + '"}')
+                stage = Path(tmp) / profile
+                stage_rustolia(bundle, stage)
+                args = stage / "plugin-host/jvm.args"
+                if profile == "debug":
+                    self.assertEqual(args.read_text(), "-Xss16m\n")
+                else:
+                    self.assertFalse(args.exists())
+            self.assertFalse((bundle / "rustolia/plugin-host/jvm.args").exists())
+
     def test_failure_keeps_only_diagnostic_logs(self):
         with tempfile.TemporaryDirectory() as tmp:
             destination = Path(tmp)
