@@ -1,8 +1,8 @@
 # Verified Java behaviors
 
-**17 matched Canvas** and **8 differed** in the latest verified observation of each scenario. Each row identifies the revision tested.
+**20 matched Canvas** and **9 differed** in the latest verified observation of each scenario. Each row identifies the revision tested.
 
-The rows below represent **58 paired trials**. Their scenarios reference **157 distinct API declarations** across **35 Java types**. Each match applies only to the behavior exercised.
+The rows below represent **67 paired trials**. Their scenarios reference **166 distinct API declarations** across **37 Java types**. Each match applies only to the behavior exercised.
 
 | Scenario | Outcome | Rustolia | Test code | Date (UTC) | Tracking |
 | --- | --- | --- | --- | --- | --- |
@@ -25,6 +25,10 @@ The rows below represent **58 paired trials**. Their scenarios reference **157 d
 | ender-chest.allow | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [0a4611f6](https://github.com/RustoliaMC/RustoliaPluginTest/tree/0a4611f60125afd07caa6116053bae1b32c42d775df370ffe107c05bc6b71456) | 2026-12-20 | [#7](https://github.com/RustoliaMC/Rustolia/issues/7) [PR 8](https://github.com/RustoliaMC/Rustolia/pull/8) |
 | held-slot.allow | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d781429d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910) | 2026-12-20 | — |
 | held-slot.cancel | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d781429d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910) | 2026-12-20 | — |
+| player-drop.allow | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [cd017cde](https://github.com/RustoliaMC/RustoliaPluginTest/tree/cd017cde4280ea379919210aeb1c34daffae1b4d6b48d99adff51edee2e1c0d3) | 2026-12-20 | — |
+| player-drop.cancel | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [cd017cde](https://github.com/RustoliaMC/RustoliaPluginTest/tree/cd017cde4280ea379919210aeb1c34daffae1b4d6b48d99adff51edee2e1c0d3) | 2026-12-20 | — |
+| player-drop.replace | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [cd017cde](https://github.com/RustoliaMC/RustoliaPluginTest/tree/cd017cde4280ea379919210aeb1c34daffae1b4d6b48d99adff51edee2e1c0d3) | 2026-12-20 | — |
+| player-drop.stack | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [cd017cde](https://github.com/RustoliaMC/RustoliaPluginTest/tree/cd017cde4280ea379919210aeb1c34daffae1b4d6b48d99adff51edee2e1c0d3) | 2026-12-20 | [#14](https://github.com/RustoliaMC/Rustolia/issues/14) |
 | sneak.allow | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [4a994701](https://github.com/RustoliaMC/RustoliaPluginTest/tree/4a9947010967b6616a010d461f04f61abe49bc9244c581bfe4f73f700af90f23) | 2026-12-20 | — |
 | sneak.cancel | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [4a994701](https://github.com/RustoliaMC/RustoliaPluginTest/tree/4a9947010967b6616a010d461f04f61abe49bc9244c581bfe4f73f700af90f23) | 2026-12-20 | — |
 | swap-hands.allow | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d781429d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910) | 2026-12-20 | — |

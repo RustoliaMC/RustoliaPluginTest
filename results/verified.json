@@ -5480,6 +5480,886 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
       "verified_at": "2026-12-20T11:26:19.041821+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "player-drop.allow",
+      "driver": "player_drop",
+      "harness": "cd017cde4280ea379919210aeb1c34daffae1b4d6b48d99adff51edee2e1c0d3",
+      "issue": null,
+      "members": [
+        "org.bukkit.Material#isAir()Z",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.Item#getItemStack()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.player.PlayerDropItemEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerDropItemEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerDropItemEvent#getItemDrop()Lorg/bukkit/entity/Item;",
+        "org.bukkit.event.player.PlayerDropItemEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.inventory.Inventory#getContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.Inventory#isEmpty()Z",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V"
+      ],
+      "mode": "allow",
+      "observations": {
+        "canvas": {
+          "clients": [
+            {
+              "drops": [
+                {
+                  "count": 1,
+                  "item": "diamond"
+                }
+              ],
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "spawned": 1
+            },
+            {
+              "drops": [
+                {
+                  "count": 1,
+                  "item": "diamond"
+                }
+              ],
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "spawned": 1
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "rejected": false
+            }
+          ],
+          "hand": {
+            "count": 2,
+            "item": "diamond"
+          },
+          "same_entities": true,
+          "same_slot": true,
+          "total": 2
+        },
+        "rustolia": {
+          "clients": [
+            {
+              "drops": [
+                {
+                  "count": 1,
+                  "item": "diamond"
+                }
+              ],
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "spawned": 1
+            },
+            {
+              "drops": [
+                {
+                  "count": 1,
+                  "item": "diamond"
+                }
+              ],
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "spawned": 1
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "rejected": false
+            }
+          ],
+          "hand": {
+            "count": 2,
+            "item": "diamond"
+          },
+          "same_entities": true,
+          "same_slot": true,
+          "total": 2
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "7716534cd6faf62f561a47445ed73796bbf3770b22d66394ef04ebd203261dc9",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T11:47:03.457225+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "player-drop.cancel",
+      "driver": "player_drop",
+      "harness": "cd017cde4280ea379919210aeb1c34daffae1b4d6b48d99adff51edee2e1c0d3",
+      "issue": null,
+      "members": [
+        "org.bukkit.Material#isAir()Z",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.Item#getItemStack()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.player.PlayerDropItemEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerDropItemEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerDropItemEvent#getItemDrop()Lorg/bukkit/entity/Item;",
+        "org.bukkit.event.player.PlayerDropItemEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerDropItemEvent#setCancelled(Z)V",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.inventory.Inventory#getContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.Inventory#isEmpty()Z",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V"
+      ],
+      "mode": "cancel",
+      "observations": {
+        "canvas": {
+          "clients": [
+            {
+              "drops": [],
+              "hand": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "spawned": 0
+            },
+            {
+              "drops": [],
+              "hand": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "spawned": 0
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "rejected": false
+            },
+            {
+              "cancelled": true,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "rejected": false
+            },
+            {
+              "cancelled": true,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "rejected": false
+            }
+          ],
+          "hand": {
+            "count": 3,
+            "item": "diamond"
+          },
+          "same_entities": true,
+          "same_slot": true,
+          "total": 3
+        },
+        "rustolia": {
+          "clients": [
+            {
+              "drops": [],
+              "hand": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "spawned": 0
+            },
+            {
+              "drops": [],
+              "hand": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "spawned": 0
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "rejected": false
+            },
+            {
+              "cancelled": true,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "rejected": false
+            },
+            {
+              "cancelled": true,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "rejected": false
+            }
+          ],
+          "hand": {
+            "count": 3,
+            "item": "diamond"
+          },
+          "same_entities": true,
+          "same_slot": true,
+          "total": 3
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "7716534cd6faf62f561a47445ed73796bbf3770b22d66394ef04ebd203261dc9",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T11:48:29.216591+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "player-drop.stack",
+      "driver": "player_drop",
+      "harness": "cd017cde4280ea379919210aeb1c34daffae1b4d6b48d99adff51edee2e1c0d3",
+      "issue": 14,
+      "members": [
+        "org.bukkit.Material#isAir()Z",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.Item#getItemStack()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.player.PlayerDropItemEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerDropItemEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerDropItemEvent#getItemDrop()Lorg/bukkit/entity/Item;",
+        "org.bukkit.event.player.PlayerDropItemEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.inventory.Inventory#getContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.Inventory#isEmpty()Z",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V"
+      ],
+      "mode": "stack",
+      "observations": {
+        "canvas": {
+          "clients": [
+            {
+              "drops": [
+                {
+                  "count": 3,
+                  "item": "diamond"
+                }
+              ],
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "spawned": 1
+            },
+            {
+              "drops": [
+                {
+                  "count": 3,
+                  "item": "diamond"
+                }
+              ],
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "spawned": 1
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "rejected": false
+            }
+          ],
+          "hand": {
+            "count": 0,
+            "item": "air"
+          },
+          "same_entities": true,
+          "same_slot": true,
+          "total": 0
+        },
+        "rustolia": {
+          "clients": [
+            {
+              "drops": [
+                {
+                  "count": 3,
+                  "item": "diamond"
+                }
+              ],
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "spawned": 1
+            },
+            {
+              "drops": [
+                {
+                  "count": 3,
+                  "item": "diamond"
+                }
+              ],
+              "hand": {
+                "count": 0,
+                "item": "air"
+              },
+              "spawned": 1
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 3,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "rejected": false
+            }
+          ],
+          "hand": {
+            "count": 0,
+            "item": "air"
+          },
+          "same_entities": true,
+          "same_slot": true,
+          "total": 0
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "7716534cd6faf62f561a47445ed73796bbf3770b22d66394ef04ebd203261dc9",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T11:52:29.144522+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "player-drop.replace",
+      "driver": "player_drop",
+      "harness": "cd017cde4280ea379919210aeb1c34daffae1b4d6b48d99adff51edee2e1c0d3",
+      "issue": null,
+      "members": [
+        "org.bukkit.Material#isAir()Z",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.Item#getItemStack()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.entity.Item#setItemStack(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.event.player.PlayerDropItemEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerDropItemEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerDropItemEvent#getItemDrop()Lorg/bukkit/entity/Item;",
+        "org.bukkit.event.player.PlayerDropItemEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.inventory.Inventory#getContents()[Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.Inventory#isEmpty()Z",
+        "org.bukkit.inventory.ItemStack#getAmount()I",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V"
+      ],
+      "mode": "replace",
+      "observations": {
+        "canvas": {
+          "clients": [
+            {
+              "drops": [
+                {
+                  "count": 2,
+                  "item": "emerald"
+                }
+              ],
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "spawned": 1
+            },
+            {
+              "drops": [
+                {
+                  "count": 2,
+                  "item": "emerald"
+                }
+              ],
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "spawned": 1
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 2,
+                "item": "emerald"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 2,
+                "item": "emerald"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 2,
+                "item": "emerald"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "rejected": false
+            }
+          ],
+          "hand": {
+            "count": 2,
+            "item": "diamond"
+          },
+          "same_entities": true,
+          "same_slot": true,
+          "total": 2
+        },
+        "rustolia": {
+          "clients": [
+            {
+              "drops": [
+                {
+                  "count": 2,
+                  "item": "emerald"
+                }
+              ],
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "spawned": 1
+            },
+            {
+              "drops": [
+                {
+                  "count": 2,
+                  "item": "emerald"
+                }
+              ],
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "spawned": 1
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 1,
+                "item": "diamond"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 2,
+                "item": "emerald"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 2,
+                "item": "emerald"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "rejected": false
+            },
+            {
+              "cancelled": false,
+              "dropped": {
+                "count": 2,
+                "item": "emerald"
+              },
+              "hand": {
+                "count": 2,
+                "item": "diamond"
+              },
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "rejected": false
+            }
+          ],
+          "hand": {
+            "count": 2,
+            "item": "diamond"
+          },
+          "same_entities": true,
+          "same_slot": true,
+          "total": 2
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "7716534cd6faf62f561a47445ed73796bbf3770b22d66394ef04ebd203261dc9",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T11:53:55.540006+00:00"
     }
   ],
   "schema": 1
