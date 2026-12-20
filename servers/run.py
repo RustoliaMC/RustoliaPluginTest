@@ -42,6 +42,8 @@ POTION_MODES = ("potion_add", "potion_cancel", "potion_remove", "potion_veto",
 SPEED_MODES = tuple(mode.replace("potion_", "potion_speed_") for mode in POTION_MODES)
 INDEX_WRITE_MODES = ("writes_single", "writes_forward", "writes_reverse", "writes_repeat", "writes_split",
                      "writes_light", "writes_paced", "writes_empty")
+PERSONAL_MODES = ("personal_identity", "personal_sizes", "personal_menu", "personal_inventory",
+                  "personal_convert", "personal_types", "personal_occupied", "personal_empty")
 CHANCE_MODES = ("chance_named", "chance_slots", "chance_legacy",
                 "chance_setnamed", "chance_setslots", "chance_setlegacy")
 HAND_MODES = ("hands_watch", "hands_inventory", "hands_equipment", "hands_slots", "hands_quiet",
@@ -59,6 +61,9 @@ STORAGE_MODES = ("storage_merge", "storage_full", "storage_remove", "storage_any
                  "storage_material", "storage_slot", "storage_clear", "storage_lookup",
                  "storage_assign", "storage_limit", "storage_invalid", "storage_nullfirst", "storage_nullarray",
                  "storage_contents", "storage_blank", "storage_one", "storage_equipment")
+SEEDED_MODES = (*HAND_MODES, *CHANCE_MODES, *PERSONAL_MODES)
+READBACK_MODES = (*INFO_MODES, *ARMOR_MODES, *EXTRA_MODES, *SEEDED_MODES)
+INVENTORY_MODES = (*STORAGE_MODES, *INDEX_WRITE_MODES, *READBACK_MODES)
 PERMISSION_MODES = ("perm_grant", "perm_deny", "perm_string", "perm_object", "perm_stacked", "perm_duplicate")
 VISIBILITY_MODES = ("vis_player", "vis_entity", "vis_repeat", "vis_tab", "vis_hidden")
 MENDING_MODES = ("mend_bypass", "mend_allow", "mend_direct", "mend_cancel")
@@ -73,8 +78,7 @@ MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *HOTBAR_MODES, *SW
          *SNEAK_MODES, *SPRINT_MODES, *ENDER_MODES, *CHEST_MODES, *WINDOW_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
          *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES,
          *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES, *SPEED_MODES,
-         "scheduled_slot", "scheduled_empty", "scheduled_index", "empty_hands", *PERMISSION_MODES, *STORAGE_MODES,
-         *INDEX_WRITE_MODES, *INFO_MODES, *ARMOR_MODES, *EXTRA_MODES, *HAND_MODES, *CHANCE_MODES)
+         "scheduled_slot", "scheduled_empty", "scheduled_index", "empty_hands", *PERMISSION_MODES, *INVENTORY_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -613,7 +617,7 @@ def observe_storage(server, bots, run, target, mode):
     from lab import extra, inventory_info, player_storage, storage_write
     indexed = mode in INDEX_WRITE_MODES
     armor = mode in ARMOR_MODES
-    if mode in HAND_MODES or mode in CHANCE_MODES:
+    if mode in SEEDED_MODES:
         before = player_storage.initial("contents")
     elif mode in EXTRA_MODES:
         before = extra.initial(mode.removeprefix("extra_"))
@@ -649,8 +653,7 @@ def observe_storage(server, bots, run, target, mode):
                 result.update(before=row["before"], immediate=row["after"], result=row["result"])
             else:
                 result["later"] = row["state"]
-                if (mode in INFO_MODES or armor or mode in EXTRA_MODES
-                        or mode in HAND_MODES or mode in CHANCE_MODES):
+                if mode in READBACK_MODES:
                     result["readback"] = row["readback"]
             break
     return storage_write.summarize(result, mode.removeprefix("writes_")) if indexed else result
@@ -764,8 +767,7 @@ def observe(server, bots, mode, run):
         return observe_scheduled_slot(server, bots, run, target, mode != "scheduled_slot", mode == "scheduled_index")
     if mode == "empty_hands":
         return observe_empty_hands(server, bots, run, target)
-    if (mode in STORAGE_MODES or mode in INDEX_WRITE_MODES or mode in INFO_MODES
-            or mode in ARMOR_MODES or mode in EXTRA_MODES or mode in HAND_MODES or mode in CHANCE_MODES):
+    if mode in INVENTORY_MODES:
         return observe_storage(server, bots, run, target, mode)
     if mode in PERMISSION_MODES:
         return observe_permission(server, bots, run, target, mode)

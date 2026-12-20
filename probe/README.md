@@ -124,6 +124,13 @@ occupied slots. These cases leave compiler-generated bridge descriptors
 unassigned. In `storage.equipment`, clear the disposable player's
 equipment and check the selected stack, offhand and other storage.
 
+The `personal.*` cases inspect the survival player's own crafting
+view after a natural hotbar change. Compare inventory identity, sizes,
+menu presence, raw slot mapping, conversions, slot types and items in
+two player tasks. Read visible raw slots 0–45. Check OUTSIDE separately
+for inventory and slot type. Keep the visible slots distinct from
+countSlots(), which sums the top and bottom inventory sizes on Canvas.
+
 The `chance.*` cases read player equipment drop chances before and
 after each group of calls and in a later player task. The named order is
 main hand, offhand, feet, legs, chest and head. Slot-based checks append
