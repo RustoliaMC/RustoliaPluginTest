@@ -22,7 +22,8 @@ final class StorageProbe implements Listener {
         "writes_repeat", "writes_split", "writes_light", "writes_paced", "writes_empty");
     private static final Set<String> MODES = Set.of("storage_merge", "storage_full", "storage_remove",
         "storage_any", "storage_exact", "storage_material", "storage_slot", "storage_clear", "storage_lookup",
-        "storage_assign", "storage_limit", "storage_invalid", "storage_contents");
+        "storage_assign", "storage_limit", "storage_invalid", "storage_nullfirst", "storage_nullarray",
+        "storage_contents");
     private record Session(Player actor, String run, String mode, AtomicBoolean selected) {}
     private final RustoliaProbe plugin;
     private volatile Session active;
@@ -157,6 +158,8 @@ final class StorageProbe implements Listener {
                     yield "\"void\"";
                 }
                 case "storage_invalid" -> entries(inv.addItem(stick(2), null));
+                case "storage_nullfirst" -> entries(inv.addItem(null, stick(2)));
+                case "storage_nullarray" -> entries(inv.addItem((ItemStack[]) null));
                 case "storage_contents" -> {
                     var items = inv.getStorageContents();
                     var occupied = new TreeMap<Integer, ItemStack>();
@@ -176,7 +179,8 @@ final class StorageProbe implements Listener {
         } catch (IllegalArgumentException invalid) {
             return "\"invalid\"";
         } catch (NullPointerException unexpectedNull) {
-            if (!mode.equals("storage_invalid")) throw unexpectedNull;
+            if (!mode.equals("storage_invalid") && !mode.equals("storage_nullfirst")
+                    && !mode.equals("storage_nullarray")) throw unexpectedNull;
             return "\"null_pointer\"";
         } catch (IndexOutOfBoundsException bounds) {
             if (!mode.equals("storage_limit")) throw bounds;

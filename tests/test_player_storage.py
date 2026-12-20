@@ -46,11 +46,22 @@ class PlayerStorage(unittest.TestCase):
         self.assertNotIn("5", storage.expected("material")["actor"]["storage"])
 
     def test_storage_limit_and_invalid_entries(self):
-        for mode, failure in (("invalid", "null_pointer"), ("limit", "bounds")):
+        for mode in ("invalid", "nullfirst", "nullarray", "limit"):
+            failure = "bounds" if mode == "limit" else "null_pointer"
             ref = storage.expected(mode)
             self.assertEqual(ref["result"], "invalid")
-            self.assertEqual(ref["before"], ref["later"])
+            after = deepcopy(ref["before"])
+            if mode == "invalid":
+                after["storage"]["2"] = "stick x4"
+            for field in ("immediate", "later", "actor"):
+                self.assertEqual(ref[field], after)
             self.assertEqual(storage.validate(dict(canvas=ref, rustolia=dict(ref, result=failure)), mode), "difference")
+        second = storage.expected("invalid")
+        first = storage.expected("nullfirst")
+        with self.assertRaisesRegex(ValueError, "control"):
+            storage.validate(dict(canvas=first, rustolia=second), "invalid")
+        with self.assertRaisesRegex(ValueError, "control"):
+            storage.validate(dict(canvas=second, rustolia=first), "nullfirst")
         ref = storage.expected("contents")
         self.assertEqual(ref["result"]["length"], 36)
         self.assertEqual(ref["result"]["occupied"], ref["before"]["storage"])

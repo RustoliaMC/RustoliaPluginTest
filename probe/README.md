@@ -130,8 +130,11 @@ the offhand must match the initial state before adding items.
 Separate removeItem and
 removeItemAnySlot runs distinguish the offhand from general storage.
 The lookup case compares exact stacks with aggregate counts. Also check
-short and oversized storage arrays, a null addItem entry and the indices
-returned by getStorageContents.
+short and oversized storage arrays and the indices returned by
+getStorageContents. For addItem, distinguish a null array, a leading
+null and a trailing null. Canvas retains the earlier valid stack when
+it rejects a trailing null. Require that effect on both Java reads
+and the actor's client.
 
 For `empty_hands`, select slot one from slot zero once. Compare the
 indexed slot, both direct hand accessors and the corresponding equipment

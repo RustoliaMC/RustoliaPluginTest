@@ -2,7 +2,8 @@
 from copy import deepcopy
 
 MODES = ("merge", "full", "remove", "any", "exact", "material", "slot", "clear", "lookup",
-         "assign", "limit", "invalid", "contents")
+         "assign", "limit", "invalid", "nullfirst", "nullarray", "contents")
+NULL_INPUTS = ("invalid", "nullfirst", "nullarray")
 ITEMS = {"air", "null", "other"} | {f"{name} x{n}" for name in ("stick", "diamond") for n in range(1, 100)}
 
 
@@ -47,7 +48,10 @@ def expected(mode):
         after = dict(storage={}, off="air")
     elif mode == "assign":
         after["storage"] = {"1": "stick x5", "2": "diamond x1"}
-    elif mode in ("limit", "invalid"):
+    elif mode in ("limit", *NULL_INPUTS):
+        # Canvas processes each stack before validating the following element.
+        if mode == "invalid":
+            slots["2"] = "stick x4"
         result = "invalid"
     elif mode == "contents":
         result = dict(length=36, occupied=slots.copy())
@@ -78,7 +82,7 @@ def _state(value):
 def _result(result, mode):
     if result in ("unsupported", "invalid"):
         return True
-    if (mode == "invalid" and result == "null_pointer") or (mode == "limit" and result == "bounds"):
+    if (mode in NULL_INPUTS and result == "null_pointer") or (mode == "limit" and result == "bounds"):
         return True
     if mode == "contents":
         return (isinstance(result, dict) and result.keys() == {"length", "occupied"}
@@ -90,7 +94,7 @@ def _result(result, mode):
                 and all(type(result[k]) is int and -1 <= result[k] < 43
                         for k in ("first", "first_exact", "empty", "missing"))
                 and all(type(result[k]) is bool for k in ("eight", "nine", "pair", "triple", "total", "short")))
-    return _slots(result) if mode in ("merge", "full", "remove", "any", "invalid") else result == "void"
+    return _slots(result) if mode in ("merge", "full", "remove", "any", *NULL_INPUTS) else result == "void"
 
 
 def validate(observations, mode):
@@ -126,6 +130,8 @@ def report_fields(record):
         "assign": "Call setStorageContents with null, five sticks and one diamond.",
         "limit": "Call setStorageContents with 37 entries including stacks in 1 and 36.",
         "invalid": "Call addItem with two sticks and a second null argument.",
+        "nullfirst": "Call addItem with null followed by two sticks.",
+        "nullarray": "Call addItem with a null ItemStack array.",
         "contents": "Check the length and occupied indices of getStorageContents.",
         "clear": "Call clear with no arguments.",
         "lookup": "Compare first, all, contains, containsAtLeast and firstEmpty for diamond stacks."

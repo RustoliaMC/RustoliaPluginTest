@@ -41,7 +41,8 @@ INDEX_WRITE_MODES = ("writes_single", "writes_forward", "writes_reverse", "write
                      "writes_light", "writes_paced", "writes_empty")
 STORAGE_MODES = ("storage_merge", "storage_full", "storage_remove", "storage_any", "storage_exact",
                  "storage_material", "storage_slot", "storage_clear", "storage_lookup",
-                 "storage_assign", "storage_limit", "storage_invalid", "storage_contents")
+                 "storage_assign", "storage_limit", "storage_invalid", "storage_nullfirst", "storage_nullarray",
+                 "storage_contents")
 PERMISSION_MODES = ("perm_grant", "perm_deny", "perm_string", "perm_object", "perm_stacked", "perm_duplicate")
 VISIBILITY_MODES = ("vis_player", "vis_entity", "vis_repeat", "vis_tab", "vis_hidden")
 MENDING_MODES = ("mend_bypass", "mend_allow", "mend_direct", "mend_cancel")
