@@ -97,8 +97,14 @@ final class MendingProbe implements Listener {
                 || event.getPreviousSlot() != 0 || event.getNewSlot() != 1) return;
         plugin.onPlayer(s.actor, () -> {
             var p = s.actor;
-            if (!s.started.compareAndSet(false, true) || damage(p.getInventory().getItemInMainHand()) != 8
-                    || p.getInventory().getHeldItemSlot() != 1) throw new IllegalStateException("Invalid mend trigger");
+            if (!s.started.compareAndSet(false, true)) throw new IllegalStateException("Duplicate mend trigger");
+            var inventory = p.getInventory();
+            var held = inventory.getItemInMainHand();
+            int selected = inventory.getHeldItemSlot();
+            if (damage(held) != 8 || selected != 1) {
+                throw new IllegalStateException("Invalid mend trigger, slot " + selected + ", hand " + describe(held)
+                    + ", slot one " + describe(inventory.getItem(1)));
+            }
             String result = "ok";
             Integer remaining = null;
             try {
@@ -117,6 +123,12 @@ final class MendingProbe implements Listener {
         }).whenComplete((ignored, failure) -> {
             if (failure != null) plugin.failed(s.run, failure);
         });
+    }
+
+    private static String describe(ItemStack stack) {
+        if (stack == null) return "empty";
+        int wear = stack.getItemMeta() instanceof Damageable meta ? meta.getDamage() : -1;
+        return stack.getType() + " damage " + wear + " mending " + stack.getEnchantmentLevel(Enchantment.MENDING);
     }
 
     private static String snapshot(Player p) {
