@@ -27143,6 +27143,889 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
       "verified_at": "2026-12-20T17:49:45.918284+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "window.watch",
+      "driver": "window_close",
+      "harness": "ca8f9a32b38f26bb538f093f6a118ccc36e0ed7262ae0f1d302247cc3308166e",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.Event#getEventName()Ljava/lang/String;",
+        "org.bukkit.event.Event#isAsynchronous()Z",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+        "org.bukkit.inventory.Inventory#getViewers()Ljava/util/List;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "watch",
+      "observations": {
+        "canvas": {
+          "action": "watch",
+          "after": {
+            "actor": true,
+            "count": 1
+          },
+          "before": {
+            "actor": true,
+            "count": 1
+          },
+          "client": {
+            "callbacks": 0,
+            "closed": false,
+            "matched": true,
+            "otherClosed": true,
+            "otherPackets": 0,
+            "packets": 0
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            }
+          ],
+          "later": {
+            "actor": true,
+            "count": 1
+          },
+          "opened": {
+            "count": 0,
+            "item": "air",
+            "opened": true,
+            "other_closed": true,
+            "rest_empty": true,
+            "size": 27
+          }
+        },
+        "rustolia": {
+          "action": "watch",
+          "after": {
+            "actor": true,
+            "count": 1
+          },
+          "before": {
+            "actor": true,
+            "count": 1
+          },
+          "client": {
+            "callbacks": 0,
+            "closed": false,
+            "matched": true,
+            "otherClosed": true,
+            "otherPackets": 0,
+            "packets": 0
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            }
+          ],
+          "later": {
+            "actor": true,
+            "count": 1
+          },
+          "opened": {
+            "count": 0,
+            "item": "air",
+            "opened": true,
+            "other_closed": true,
+            "rest_empty": true,
+            "size": 27
+          }
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "66a4ba514113e67fef985c7124250190c953c39b778ade7cfa6821c2e644844b",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T17:59:03.391076+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "window.player",
+      "driver": "window_close",
+      "harness": "ca8f9a32b38f26bb538f093f6a118ccc36e0ed7262ae0f1d302247cc3308166e",
+      "issue": 37,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#closeInventory()V",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.Event#getEventName()Ljava/lang/String;",
+        "org.bukkit.event.Event#isAsynchronous()Z",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getReason()Lorg/bukkit/event/inventory/InventoryCloseEvent$Reason;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+        "org.bukkit.inventory.Inventory#getViewers()Ljava/util/List;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "player",
+      "observations": {
+        "canvas": {
+          "action": "void",
+          "after": {
+            "actor": true,
+            "count": 1
+          },
+          "before": {
+            "actor": true,
+            "count": 1
+          },
+          "client": {
+            "callbacks": 1,
+            "closed": true,
+            "matched": true,
+            "otherClosed": true,
+            "otherPackets": 0,
+            "packets": 1
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "CLOSE",
+              "reason": "PLUGIN",
+              "sync": true
+            }
+          ],
+          "later": {
+            "actor": true,
+            "count": 1
+          },
+          "opened": {
+            "count": 0,
+            "item": "air",
+            "opened": true,
+            "other_closed": true,
+            "rest_empty": true,
+            "size": 27
+          }
+        },
+        "rustolia": {
+          "action": "void",
+          "after": {
+            "actor": true,
+            "count": 1
+          },
+          "before": {
+            "actor": true,
+            "count": 1
+          },
+          "client": {
+            "callbacks": 0,
+            "closed": false,
+            "matched": true,
+            "otherClosed": true,
+            "otherPackets": 0,
+            "packets": 0
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            }
+          ],
+          "later": {
+            "actor": true,
+            "count": 1
+          },
+          "opened": {
+            "count": 0,
+            "item": "air",
+            "opened": true,
+            "other_closed": true,
+            "rest_empty": true,
+            "size": 27
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": 38,
+      "probe": "66a4ba514113e67fef985c7124250190c953c39b778ade7cfa6821c2e644844b",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T18:01:30.093076+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "window.reason",
+      "driver": "window_close",
+      "harness": "ca8f9a32b38f26bb538f093f6a118ccc36e0ed7262ae0f1d302247cc3308166e",
+      "issue": 37,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#closeInventory(Lorg/bukkit/event/inventory/InventoryCloseEvent$Reason;)V",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.Event#getEventName()Ljava/lang/String;",
+        "org.bukkit.event.Event#isAsynchronous()Z",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getReason()Lorg/bukkit/event/inventory/InventoryCloseEvent$Reason;",
+        "org.bukkit.event.inventory.InventoryCloseEvent$Reason#CANT_USE:Lorg/bukkit/event/inventory/InventoryCloseEvent$Reason;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+        "org.bukkit.inventory.Inventory#getViewers()Ljava/util/List;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "reason",
+      "observations": {
+        "canvas": {
+          "action": "void",
+          "after": {
+            "actor": true,
+            "count": 1
+          },
+          "before": {
+            "actor": true,
+            "count": 1
+          },
+          "client": {
+            "callbacks": 1,
+            "closed": true,
+            "matched": true,
+            "otherClosed": true,
+            "otherPackets": 0,
+            "packets": 1
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "CLOSE",
+              "reason": "CANT_USE",
+              "sync": true
+            }
+          ],
+          "later": {
+            "actor": true,
+            "count": 1
+          },
+          "opened": {
+            "count": 0,
+            "item": "air",
+            "opened": true,
+            "other_closed": true,
+            "rest_empty": true,
+            "size": 27
+          }
+        },
+        "rustolia": {
+          "action": "void",
+          "after": {
+            "actor": true,
+            "count": 1
+          },
+          "before": {
+            "actor": true,
+            "count": 1
+          },
+          "client": {
+            "callbacks": 0,
+            "closed": false,
+            "matched": true,
+            "otherClosed": true,
+            "otherPackets": 0,
+            "packets": 0
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            }
+          ],
+          "later": {
+            "actor": true,
+            "count": 1
+          },
+          "opened": {
+            "count": 0,
+            "item": "air",
+            "opened": true,
+            "other_closed": true,
+            "rest_empty": true,
+            "size": 27
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": 38,
+      "probe": "66a4ba514113e67fef985c7124250190c953c39b778ade7cfa6821c2e644844b",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T18:04:04.069826+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "window.view",
+      "driver": "window_close",
+      "harness": "ca8f9a32b38f26bb538f093f6a118ccc36e0ed7262ae0f1d302247cc3308166e",
+      "issue": 37,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.entity.HumanEntity#getOpenInventory()Lorg/bukkit/inventory/InventoryView;",
+        "org.bukkit.event.Event#getEventName()Ljava/lang/String;",
+        "org.bukkit.event.Event#isAsynchronous()Z",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getReason()Lorg/bukkit/event/inventory/InventoryCloseEvent$Reason;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+        "org.bukkit.inventory.Inventory#getViewers()Ljava/util/List;",
+        "org.bukkit.inventory.InventoryView#close()V",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "view",
+      "observations": {
+        "canvas": {
+          "action": "void",
+          "after": {
+            "actor": true,
+            "count": 1
+          },
+          "before": {
+            "actor": true,
+            "count": 1
+          },
+          "client": {
+            "callbacks": 1,
+            "closed": true,
+            "matched": true,
+            "otherClosed": true,
+            "otherPackets": 0,
+            "packets": 1
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "CLOSE",
+              "reason": "PLUGIN",
+              "sync": true
+            }
+          ],
+          "later": {
+            "actor": true,
+            "count": 1
+          },
+          "opened": {
+            "count": 0,
+            "item": "air",
+            "opened": true,
+            "other_closed": true,
+            "rest_empty": true,
+            "size": 27
+          }
+        },
+        "rustolia": {
+          "action": "void",
+          "after": {
+            "actor": true,
+            "count": 1
+          },
+          "before": {
+            "actor": true,
+            "count": 1
+          },
+          "client": {
+            "callbacks": 0,
+            "closed": false,
+            "matched": true,
+            "otherClosed": true,
+            "otherPackets": 0,
+            "packets": 0
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            }
+          ],
+          "later": {
+            "actor": true,
+            "count": 1
+          },
+          "opened": {
+            "count": 0,
+            "item": "air",
+            "opened": true,
+            "other_closed": true,
+            "rest_empty": true,
+            "size": 27
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": 38,
+      "probe": "66a4ba514113e67fef985c7124250190c953c39b778ade7cfa6821c2e644844b",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T18:06:28.461066+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "window.inventory",
+      "driver": "window_close",
+      "harness": "ca8f9a32b38f26bb538f093f6a118ccc36e0ed7262ae0f1d302247cc3308166e",
+      "issue": 37,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.Event#getEventName()Ljava/lang/String;",
+        "org.bukkit.event.Event#isAsynchronous()Z",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getReason()Lorg/bukkit/event/inventory/InventoryCloseEvent$Reason;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+        "org.bukkit.inventory.Inventory#close()I",
+        "org.bukkit.inventory.Inventory#getViewers()Ljava/util/List;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItemInMainHand(Lorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "inventory",
+      "observations": {
+        "canvas": {
+          "action": 1,
+          "after": {
+            "actor": true,
+            "count": 1
+          },
+          "before": {
+            "actor": true,
+            "count": 1
+          },
+          "client": {
+            "callbacks": 1,
+            "closed": true,
+            "matched": true,
+            "otherClosed": true,
+            "otherPackets": 0,
+            "packets": 1
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "CLOSE",
+              "reason": "PLUGIN",
+              "sync": true
+            }
+          ],
+          "later": {
+            "actor": true,
+            "count": 1
+          },
+          "opened": {
+            "count": 0,
+            "item": "air",
+            "opened": true,
+            "other_closed": true,
+            "rest_empty": true,
+            "size": 27
+          }
+        },
+        "rustolia": {
+          "action": 1,
+          "after": {
+            "actor": true,
+            "count": 1
+          },
+          "before": {
+            "actor": true,
+            "count": 1
+          },
+          "client": {
+            "callbacks": 0,
+            "closed": false,
+            "matched": true,
+            "otherClosed": true,
+            "otherPackets": 0,
+            "packets": 0
+          },
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            }
+          ],
+          "later": {
+            "actor": true,
+            "count": 1
+          },
+          "opened": {
+            "count": 0,
+            "item": "air",
+            "opened": true,
+            "other_closed": true,
+            "rest_empty": true,
+            "size": 27
+          }
+        }
+      },
+      "outcome": "difference",
+      "pr": 38,
+      "probe": "66a4ba514113e67fef985c7124250190c953c39b778ade7cfa6821c2e644844b",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T18:09:02.669933+00:00"
     }
   ],
   "schema": 1
