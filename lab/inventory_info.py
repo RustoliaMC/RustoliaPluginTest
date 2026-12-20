@@ -3,7 +3,7 @@ from copy import deepcopy
 
 from . import player_storage as storage
 
-MODES = ("owners", "viewers", "location", "limit", "lower", "negative", "contents",
+MODES = ("owners", "viewers", "location", "limit", "lower", "negative", "zero", "previous", "contents",
          "iterator", "offset", "reverse", "edit")
 ERRORS = ("invalid", "unsupported", "bounds", "illegal_state", "exhausted")
 OWNERS = ("player", "base", "live", "snapshot")
@@ -26,9 +26,9 @@ def expected(mode):
         value = dict(count=1, actor=True)
     elif mode == "location":
         value = "actor"
-    elif mode in ("limit", "lower", "negative"):
-        action = dict(lower="accepted", negative="invalid").get(mode, "read")
-        value = 16 if mode == "lower" else 99
+    elif mode in ("limit", "lower", "negative", "zero", "previous"):
+        action = dict(lower="accepted", negative="invalid", zero="accepted", previous="invalid").get(mode, "read")
+        value = dict(lower=16, previous=16, zero=0).get(mode, 99)
     else:
         if mode == "edit":
             action = "accepted"
@@ -60,8 +60,8 @@ def _value(v, mode):
                 and type(v["count"]) is int and 0 <= v["count"] <= 10 and type(v["actor"]) is bool)
     if mode == "location":
         return v in IDENTITY
-    if mode in ("limit", "lower", "negative"):
-        return _size(v)
+    if mode in ("limit", "lower", "negative", "zero", "previous"):
+        return _size(v) or (mode == "previous" and type(v) is int and v == -2)
     if mode == "contents":
         if not isinstance(v, dict) or v.keys() != {"size", "contents"}:
             return False
@@ -85,7 +85,7 @@ def validate(observations, mode):
             raise ValueError("Invalid inventory setup or client observation")
         for phase in ("result", "readback"):
             allowed = ("read",)
-            if phase == "result" and mode in ("lower", "negative", "edit"):
+            if phase == "result" and mode in ("lower", "negative", "zero", "previous", "edit"):
                 allowed = ("accepted", *ERRORS) + (("wrong_slot",) if mode == "edit" else ())
             record = side[phase]
             if (not isinstance(record, dict) or record.keys() != {"action", "value"}
@@ -110,6 +110,8 @@ def report_fields(record):
         "limit": "Check the initial maximum stack size.",
         "lower": "Call setMaxStackSize(16) and check the maximum stack size.",
         "negative": "Call setMaxStackSize(-1) and check the exception and resulting limit.",
+        "zero": "Call setMaxStackSize(0) and check whether zero is retained.",
+        "previous": "Set the limit to 16 and check it. Call setMaxStackSize(-2) and check for rejection.",
         "contents": "Compare getSize and every index of getContents, including the offhand at slot 40.",
         "iterator": "Walk the full inventory with iterator() and next().",
         "reverse": "Use iterator(-1) and previous() to walk the inventory backwards.",

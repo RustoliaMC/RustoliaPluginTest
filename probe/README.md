@@ -114,7 +114,9 @@ location, size and the 43-slot contents. Traverse forwards, from an offset
 and backwards. Check both cursor indices and the actual items, including
 the offhand at index 40. A separate iterator edit must update the selected
 item on both clients. Repeat the reads on the owning player task after
-the clients settle. Mutating calls run only once.
+the clients settle. Mutating calls run only once. For stack limits compare
+the default, 16 and zero. Check rejection of -1 on a new inventory and
+of -2 after explicitly setting and verifying a limit of 16.
 
 The `writes_*` cases start with an empty inventory and offhand. Write
 slot 17 once, write the selected slot repeatedly, or fill 36 slots in

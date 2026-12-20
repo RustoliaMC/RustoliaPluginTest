@@ -14,7 +14,8 @@ import org.bukkit.inventory.PlayerInventory;
 /** Player inventory metadata and traversal, observed before and after a client round trip. */
 final class InventoryInfo {
     private static final Set<String> MODES = Set.of("info_owners", "info_viewers", "info_location", "info_limit",
-        "info_lower", "info_negative", "info_contents", "info_iterator", "info_offset", "info_reverse", "info_edit");
+        "info_lower", "info_negative", "info_zero", "info_previous", "info_contents", "info_iterator",
+        "info_offset", "info_reverse", "info_edit");
 
     static boolean supports(String mode) {
         return MODES.contains(mode);
@@ -92,7 +93,8 @@ final class InventoryInfo {
                 var loc = inventory.getLocation();
                 yield loc == null ? "\"null\"" : loc.equals(player.getLocation()) ? "\"actor\"" : "\"other\"";
             }
-            case "info_limit", "info_lower", "info_negative" -> Integer.toString(inventory.getMaxStackSize());
+            case "info_limit", "info_lower", "info_negative", "info_zero", "info_previous" ->
+                Integer.toString(inventory.getMaxStackSize());
             case "info_contents" -> "{\"size\":" + attempt(() -> Integer.toString(inventory.getSize()))
                 + ",\"contents\":" + attempt(() -> contents(inventory)) + "}";
             case "info_iterator" -> traverse(inventory.iterator(), 0, false);
@@ -105,14 +107,25 @@ final class InventoryInfo {
     static String observe(Player actor, PlayerInventory inv, String mode, boolean first) {
         if (!supports(mode)) throw new IllegalStateException("Unexpected inventory mode");
         String action = "\"read\"";
-        if (first && (mode.equals("info_lower") || mode.equals("info_negative") || mode.equals("info_edit"))) {
+        if (first && mode.equals("info_previous")) {
+            inv.setMaxStackSize(16);
+            if (inv.getMaxStackSize() != 16) throw new IllegalStateException("Invalid initial stack size");
+        }
+        if (first && (mode.equals("info_lower") || mode.equals("info_negative") || mode.equals("info_zero")
+                || mode.equals("info_previous") || mode.equals("info_edit"))) {
             action = attempt(() -> {
                 if (mode.equals("info_edit")) {
                     var it = inv.iterator(1);
                     if (!"diamond x3".equals(StorageProbe.item(it.next()))) return "\"wrong_slot\"";
                     it.set(ItemStack.of(Material.STICK, 5));
                 } else {
-                    inv.setMaxStackSize(mode.equals("info_lower") ? 16 : -1);
+                    int limit = switch (mode) {
+                        case "info_lower" -> 16;
+                        case "info_zero" -> 0;
+                        case "info_previous" -> -2;
+                        default -> -1;
+                    };
+                    inv.setMaxStackSize(limit);
                 }
                 return "\"accepted\"";
             });

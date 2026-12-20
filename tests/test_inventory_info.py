@@ -39,6 +39,15 @@ class InventoryInfoTest(unittest.TestCase):
     def test_metadata(self):
         self.assertEqual(info.expected("lower")["result"], dict(action="accepted", value=16))
         self.assertEqual(info.expected("negative")["result"], dict(action="invalid", value=99))
+        self.assertEqual(info.expected("zero")["result"], dict(action="accepted", value=0))
+        self.assertEqual(info.expected("previous")["result"], dict(action="invalid", value=16))
+        previous = info.expected("previous")
+        side = dict(previous, result=dict(action="accepted", value=-2), readback=dict(action="read", value=-2))
+        self.assertEqual(info.validate(dict(canvas=previous, rustolia=side), "previous"), "difference")
+        for invalid in (-2.0, -3, "private"):
+            side["result"]["value"] = invalid
+            with self.assertRaisesRegex(ValueError, "evidence"):
+                info.validate(dict(canvas=previous, rustolia=side), "previous")
         ref = info.expected("owners")
         partial = deepcopy(ref)
         partial["result"]["value"]["live"] = "unsupported"
