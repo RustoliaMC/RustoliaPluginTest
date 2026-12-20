@@ -22,6 +22,8 @@ else:
 
 EVENT_KEYS = ("priority", "player", "cancelled", "owned", "material")
 SLOT_MODES = ("slot_allow", "slot_cancel")
+HOTBAR_MODES = ("hotbar_watch", "hotbar_first", "hotbar_middle", "hotbar_last", "hotbar_same",
+                "hotbar_negative", "hotbar_over")
 SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace", "swap_data")
 PLACE_MODES = ("place_allow", "place_cancel", "place_deny", "place_snapshot")
 SNEAK_MODES = ("sneak_allow", "sneak_cancel")
@@ -61,7 +63,7 @@ COMMAND_MODES = ("command_allow", "command_cancel", "command_replace", "command_
 INTERACT_MODES = ("interact_allow", "interact_hit", "interact_cancel", "interact_restore",
                   "interact_deny", "interact_block")
 WRITE_MODES = ("write_quiet", "write_default", "write_physics")
-MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
+MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *HOTBAR_MODES, *SWAP_MODES, *PLACE_MODES,
          *SNEAK_MODES, *SPRINT_MODES, *ENDER_MODES, *CHEST_MODES, *WINDOW_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
          *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES,
          *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES, *SPEED_MODES,
@@ -138,6 +140,29 @@ def wait_for_joins(server):
             if name not in missing:
                 raise RuntimeError(f"unexpected or repeated join for {name}")
             missing.remove(name)
+
+
+def observe_hotbar(server, bots, run):
+    events = []
+
+    def collect(phase):
+        server.send(f"rpt inspect {run}")
+        deadline = monotonic() + 30
+        while True:
+            row = marker(server.receive(deadline))
+            if not row or row.get("run") != run:
+                continue
+            if row["type"] == "hotbar_" + phase:
+                return {k: row[k] for k in ("action", "selected", "hand")}
+            if row["type"] != "slot_event":
+                raise RuntimeError("Unexpected slot response")
+            events.append({k: row[k] for k in ("priority", "previous", "next", "owned", "cancelled", "selected")})
+
+    before = bots.request("hotbar-start", 38)
+    immediate = collect("now")
+    client = bots.request("hotbar-finish", 10)
+    later = collect("later")
+    return dict(events=events, before=before, immediate=immediate, client=client, later=later)
 
 
 def observe_inventory(server, bots, run, *, swap, tagged=False):
@@ -680,6 +705,10 @@ def observe(server, bots, mode, run):
         prepared = marker(server.receive(deadline))
         if prepared and prepared.get("run") == run and prepared["type"] == "prepared":
             break
+    if mode in HOTBAR_MODES:
+        if prepared["mode"] != mode:
+            raise RuntimeError("Unexpected hotbar fixture")
+        return observe_hotbar(server, bots, run)
     if mode in SLOT_MODES or mode in SWAP_MODES:
         if prepared["mode"] != mode:
             raise RuntimeError("unexpected inventory fixture")

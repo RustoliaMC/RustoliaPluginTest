@@ -10,6 +10,36 @@ const target = { x: 7, y: 201, z: -9, material: 'stone' }
 const point = new Vec3(target.x, target.y, target.z)
 const request = (action, fields = {}) => JSON.stringify({ id: 1, action, ...fields })
 
+test('separate the initial player selection from plugin slot packets', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  actor.entity.id = 5
+  actor.QUICK_BAR_START = 36
+  actor.quickBarSlot = observer.quickBarSlot = 0
+  actor.inventory = { slots: {
+    36: { name: 'stick', count: 1 }, 37: { name: 'diamond', count: 1 },
+    40: { name: 'stick', count: 4 }, 44: { name: 'diamond', count: 8 }
+  } }
+  actor.heldItem = actor.inventory.slots[36]
+  observer.entities = { 5: { heldItem: actor.heldItem } }
+  actor.setQuickBarSlot = slot => {
+    actor.quickBarSlot = slot
+    actor.heldItem = observer.entities[5].heldItem = actor.inventory.slots[36 + slot]
+  }
+  controller.sleep = async () => {}
+  const initial = await controller.request(request('hotbar-start'))
+  assert.deepEqual(initial.result, { actor: 'diamond', observer: 'diamond', selected: 1, corrections: [] })
+  actor.quickBarSlot = 8
+  actor.heldItem = actor.inventory.slots[44]
+  actor._client.emit('held_item_slot', { slot: 8 })
+  observer._client.emit('held_item_slot', { slot: 0 })
+  const later = await controller.request(request('hotbar-finish'))
+  assert.deepEqual(later.result, {
+    selected: 8, actor: 'diamond x8', observer: 'diamond x1', otherSlot: 0, packets: [8], other: [0]
+  })
+  for (const bot of [actor, observer]) assert.equal(bot._client.listenerCount('held_item_slot'), 0)
+  await assert.rejects(controller.finishHotbar(), /monitor/)
+})
+
 test('watch a server close on the original window without sending a client close', async () => {
   for (const mode of ['open', 'closed', 'wrong']) {
     const controller = new Controller()

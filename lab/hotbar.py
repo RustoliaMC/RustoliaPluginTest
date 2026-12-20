@@ -1,0 +1,86 @@
+"""Programmatic selection after a settled, independently observed player input."""
+from . import held_slot, player_storage
+
+TARGETS = {"watch": None, "first": 0, "middle": 4, "last": 8, "same": 1, "negative": -1, "over": 9}
+MODES = tuple(TARGETS)
+ITEMS = {0: "stick x1", 1: "diamond x1", 4: "stick x4", 8: "diamond x8"}
+
+
+def expected(mode):
+    if mode not in TARGETS:
+        raise ValueError("Unknown programmatic selection")
+    requested = TARGETS[mode]
+    valid = requested in ITEMS
+    slot = requested if valid else 1
+    hand = ITEMS[slot]
+    action = "read" if requested is None else "accepted" if valid else "invalid"
+    return dict(before=dict(actor="diamond", observer="diamond", selected=1, corrections=[]),
+                events=held_slot.expected("allow")["events"],
+                immediate=dict(selected=slot, hand=hand, action=action),
+                later=dict(selected=slot, hand=hand, action="read"),
+                client=dict(actor=hand, observer=hand, selected=slot, otherSlot=0,
+                            packets=[slot] if valid else [], other=[]))
+
+
+def _slot(value):
+    return type(value) is int and -1 <= value <= 9
+
+
+def _packets(v):
+    return isinstance(v, list) and len(v) <= 32 and all(_slot(n) for n in v)
+
+
+def validate(observations, mode):
+    ref = expected(mode)
+    if set(observations) != {"canvas", "rustolia"}:
+        raise ValueError("Expected both hotbar observations")
+    for side in observations.values():
+        if (not isinstance(side, dict) or side.keys() != ref.keys() or side["before"] != ref["before"]
+                or type(side["before"]["selected"]) is not int):
+            raise ValueError("Expected a settled hotbar selection")
+        events = side["events"]
+        if (not isinstance(events, list) or not 4 <= len(events) <= 48
+                or events[:4] != ref["events"]):
+            raise ValueError("Missing natural held item callbacks")
+        for e in events:
+            if (not isinstance(e, dict) or e.keys() != ref["events"][0].keys()
+                    or type(e["owned"]) is not bool or type(e["cancelled"]) is not bool
+                    or e["priority"] not in held_slot.PRIORITIES
+                    or not all(_slot(e[k]) for k in ("previous", "next", "selected"))):
+                raise ValueError("Invalid hotbar event")
+        client = side["client"]
+        if (not isinstance(client, dict) or client.keys() != ref["client"].keys()
+                or not all(_packets(client[k]) for k in ("packets", "other"))
+                or not all(held_slot.valid_slot(client[k]) for k in ("selected", "otherSlot"))
+                or not all(player_storage._item(client[k]) and client[k] != "null" for k in ("actor", "observer"))):
+            raise ValueError("Invalid client selection evidence")
+        for k in ("immediate", "later"):
+            step = side[k]
+            actions = ("read",) if k == "later" or mode == "watch" else ("accepted", "invalid", "bounds", "unsupported")
+            if (not isinstance(step, dict) or step.keys() != ref[k].keys() or step["action"] not in actions
+                    or not _slot(step["selected"]) or not player_storage._item(step["hand"])):
+                raise ValueError("Invalid player task evidence")
+    if observations["canvas"] != ref:
+        raise ValueError("Canvas programmatic selection control failed")
+    return "match" if observations["rustolia"] == ref else "difference"
+
+
+def execute(bundle, work, mode, accept_eula):
+    from servers.run import run_pair
+    return run_pair(bundle, work, "hotbar_" + mode, accept_eula)
+
+
+def report_fields(record):
+    requested = TARGETS[record["mode"]]
+    call = "Keep the current selection." if requested is None else f"Call setHeldItemSlot({requested})."
+    left, right = (record["observations"][k] for k in ("canvas", "rustolia"))
+    rows = [f"| {k} | {left[k]} | {right[k]} |" for k in sorted(left) if left[k] != right[k]]
+    return dict(title=f"Player hotbar selection differs during {record['mode']}",
+                impact="A Java plugin may see a different active item than the player or a nearby observer.",
+                rows="\n".join(rows), steps="\n".join([
+                    "1. Put one and four sticks in slots 0 and 4, and one and eight diamonds in slots 1 and 8.",
+                    "2. Switch from slot 0 to 1. Confirm both players see a diamond in hand.",
+                    "3. Run a task on the player scheduler. " + call,
+                    "4. Inspect the new index and hand immediately, on each client, and in a later player task.",
+                    "5. Compare incoming selection packets and any additional held item events."
+                ]))

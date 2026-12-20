@@ -222,6 +222,57 @@ class Controller {
     return { actor: actor.heldItem?.name ?? 'air', observer: remote().heldItem?.name ?? 'air' }
   }
 
+  async startHotbar () {
+    const [actor, observer] = this.bots
+    if (!observer || this.hotbarWatch) throw new Error('Expected two players and no selection in progress')
+    await this.waitUntil(() => {
+      const slot = i => actor.inventory.slots[actor.QUICK_BAR_START + i]
+      return slot(4)?.name === 'stick' && slot(4).count === 4 && slot(8)?.name === 'diamond' && slot(8).count === 8
+    }, 10000, 'Target items did not arrive')
+    const before = await this.selectSlot()
+    const packets = []
+    const other = []
+    const received = packet => packets.push(packet.slot)
+    const nearby = packet => other.push(packet.slot)
+    actor._client.on('held_item_slot', received)
+    observer._client.on('held_item_slot', nearby)
+    const stack = item => {
+      if (!item) return 'air'
+      if (!['stick', 'diamond'].includes(item.name) || !Number.isInteger(item.count)) return 'other'
+      return item.name + ' x' + item.count
+    }
+    this.hotbarWatch = {
+      read: () => {
+        const entity = observer.entities[actor.entity.id]
+        if (!entity) throw new Error('Lost player during hotbar change')
+        return { actor: stack(actor.heldItem), observer: stack(entity.heldItem), selected: actor.quickBarSlot,
+          otherSlot: observer.quickBarSlot, packets: [...packets], other: [...other] }
+      },
+      stop: () => {
+        actor._client.off('held_item_slot', received)
+        observer._client.off('held_item_slot', nearby)
+      }
+    }
+    return before
+  }
+
+  async finishHotbar () {
+    const watch = this.hotbarWatch
+    if (!watch) throw new Error('Missing hotbar monitor')
+    try {
+      await this.sleep(1100)
+      this.check()
+      const view = watch.read()
+      await this.sleep(350)
+      this.check()
+      if (JSON.stringify(watch.read()) !== JSON.stringify(view)) throw new Error('Plugin selection did not settle')
+      return view
+    } finally {
+      watch.stop()
+      this.hotbarWatch = null
+    }
+  }
+
   async selectSlot () {
     if (this.bots.length !== 2) throw new Error('Join first')
     const [actor, observer] = this.bots
@@ -1031,6 +1082,8 @@ class Controller {
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break
         case 'place': result = await this.placeBlock(message); break
         case 'select-slot': result = await this.selectSlot(); break
+        case 'hotbar-start': result = await this.startHotbar(); break
+        case 'hotbar-finish': result = await this.finishHotbar(); break
         case 'alternate-slot': result = await this.alternateSlot(message); break
         case 'swap-hands': result = await this.swapHands(); break
         case 'swap-tagged': result = await this.swapHands(true); break

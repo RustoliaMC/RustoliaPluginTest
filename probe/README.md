@@ -116,6 +116,13 @@ queries, the backing attachment, effective entries, callbacks and a
 direct yes or no message to Alice. Bob must receive neither the node
 nor the message. Repeat each Java read once both clients have settled.
 
+The `hotbar.*` cases start with a natural selection from slot 0 to 1.
+Wait for the actor and observer to agree before requesting a selection
+from Java. On the player's scheduler call `setHeldItemSlot` with a valid
+slot, the same slot, or an out-of-range index. Compare incoming selection
+packets on each client, held counts, Java reads and any extra callbacks.
+Use `hotbar.watch` to check the setup without a plugin write.
+
 The `armor.*` cases use an empty player inventory, a real slot selection
 and two player tasks. Compare indices 36–39, armor arrays, named getters
 and equipment slots through both PlayerInventory and EntityEquipment.
