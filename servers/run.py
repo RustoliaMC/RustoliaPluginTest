@@ -113,11 +113,31 @@ def observe(server, bots, mode, run):
     return {"events": events, "world": world, "actor": view["actor"], "observer": view["observer"]}
 
 
+def collect_failure_logs(directory, destination):
+    # The bundled Java host changes its working directory to tmp/session.*.
+    # Its last exception can be in a log file even when stdout ends silently.
+    for root in (directory, *directory.glob("tmp/session.*")):
+        for log in [root / "logs/latest.log", root / "logs/crash-latest.log", *root.glob("hs_err_pid*.log")]:
+            if not log.is_file() or not log.resolve().is_relative_to(directory.resolve()):
+                continue
+            name = "root" if root == directory else root.name
+            with log.open("rb") as stream:
+                stream.seek(max(0, log.stat().st_size - 512 * 1024))
+                (destination / f"{name}-{log.name}").write_bytes(stream.read())
+
+
 def one_side(bundle, work, mode, side):
     logs = work / side
     logs.mkdir()
     with TemporaryDirectory(dir=logs, prefix="server-") as tmp:
-        evidence = trial(bundle, Path(tmp), mode, side)
+        try:
+            evidence = trial(bundle, Path(tmp), mode, side)
+        except Exception:
+            try:
+                collect_failure_logs(Path(tmp), logs)
+            except OSError as error:
+                print(f"Could not retain diagnostic logs: {error}", file=sys.stderr)
+            raise
     (logs / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
     return evidence
 

@@ -4,10 +4,22 @@ import unittest
 import zipfile
 
 from servers.build import MINECRAFT, paperclip, sha256
-from servers.run import PLAYERS, properties, seed_paperclip_cache
+from servers.run import PLAYERS, collect_failure_logs, properties, seed_paperclip_cache
 
 
 class LocalWorld(unittest.TestCase):
+    def test_failure_keeps_only_diagnostic_logs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp)
+            server = destination / "world"
+            logs = server / "tmp/session.demo/logs"
+            logs.mkdir(parents=True)
+            (logs / "latest.log").write_text("Missing data")
+            (logs / "other.txt").write_text("ignore")
+            collect_failure_logs(server, destination)
+            self.assertEqual((destination / "session.demo-latest.log").read_text(), "Missing data")
+            self.assertFalse((destination / "session.demo-other.txt").exists())
+
     def test_only_named_loopback_clients(self):
         settings = dict(line.split("=", 1) for line in properties(32500).splitlines())
         self.assertEqual(settings["server-ip"], "127.0.0.1")

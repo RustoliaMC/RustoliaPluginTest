@@ -46,7 +46,9 @@ class Channel:
         except Empty:
             raise RuntimeError(f"timeout waiting for output in {self.log}") from None
         if line is None:
-            raise RuntimeError(f"unexpected EOF, see {self.log}")
+            code = self.child.poll()
+            reason = "unexpected EOF" if code is None else f"process exited with status {code}"
+            raise RuntimeError(f"{reason}, see {self.log}")
         return line
 
     def request(self, action, timeout, **data):
