@@ -1,0 +1,27 @@
+{
+  "id": "sneak.cancel",
+  "title": "Cancel sneaking while observing the original key input",
+  "driver": "sneak",
+  "mode": "cancel",
+  "members": [
+    "org.bukkit.Input#isBackward()Z",
+    "org.bukkit.Input#isForward()Z",
+    "org.bukkit.Input#isJump()Z",
+    "org.bukkit.Input#isLeft()Z",
+    "org.bukkit.Input#isRight()Z",
+    "org.bukkit.Input#isSneak()Z",
+    "org.bukkit.Input#isSprint()Z",
+    "org.bukkit.entity.Player#getCurrentInput()Lorg/bukkit/Input;",
+    "org.bukkit.entity.Player#isSneaking()Z",
+    "org.bukkit.event.player.PlayerInputEvent",
+    "org.bukkit.event.player.PlayerInputEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.player.PlayerInputEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.player.PlayerInputEvent#getInput()Lorg/bukkit/Input;",
+    "org.bukkit.event.player.PlayerToggleSneakEvent",
+    "org.bukkit.event.player.PlayerToggleSneakEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.player.PlayerToggleSneakEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.player.PlayerToggleSneakEvent#isCancelled()Z",
+    "org.bukkit.event.player.PlayerToggleSneakEvent#isSneaking()Z",
+    "org.bukkit.event.player.PlayerToggleSneakEvent#setCancelled(Z)V"
+  ]
+}

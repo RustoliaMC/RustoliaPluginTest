@@ -24,7 +24,8 @@ EVENT_KEYS = ("priority", "player", "cancelled", "owned", "material")
 SLOT_MODES = ("slot_allow", "slot_cancel")
 SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace", "swap_data")
 PLACE_MODES = ("place_allow", "place_cancel", "place_deny", "place_snapshot")
-MODES = ("allow", "cancel", "restore", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES)
+SNEAK_MODES = ("sneak_allow", "sneak_cancel")
+MODES = ("allow", "cancel", "restore", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES, *SNEAK_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -124,6 +125,25 @@ def observe_inventory(server, bots, run, *, swap, tagged=False):
                     "corrections": view["corrections"]}
 
 
+def observe_sneak(server, bots, run, target):
+    view = bots.request("sneak", 30, **target)
+    server.send(f"rpt inspect {run}")
+    inputs, events = [], []
+    deadline = monotonic() + 30
+    while True:
+        item = marker(server.receive(deadline))
+        if not item or item.get("run") != run:
+            continue
+        if item["type"] == "player_input":
+            inputs.append({k: item[k] for k in ("flags", "owned", "handlers")})
+        elif item["type"] == "sneak_event":
+            keys = ("priority", "proposed", "before", "cancelled", "owned", "handlers")
+            events.append({k: item[k] for k in keys})
+        elif item["type"] == "sneak_inspected":
+            return dict(inputs=inputs, events=events, flags=item["flags"], server=item["sneaking"],
+                        actor_input=view["actor_input"], observer=view["observer"])
+
+
 def observe(server, bots, mode, run):
     """Gather evidence without treating a missing event as proof of success."""
     server.send(f"rpt prepare {run} {mode}")
@@ -139,6 +159,8 @@ def observe(server, bots, mode, run):
     target = {key: prepared[key] for key in ("x", "y", "z", "material")}
     if prepared["mode"] != mode or target["material"] != "stone":
         raise RuntimeError("unexpected block fixture")
+    if mode in SNEAK_MODES:
+        return observe_sneak(server, bots, run, target)
     place = mode in PLACE_MODES
     view = bots.request("place" if place else "break", 35, **target)
     if place:

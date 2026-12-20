@@ -181,6 +181,34 @@ class Controller {
     }
   }
 
+  async sneak ({ x, y, z, material }) {
+    if (this.bots.length !== 2) throw new Error('Join first')
+    if (![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid stone fixture')
+    const [actor, observer] = this.bots
+    const target = new Vec3(x, y, z)
+    const seenActor = () => observer.entities[actor.entity.id]
+    const crouching = entity => ((entity.metadata[0] ?? 0) & 2) !== 0
+    await this.waitUntil(
+      () => actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.6 &&
+        observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.6 &&
+        this.bots.every(bot => bot.blockAt(target)?.name === material) && seenActor() &&
+        !crouching(seenActor()) && !actor.getControlState('sneak'),
+      15000, 'Initial sneak state or platform was not synchronized'
+    )
+    actor.setControlState('sneak', true)
+    const read = () => {
+      this.check()
+      const entity = seenActor()
+      if (!entity) throw new Error('Observer lost the actor')
+      return { actor_input: actor.getControlState('sneak'), observer: crouching(entity) }
+    }
+    await this.sleep(1000)
+    const view = read()
+    await this.sleep(350)
+    if (JSON.stringify(view) !== JSON.stringify(read())) throw new Error('Sneak state did not settle')
+    return view
+  }
+
   async swapHands (tagged = false) {
     if (this.bots.length !== 2) throw new Error('Join first')
     const [actor, observer] = this.bots
@@ -232,6 +260,7 @@ class Controller {
         case 'select-slot': result = await this.selectSlot(); break
         case 'swap-hands': result = await this.swapHands(); break
         case 'swap-tagged': result = await this.swapHands(true); break
+        case 'sneak': result = await this.sneak(message); break
         case 'quit': result = this.quit(); break
         default: throw new Error('Unknown client action')
       }

@@ -29,6 +29,11 @@ The server console accepts `rpt prepare <run-id> <mode>` and
 or hyphens for each trial. Run one trial at a time. Wait for the client
 observations and final inspection before preparing the next trial.
 
+In `sneak_allow` and `sneak_cancel`, Alice holds only the sneak key. The
+probe records PlayerInputEvent separately from PlayerToggleSneakEvent.
+The latter is cancelled at NORMAL in the second mode. Compare the key
+mask (32 for sneak alone) with the later player state and Bob's view.
+
 The placement modes are `place_allow`, `place_cancel` and `place_deny`. Alice
 uses dirt on the south face of the stone support. The probe checks the
 placed block, the snapshot of the previous block and the block clicked.

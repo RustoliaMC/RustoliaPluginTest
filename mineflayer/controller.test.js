@@ -124,6 +124,23 @@ test('reject invalid ports before creating clients', async () => {
   assert.match((await controller.request(request('join', { port: 0 }))).error, /port/)
 })
 
+for (const flags of [0, 2, 8]) {
+  test(`only the observer sneak flag counts, shared flags ${flags}`, async () => {
+    const { controller, bots: [actor, observer] } = await fixture(false, false)
+    actor.entity.id = 5
+    observer.entities = { 5: { metadata: [0] } }
+    let held = false
+    actor.getControlState = () => held
+    actor.setControlState = (key, value) => {
+      assert.equal(key, 'sneak')
+      held = value
+      observer.entities[5].metadata[0] = flags
+    }
+    const { result } = await controller.request(request('sneak', { ...point, material: 'stone' }))
+    assert.deepEqual(result, { actor_input: true, observer: flags === 2 })
+  })
+}
+
 test('the observer can see the right item but the wrong amount', async () => {
   const { controller, bots: [actor, observer] } = await fixture(false, false)
   actor.entity.id = 5
