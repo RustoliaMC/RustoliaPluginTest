@@ -4249,6 +4249,1138 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
       "verified_at": "2026-12-20T11:02:19.936679+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "chest-access.allow",
+      "driver": "chest",
+      "harness": "488a7ebae1c970366aac2ede947dca015f0961dce673bdd509c5737520988757",
+      "issue": null,
+      "members": [
+        "org.bukkit.entity.HumanEntity#getOpenInventory()Lorg/bukkit/inventory/InventoryView;",
+        "org.bukkit.event.Event#getEventName()Ljava/lang/String;",
+        "org.bukkit.event.Event#isAsynchronous()Z",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+        "org.bukkit.inventory.InventoryView#getType()Lorg/bukkit/event/inventory/InventoryType;"
+      ],
+      "mode": "allow",
+      "observations": {
+        "canvas": {
+          "clients": [
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            },
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            }
+          ],
+          "closed": [
+            true,
+            true
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "CLOSE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "CLOSE",
+              "sync": true
+            }
+          ],
+          "views": []
+        },
+        "rustolia": {
+          "clients": [
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            },
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            }
+          ],
+          "closed": [
+            true,
+            true
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "CLOSE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "CLOSE",
+              "sync": true
+            }
+          ],
+          "views": []
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "4a92443fed0f8f719904a0e3694655783994311380ddd8d32f3982358615ab89",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T11:13:38.188990+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "chest-access.cancel",
+      "driver": "chest",
+      "harness": "488a7ebae1c970366aac2ede947dca015f0961dce673bdd509c5737520988757",
+      "issue": null,
+      "members": [
+        "org.bukkit.entity.HumanEntity#getOpenInventory()Lorg/bukkit/inventory/InventoryView;",
+        "org.bukkit.event.Event#getEventName()Ljava/lang/String;",
+        "org.bukkit.event.Event#isAsynchronous()Z",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+        "org.bukkit.event.inventory.InventoryOpenEvent#setCancelled(Z)V",
+        "org.bukkit.inventory.InventoryView#getType()Lorg/bukkit/event/inventory/InventoryType;"
+      ],
+      "mode": "cancel",
+      "observations": {
+        "canvas": {
+          "clients": [
+            {
+              "count": 0,
+              "item": "air",
+              "opened": false,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 0
+            },
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            }
+          ],
+          "closed": [
+            true,
+            true
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": true,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": true,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "CLOSE",
+              "sync": true
+            }
+          ],
+          "views": []
+        },
+        "rustolia": {
+          "clients": [
+            {
+              "count": 0,
+              "item": "air",
+              "opened": false,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 0
+            },
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            }
+          ],
+          "closed": [
+            true,
+            true
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": true,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": true,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "CLOSE",
+              "sync": true
+            }
+          ],
+          "views": []
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "4a92443fed0f8f719904a0e3694655783994311380ddd8d32f3982358615ab89",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T11:15:09.450817+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "chest-close.player",
+      "driver": "chest",
+      "harness": "488a7ebae1c970366aac2ede947dca015f0961dce673bdd509c5737520988757",
+      "issue": 9,
+      "members": [
+        "org.bukkit.entity.HumanEntity#getOpenInventory()Lorg/bukkit/inventory/InventoryView;",
+        "org.bukkit.event.Event#getEventName()Ljava/lang/String;",
+        "org.bukkit.event.Event#isAsynchronous()Z",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getReason()Lorg/bukkit/event/inventory/InventoryCloseEvent$Reason;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+        "org.bukkit.inventory.InventoryView#getType()Lorg/bukkit/event/inventory/InventoryType;"
+      ],
+      "mode": "reason",
+      "observations": {
+        "canvas": {
+          "clients": [
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            },
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            }
+          ],
+          "closed": [
+            true,
+            true
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "CLOSE",
+              "reason": "PLAYER",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "CLOSE",
+              "reason": "PLAYER",
+              "sync": true
+            }
+          ],
+          "views": []
+        },
+        "rustolia": {
+          "clients": [
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            },
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            }
+          ],
+          "closed": [
+            true,
+            true
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Alice",
+              "priority": "CLOSE",
+              "reason": "UNKNOWN",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "LOWEST",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "NORMAL",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "HIGH_IGNORE",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "MONITOR",
+              "sync": true
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "player": "Bob",
+              "priority": "CLOSE",
+              "reason": "UNKNOWN",
+              "sync": true
+            }
+          ],
+          "views": []
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "4a92443fed0f8f719904a0e3694655783994311380ddd8d32f3982358615ab89",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T11:17:43.161806+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "chest-view.ordinary",
+      "driver": "chest",
+      "harness": "488a7ebae1c970366aac2ede947dca015f0961dce673bdd509c5737520988757",
+      "issue": 7,
+      "members": [
+        "org.bukkit.entity.HumanEntity#getOpenInventory()Lorg/bukkit/inventory/InventoryView;",
+        "org.bukkit.event.Event#getEventName()Ljava/lang/String;",
+        "org.bukkit.event.Event#isAsynchronous()Z",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryEvent#getInventory()Lorg/bukkit/inventory/Inventory;",
+        "org.bukkit.event.inventory.InventoryEvent#getView()Lorg/bukkit/inventory/InventoryView;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+        "org.bukkit.inventory.Inventory#getSize()I",
+        "org.bukkit.inventory.Inventory#getType()Lorg/bukkit/event/inventory/InventoryType;",
+        "org.bukkit.inventory.Inventory#isEmpty()Z",
+        "org.bukkit.inventory.InventoryView#getBottomInventory()Lorg/bukkit/inventory/Inventory;",
+        "org.bukkit.inventory.InventoryView#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+        "org.bukkit.inventory.InventoryView#getTopInventory()Lorg/bukkit/inventory/Inventory;",
+        "org.bukkit.inventory.InventoryView#getType()Lorg/bukkit/event/inventory/InventoryType;"
+      ],
+      "mode": "view",
+      "observations": {
+        "canvas": {
+          "clients": [
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            },
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            }
+          ],
+          "closed": [
+            true,
+            true
+          ],
+          "events": [
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CHEST",
+              "kind": "CHEST",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "size": 27,
+              "sync": true,
+              "view_type": "CHEST",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CHEST",
+              "kind": "CHEST",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "size": 27,
+              "sync": true,
+              "view_type": "CHEST",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CHEST",
+              "kind": "CHEST",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "size": 27,
+              "sync": true,
+              "view_type": "CHEST",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CHEST",
+              "kind": "CHEST",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "size": 27,
+              "sync": true,
+              "view_type": "CHEST",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CHEST",
+              "kind": "CHEST",
+              "owned": true,
+              "player": "Alice",
+              "priority": "CLOSE",
+              "size": 27,
+              "sync": true,
+              "view_type": "CHEST",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CHEST",
+              "kind": "CHEST",
+              "owned": true,
+              "player": "Bob",
+              "priority": "LOWEST",
+              "size": 27,
+              "sync": true,
+              "view_type": "CHEST",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CHEST",
+              "kind": "CHEST",
+              "owned": true,
+              "player": "Bob",
+              "priority": "NORMAL",
+              "size": 27,
+              "sync": true,
+              "view_type": "CHEST",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CHEST",
+              "kind": "CHEST",
+              "owned": true,
+              "player": "Bob",
+              "priority": "HIGH_IGNORE",
+              "size": 27,
+              "sync": true,
+              "view_type": "CHEST",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CHEST",
+              "kind": "CHEST",
+              "owned": true,
+              "player": "Bob",
+              "priority": "MONITOR",
+              "size": 27,
+              "sync": true,
+              "view_type": "CHEST",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CHEST",
+              "kind": "CHEST",
+              "owned": true,
+              "player": "Bob",
+              "priority": "CLOSE",
+              "size": 27,
+              "sync": true,
+              "view_type": "CHEST",
+              "viewer": true
+            }
+          ],
+          "views": [
+            {
+              "bottom": true,
+              "empty": true,
+              "kind": "CHEST",
+              "player": "Alice",
+              "size": 27,
+              "view_type": "CHEST",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "empty": true,
+              "kind": "CHEST",
+              "player": "Bob",
+              "size": 27,
+              "view_type": "CHEST",
+              "viewer": true
+            }
+          ]
+        },
+        "rustolia": {
+          "clients": [
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            },
+            {
+              "count": 0,
+              "item": "air",
+              "opened": true,
+              "other_closed": true,
+              "rest_empty": true,
+              "size": 27
+            }
+          ],
+          "closed": [
+            true,
+            true
+          ],
+          "events": [
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CRAFTING",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST",
+              "size": 5,
+              "sync": true,
+              "view_type": "CRAFTING",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CRAFTING",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL",
+              "size": 5,
+              "sync": true,
+              "view_type": "CRAFTING",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CRAFTING",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE",
+              "size": 5,
+              "sync": true,
+              "view_type": "CRAFTING",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CRAFTING",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR",
+              "size": 5,
+              "sync": true,
+              "view_type": "CRAFTING",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CRAFTING",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Alice",
+              "priority": "CLOSE",
+              "size": 5,
+              "sync": true,
+              "view_type": "CRAFTING",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CRAFTING",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Bob",
+              "priority": "LOWEST",
+              "size": 5,
+              "sync": true,
+              "view_type": "CRAFTING",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CRAFTING",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Bob",
+              "priority": "NORMAL",
+              "size": 5,
+              "sync": true,
+              "view_type": "CRAFTING",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CRAFTING",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Bob",
+              "priority": "HIGH_IGNORE",
+              "size": 5,
+              "sync": true,
+              "view_type": "CRAFTING",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CRAFTING",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Bob",
+              "priority": "MONITOR",
+              "size": 5,
+              "sync": true,
+              "view_type": "CRAFTING",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "cancelled": false,
+              "empty": true,
+              "handlers": true,
+              "inventory": "CRAFTING",
+              "kind": "CRAFTING",
+              "owned": true,
+              "player": "Bob",
+              "priority": "CLOSE",
+              "size": 5,
+              "sync": true,
+              "view_type": "CRAFTING",
+              "viewer": true
+            }
+          ],
+          "views": [
+            {
+              "bottom": true,
+              "empty": true,
+              "kind": "CRAFTING",
+              "player": "Alice",
+              "size": 5,
+              "view_type": "CRAFTING",
+              "viewer": true
+            },
+            {
+              "bottom": true,
+              "empty": true,
+              "kind": "CRAFTING",
+              "player": "Bob",
+              "size": 5,
+              "view_type": "CRAFTING",
+              "viewer": true
+            }
+          ]
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "4a92443fed0f8f719904a0e3694655783994311380ddd8d32f3982358615ab89",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T11:20:08.532200+00:00"
     }
   ],
   "schema": 1
