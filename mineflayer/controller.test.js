@@ -124,6 +124,25 @@ test('reject invalid ports before creating clients', async () => {
   assert.match((await controller.request(request('join', { port: 0 }))).error, /port/)
 })
 
+test('the observer can see the right item but the wrong amount', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  actor.entity.id = 5
+  const stick = { name: 'stick', count: 3 }
+  const diamond = { name: 'diamond', count: 1 }
+  actor.heldItem = stick
+  actor.inventory = { slots: { 45: diamond } }
+  observer.entities = { 5: { equipment: [stick, diamond] } }
+  actor._client.write = () => {
+    actor.heldItem = diamond
+    actor.inventory.slots[45] = stick
+    observer.entities[5].equipment = [diamond, { name: 'stick', count: 1 }]
+  }
+  const { result } = await controller.request(request('swap-tagged'))
+  assert.deepEqual(result.actor, result.observer)
+  assert.equal(result.actor_amounts, true)
+  assert.equal(result.observer_amounts, false)
+})
+
 test('swap uses the 26.3 action and never guesses a remote equipment update', async () => {
   const { controller, bots: [actor, observer] } = await fixture(false, false)
   actor.entity.id = 5

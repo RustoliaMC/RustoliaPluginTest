@@ -13,9 +13,9 @@ import org.bukkit.inventory.ItemStack;
 
 /** Compare destinations supplied by the swap event with both hands on the next inspection. */
 final class SwapProbe implements Listener {
-    private static final Set<String> MODES = Set.of("swap_allow", "swap_cancel", "swap_replace");
+    private static final Set<String> MODES = Set.of("swap_allow", "swap_cancel", "swap_replace", "swap_data");
     private final RustoliaProbe plugin;
-    private record Session(Player actor, String run, String mode) {}
+    private record Session(Player actor, String run, String mode, ItemDataChecks checks) {}
     private volatile Session active;
 
     SwapProbe(RustoliaProbe plugin) {
@@ -32,13 +32,15 @@ final class SwapProbe implements Listener {
 
     void prepare(Player actor, String run, String mode) {
         var inventory = actor.getInventory();
-        inventory.setItemInMainHand(ItemStack.of(Material.STICK));
+        ItemDataChecks checks = mode.equals("swap_data") ? new ItemDataChecks(plugin) : null;
+        inventory.setItemInMainHand(checks == null ? ItemStack.of(Material.STICK) : checks.create());
         inventory.setItemInOffHand(ItemStack.of(Material.DIAMOND));
         if (inventory.getItemInMainHand().getType() != Material.STICK
                 || inventory.getItemInOffHand().getType() != Material.DIAMOND) {
             throw new IllegalStateException("Failed to equip the two hands");
         }
-        active = new Session(actor, run, mode);
+        if (checks != null) checks.inspect("inventory_before", inventory.getItemInMainHand());
+        active = new Session(actor, run, mode, checks);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -63,6 +65,9 @@ final class SwapProbe implements Listener {
         try {
             Player player = event.getPlayer();
             if (!session.actor.getUniqueId().equals(player.getUniqueId())) return;
+            if (session.checks != null && priority.equals("LOWEST")) {
+                session.checks.inspect("event_item", event.getOffHandItem());
+            }
             if (priority.equals("NORMAL")) {
                 if (session.mode.equals("swap_cancel")) event.setCancelled(true);
                 if (session.mode.equals("swap_replace")) {
@@ -84,8 +89,13 @@ final class SwapProbe implements Listener {
         if (session == null || !session.run.equals(run)) throw new IllegalStateException("Inactive swap");
         plugin.onPlayer(session.actor, () -> {
             var inventory = session.actor.getInventory();
-            plugin.emit("\"type\":\"swap_inspected\",\"run\":\"%s\",\"main\":\"%s\",\"off\":\"%s\"",
-                run, name(inventory.getItemInMainHand()), name(inventory.getItemInOffHand()));
+            String checks = "";
+            if (session.checks != null) {
+                session.checks.inspect("inventory_after", inventory.getItemInOffHand());
+                checks = ",\"checks\":" + session.checks.observations();
+            }
+            plugin.emit("\"type\":\"swap_inspected\",\"run\":\"%s\",\"main\":\"%s\",\"off\":\"%s\"%s",
+                run, name(inventory.getItemInMainHand()), name(inventory.getItemInOffHand()), checks);
             return true;
         }).whenComplete((ignored, failure) -> {
             if (failure != null) plugin.failed(run, failure);

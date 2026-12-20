@@ -41,12 +41,18 @@ It reports `isPlaced()` and compares both lookups to the placement, recording
 an `IllegalStateException` separately for each. Placement permission tests
 check the numeric coordinates of the replaced state independently.
 
-The hand-swap modes are `swap_allow`, `swap_cancel` and `swap_replace`. Alice
+The ordinary hand-swap modes are `swap_allow`, `swap_cancel` and `swap_replace`. Alice
 starts with a stick in her main hand and a diamond in her off hand. Her client
 sends the swap action once. The replacement listener sets the main-hand
 destination to an emerald and the off-hand destination to null. Compare
 the proposed items seen by each listener with the eventual hands seen by
 both clients and the plugin.
+
+In `swap_data` the stick stack has size three and an integer tag with value
+7. The probe checks detached metadata, typed lookup, copying, clone isolation
+and byte serialization. It reads the value before the swap, on the proposed
+off-hand item at LOWEST and from the off hand after the swap. Both clients
+independently check the item types and amounts.
 
 The `slot_` modes equip Alice with a stick and a diamond in slots 0 and 1.
 After both clients see the initial equipment, Alice selects slot 1.

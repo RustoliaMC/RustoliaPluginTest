@@ -22,7 +22,7 @@ else:
 
 EVENT_KEYS = ("priority", "player", "cancelled", "owned", "material")
 SLOT_MODES = ("slot_allow", "slot_cancel")
-SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace")
+SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace", "swap_data")
 PLACE_MODES = ("place_allow", "place_cancel", "place_deny", "place_snapshot")
 MODES = ("allow", "cancel", "restore", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
@@ -98,10 +98,10 @@ def wait_for_joins(server):
             missing.remove(name)
 
 
-def observe_inventory(server, bots, run, *, swap):
+def observe_inventory(server, bots, run, *, swap, tagged=False):
     action, kind = ("swap-hands", "swap") if swap else ("select-slot", "slot")
     fields = ("main", "off") if swap else ("previous", "next", "selected")
-    view = bots.request(action, 30)
+    view = bots.request("swap-tagged" if tagged else action, 30)
     server.send(f"rpt inspect {run}")
     events = []
     deadline = monotonic() + 30
@@ -113,8 +113,12 @@ def observe_inventory(server, bots, run, *, swap):
             events.append({k: item[k] for k in ("priority", "cancelled", "owned", *fields)})
         elif item["type"] == kind + "_inspected":
             if swap:
-                return {"events": events, "server": [item["main"], item["off"]],
-                        "actor": view["actor"], "observer": view["observer"]}
+                result = {"events": events, "server": [item["main"], item["off"]],
+                          "actor": view["actor"], "observer": view["observer"]}
+                if tagged:
+                    result["checks"] = {**item["checks"], "actor_amounts": view["actor_amounts"],
+                                        "observer_amounts": view["observer_amounts"]}
+                return result
             return {"events": events, "server_slot": item["selected"], "server_hand": item["hand"],
                     "actor_slot": view["selected"], "actor": view["actor"], "observer": view["observer"],
                     "corrections": view["corrections"]}
@@ -131,7 +135,7 @@ def observe(server, bots, mode, run):
     if mode in SLOT_MODES or mode in SWAP_MODES:
         if prepared["mode"] != mode:
             raise RuntimeError("unexpected inventory fixture")
-        return observe_inventory(server, bots, run, swap=mode in SWAP_MODES)
+        return observe_inventory(server, bots, run, swap=mode in SWAP_MODES, tagged=mode == "swap_data")
     target = {key: prepared[key] for key in ("x", "y", "z", "material")}
     if prepared["mode"] != mode or target["material"] != "stone":
         raise RuntimeError("unexpected block fixture")

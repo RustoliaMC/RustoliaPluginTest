@@ -181,7 +181,7 @@ class Controller {
     }
   }
 
-  async swapHands () {
+  async swapHands (tagged = false) {
     if (this.bots.length !== 2) throw new Error('Join first')
     const [actor, observer] = this.bots
     const seenActor = () => observer.entities[actor.entity.id]
@@ -192,10 +192,15 @@ class Controller {
     const read = () => {
       const entity = seenActor()
       if (!entity) throw new Error('Observer lost the actor')
-      return {
+      const view = {
         actor: [name(actor.heldItem), name(actor.inventory.slots[45])],
         observer: [name(entity.equipment[0]), name(entity.equipment[1])]
       }
+      if (tagged) {
+        view.actor_amounts = actor.heldItem?.count === 1 && actor.inventory.slots[45]?.count === 3
+        view.observer_amounts = entity.equipment[0]?.count === 1 && entity.equipment[1]?.count === 3
+      }
+      return view
     }
     // Protocol 777 inserts CHANGE_DESTROY_DIRECTION before ABORT, so SWAP is 7.
     // Do not predict the result locally. Both replicas need server updates.
@@ -226,6 +231,7 @@ class Controller {
         case 'place': result = await this.placeBlock(message); break
         case 'select-slot': result = await this.selectSlot(); break
         case 'swap-hands': result = await this.swapHands(); break
+        case 'swap-tagged': result = await this.swapHands(true); break
         case 'quit': result = this.quit(); break
         default: throw new Error('Unknown client action')
       }
