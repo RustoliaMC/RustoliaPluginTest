@@ -32,6 +32,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
     private final PlaceProbe placements = new PlaceProbe(this);
     private final InteractProbe interactions = new InteractProbe(this);
     private final SneakProbe sneaks = new SneakProbe(this);
+    private final EmptyHandProbe emptyHands = new EmptyHandProbe(this);
     private final ScheduledSlotProbe scheduledSlots = new ScheduledSlotProbe(this);
     private final PotionProbe potions = new PotionProbe(this);
     private final VisibilityProbe visibility = new VisibilityProbe(this);
@@ -90,6 +91,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         manager.registerEvents(placements, this);
         manager.registerEvents(interactions, this);
         manager.registerEvents(sneaks, this);
+        manager.registerEvents(emptyHands, this);
         manager.registerEvents(scheduledSlots, this);
         manager.registerEvents(potions, this);
         manager.registerEvents(visibility, this);
@@ -132,6 +134,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                     && (args[2].equals("cancel") || args[2].equals("allow") || args[2].equals("restore")
                         || args[2].equals("height") || HeldSlotProbe.supports(args[2]) || SwapProbe.supports(args[2])
                         || PlaceProbe.supports(args[2]) || SneakProbe.supports(args[2])
+                        || EmptyHandProbe.supports(args[2])
                         || ScheduledSlotProbe.supports(args[2])
                         || PotionProbe.supports(args[2])
                         || VisibilityProbe.supports(args[2])
@@ -155,6 +158,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 else if (HeldSlotProbe.supports(trial.mode)) slots.inspect(run);
                 else if (SwapProbe.supports(trial.mode)) swaps.inspect(run);
                 else if (SneakProbe.supports(trial.mode)) sneaks.inspect(run);
+                else if (EmptyHandProbe.supports(trial.mode)) emptyHands.inspect(run);
                 else if (ScheduledSlotProbe.supports(trial.mode)) scheduledSlots.inspect(run);
                 else if (PotionProbe.supports(trial.mode)) potions.inspect(run);
                 else if (VisibilityProbe.supports(trial.mode)) visibility.inspect(run);
@@ -196,6 +200,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         placements.reset();
         interactions.reset();
         sneaks.reset();
+        emptyHands.reset();
         scheduledSlots.reset();
         potions.reset();
         visibility.reset();
@@ -224,6 +229,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
             if (!HeldSlotProbe.supports(mode) && !SwapProbe.supports(mode) && !PlaceProbe.supports(mode)
                     && !InteractProbe.supports(mode)
                     && !SneakProbe.supports(mode) && !ChestProbe.supports(mode) && !DisconnectProbe.supports(mode)
+                    && !EmptyHandProbe.supports(mode)
                     && !ScheduledSlotProbe.supports(mode)
                     && !PotionProbe.supports(mode)
                     && !VisibilityProbe.supports(mode)
@@ -238,6 +244,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 if (HeldSlotProbe.supports(mode)) slots.prepare(alice, run, mode);
                 else if (SwapProbe.supports(mode)) swaps.prepare(alice, run, mode);
                 else if (SneakProbe.supports(mode)) sneaks.prepare(alice, run, mode);
+                else if (EmptyHandProbe.supports(mode)) emptyHands.prepare(alice, run, mode);
                 else if (ScheduledSlotProbe.supports(mode)) scheduledSlots.prepare(alice, run, mode);
                 else if (PotionProbe.supports(mode)) potions.prepare(alice, run, mode);
                 else if (VisibilityProbe.supports(mode)) visibility.prepare(alice, bob, run, mode);
@@ -321,6 +328,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         Trial trial = active;
         if (trial == null || HeldSlotProbe.supports(trial.mode) || SwapProbe.supports(trial.mode)
                 || PlaceProbe.supports(trial.mode) || SneakProbe.supports(trial.mode)
+                || EmptyHandProbe.supports(trial.mode)
                 || ScheduledSlotProbe.supports(trial.mode)
                 || PotionProbe.supports(trial.mode)
                 || VisibilityProbe.supports(trial.mode)

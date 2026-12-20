@@ -98,6 +98,12 @@ The separate `potion_speed_*` controls run the same transitions with
 Speed. Verify the effect and its amplifier on the actor and require
 the player to stay visible. Each family has its own uncancelled control.
 
+For `empty_hands`, select slot one from slot zero once. Compare the
+indexed slot, both direct hand accessors and the corresponding equipment
+slots on PlayerInventory and EntityEquipment. Read during the event and
+again on the player scheduler after both clients have been sampled. An
+AIR stack must have amount zero and report isEmpty to count as air.
+
 For `scheduled_slot`, alternate a stick and a diamond 48 times. Record
 the hand and slot during PlayerItemHeldEvent at MONITOR, from a task
 scheduled by that listener, and from a second task scheduled by the first.

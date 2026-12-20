@@ -49,7 +49,8 @@ WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
          *SNEAK_MODES, *SPRINT_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
          *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES,
-         *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES, *SPEED_MODES, "scheduled_slot", "scheduled_empty")
+         *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES, *SPEED_MODES,
+         "scheduled_slot", "scheduled_empty", "empty_hands")
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -497,6 +498,24 @@ def observe_potion(server, bots, run, target, mode):
     return dict(events=events, steps=steps)
 
 
+def observe_empty_hands(server, bots, run, target):
+    from lab.empty_hand import HANDS
+    view = bots.request("alternate-slot", 30, **target, first=True, slot=1, empty=True)
+    evidence = {k: "air" if view[k] == "air" else "other" for k in ("actor", "observer")}
+    server.send(f"rpt inspect {run}")
+    deadline = monotonic() + 30
+    for phase in ("event", "later"):
+        while True:
+            row = marker(server.receive(deadline))
+            if not row or row.get("run") != run:
+                continue
+            if row["type"] != "empty_hands" or row["phase"] != phase:
+                raise RuntimeError("Unexpected empty hand response")
+            evidence[phase] = {k: row[k] for k in (*HANDS, "storage", "same")}
+            break
+    return evidence
+
+
 def observe_scheduled_slot(server, bots, run, target, empty=False):
     from lab.scheduled_slot import SAMPLES, summarize
 
@@ -578,6 +597,8 @@ def observe(server, bots, mode, run):
         return observe_experience(server, bots, run, target)
     if mode in ("scheduled_slot", "scheduled_empty"):
         return observe_scheduled_slot(server, bots, run, target, mode == "scheduled_empty")
+    if mode == "empty_hands":
+        return observe_empty_hands(server, bots, run, target)
     if mode in POTION_MODES or mode in SPEED_MODES:
         return observe_potion(server, bots, run, target, mode)
     if mode in VISIBILITY_MODES:
