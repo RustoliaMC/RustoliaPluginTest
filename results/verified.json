@@ -2876,6 +2876,251 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 2,
       "verified_at": "2026-12-20T10:29:51.056148+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "sneak.allow",
+      "driver": "sneak",
+      "harness": "4a9947010967b6616a010d461f04f61abe49bc9244c581bfe4f73f700af90f23",
+      "issue": null,
+      "members": [
+        "org.bukkit.Input#isBackward()Z",
+        "org.bukkit.Input#isForward()Z",
+        "org.bukkit.Input#isJump()Z",
+        "org.bukkit.Input#isLeft()Z",
+        "org.bukkit.Input#isRight()Z",
+        "org.bukkit.Input#isSneak()Z",
+        "org.bukkit.Input#isSprint()Z",
+        "org.bukkit.entity.Player#getCurrentInput()Lorg/bukkit/Input;",
+        "org.bukkit.entity.Player#isSneaking()Z",
+        "org.bukkit.event.player.PlayerInputEvent",
+        "org.bukkit.event.player.PlayerInputEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerInputEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerInputEvent#getInput()Lorg/bukkit/Input;",
+        "org.bukkit.event.player.PlayerToggleSneakEvent",
+        "org.bukkit.event.player.PlayerToggleSneakEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerToggleSneakEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerToggleSneakEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerToggleSneakEvent#isSneaking()Z"
+      ],
+      "mode": "allow",
+      "observations": {
+        "canvas": {
+          "actor_input": true,
+          "events": [
+            {
+              "before": false,
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "proposed": true
+            },
+            {
+              "before": false,
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "proposed": true
+            },
+            {
+              "before": false,
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "proposed": true
+            },
+            {
+              "before": false,
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "proposed": true
+            }
+          ],
+          "flags": 32,
+          "inputs": [
+            {
+              "flags": 32,
+              "handlers": true,
+              "owned": true
+            }
+          ],
+          "observer": true,
+          "server": true
+        },
+        "rustolia": {
+          "actor_input": true,
+          "events": [
+            {
+              "before": false,
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "proposed": true
+            },
+            {
+              "before": false,
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "proposed": true
+            },
+            {
+              "before": false,
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "priority": "HIGH_IGNORE",
+              "proposed": true
+            },
+            {
+              "before": false,
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "proposed": true
+            }
+          ],
+          "flags": 32,
+          "inputs": [
+            {
+              "flags": 32,
+              "handlers": true,
+              "owned": true
+            }
+          ],
+          "observer": true,
+          "server": true
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6111c55b8ef9ddba7cbc74b4a831e9cb13c7b04615e9ec7ff47f5db77ab06069",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T10:31:53.240454+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "sneak.cancel",
+      "driver": "sneak",
+      "harness": "4a9947010967b6616a010d461f04f61abe49bc9244c581bfe4f73f700af90f23",
+      "issue": null,
+      "members": [
+        "org.bukkit.Input#isBackward()Z",
+        "org.bukkit.Input#isForward()Z",
+        "org.bukkit.Input#isJump()Z",
+        "org.bukkit.Input#isLeft()Z",
+        "org.bukkit.Input#isRight()Z",
+        "org.bukkit.Input#isSneak()Z",
+        "org.bukkit.Input#isSprint()Z",
+        "org.bukkit.entity.Player#getCurrentInput()Lorg/bukkit/Input;",
+        "org.bukkit.entity.Player#isSneaking()Z",
+        "org.bukkit.event.player.PlayerInputEvent",
+        "org.bukkit.event.player.PlayerInputEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerInputEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerInputEvent#getInput()Lorg/bukkit/Input;",
+        "org.bukkit.event.player.PlayerToggleSneakEvent",
+        "org.bukkit.event.player.PlayerToggleSneakEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerToggleSneakEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerToggleSneakEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerToggleSneakEvent#isSneaking()Z",
+        "org.bukkit.event.player.PlayerToggleSneakEvent#setCancelled(Z)V"
+      ],
+      "mode": "cancel",
+      "observations": {
+        "canvas": {
+          "actor_input": true,
+          "events": [
+            {
+              "before": false,
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "proposed": true
+            },
+            {
+              "before": false,
+              "cancelled": true,
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "proposed": true
+            },
+            {
+              "before": false,
+              "cancelled": true,
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "proposed": true
+            }
+          ],
+          "flags": 32,
+          "inputs": [
+            {
+              "flags": 32,
+              "handlers": true,
+              "owned": true
+            }
+          ],
+          "observer": false,
+          "server": false
+        },
+        "rustolia": {
+          "actor_input": true,
+          "events": [
+            {
+              "before": false,
+              "cancelled": false,
+              "handlers": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "proposed": true
+            },
+            {
+              "before": false,
+              "cancelled": true,
+              "handlers": true,
+              "owned": true,
+              "priority": "NORMAL",
+              "proposed": true
+            },
+            {
+              "before": false,
+              "cancelled": true,
+              "handlers": true,
+              "owned": true,
+              "priority": "MONITOR",
+              "proposed": true
+            }
+          ],
+          "flags": 32,
+          "inputs": [
+            {
+              "flags": 32,
+              "handlers": true,
+              "owned": true
+            }
+          ],
+          "observer": false,
+          "server": false
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "6111c55b8ef9ddba7cbc74b4a831e9cb13c7b04615e9ec7ff47f5db77ab06069",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 2,
+      "verified_at": "2026-12-20T10:33:14.996922+00:00"
     }
   ],
   "schema": 1
