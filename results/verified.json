@@ -3329,7 +3329,7 @@
         }
       },
       "outcome": "difference",
-      "pr": null,
+      "pr": 6,
       "probe": "75b68ae0cbd08c95fbd7f9e9f8336fed0658bded866628dc49422db673539db0",
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
@@ -3556,7 +3556,7 @@
         }
       },
       "outcome": "difference",
-      "pr": null,
+      "pr": 6,
       "probe": "0dca1462ef496c42bd21ef9db698e7bcdcaa17130ce3adcb48d9536621c64f4c",
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
@@ -3783,7 +3783,7 @@
         }
       },
       "outcome": "difference",
-      "pr": null,
+      "pr": 6,
       "probe": "0dca1462ef496c42bd21ef9db698e7bcdcaa17130ce3adcb48d9536621c64f4c",
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 3,
