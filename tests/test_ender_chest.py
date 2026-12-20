@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, call
 
 from lab import ender_chest
-from servers.run import observe_ender
+from servers.run import observe_chest
 
 
 class EnderChest(unittest.TestCase):
@@ -58,7 +58,7 @@ class EnderChest(unittest.TestCase):
             packet("ender_view", **ref["views"][1]),
             packet("ender_inspected", before=ref["before"], after=ref["after"]),
         ]
-        result = observe_ender(server, bots, "a", dict(material="stone"))
+        result = observe_chest(server, bots, "a", dict(material="stone"), "ender_allow")
         self.assertEqual(result["events"], [ref["events"][0], ref["events"][4]])
         self.assertEqual(result["views"], ref["views"])
         self.assertEqual(result["clients"], ref["clients"])

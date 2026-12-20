@@ -1,0 +1,27 @@
+{
+  "id": "chest-view.ordinary",
+  "title": "Expose the same chest in open and close events and while the client holds it open",
+  "driver": "chest",
+  "mode": "view",
+  "members": [
+    "org.bukkit.entity.HumanEntity#getOpenInventory()Lorg/bukkit/inventory/InventoryView;",
+    "org.bukkit.event.Event#getEventName()Ljava/lang/String;",
+    "org.bukkit.event.Event#isAsynchronous()Z",
+    "org.bukkit.event.inventory.InventoryCloseEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.inventory.InventoryCloseEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+    "org.bukkit.event.inventory.InventoryEvent#getInventory()Lorg/bukkit/inventory/Inventory;",
+    "org.bukkit.event.inventory.InventoryEvent#getView()Lorg/bukkit/inventory/InventoryView;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+    "org.bukkit.inventory.Inventory#getSize()I",
+    "org.bukkit.inventory.Inventory#getType()Lorg/bukkit/event/inventory/InventoryType;",
+    "org.bukkit.inventory.Inventory#isEmpty()Z",
+    "org.bukkit.inventory.InventoryView#getBottomInventory()Lorg/bukkit/inventory/Inventory;",
+    "org.bukkit.inventory.InventoryView#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+    "org.bukkit.inventory.InventoryView#getTopInventory()Lorg/bukkit/inventory/Inventory;",
+    "org.bukkit.inventory.InventoryView#getType()Lorg/bukkit/event/inventory/InventoryType;"
+  ]
+}

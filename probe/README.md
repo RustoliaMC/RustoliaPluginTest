@@ -46,6 +46,14 @@ The runner waits for a scheduled Java view sample after each interaction
 before it lets that client close the window.
 In the second mode, cancel only Alice's open at NORMAL.
 
+In `chest_allow` and `chest_cancel`, Alice places a single ordinary chest.
+Check each client's empty 27-slot window, the other player's window state,
+event order, cancellation at NORMAL and final closure. Only Alice is denied
+in the second case. The `chest_reason` case records the close reason after
+each client sends its own close. The `chest_view` case compares the top
+and bottom inventories during the callbacks and on each player's scheduler
+while the client holds the chest open.
+
 In `height`, an uncancelled break changes the highest stone in the column
 from Y=201 to Y=199. The plugin compares the default and four live heightmaps
 at LOWEST and again on the owning region. It checks Y and block lookups by

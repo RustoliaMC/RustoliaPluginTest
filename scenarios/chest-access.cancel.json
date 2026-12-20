@@ -1,0 +1,20 @@
+{
+  "id": "chest-access.cancel",
+  "title": "Cancel only the first player’s chest access at normal priority",
+  "driver": "chest",
+  "mode": "cancel",
+  "members": [
+    "org.bukkit.entity.HumanEntity#getOpenInventory()Lorg/bukkit/inventory/InventoryView;",
+    "org.bukkit.event.Event#getEventName()Ljava/lang/String;",
+    "org.bukkit.event.Event#isAsynchronous()Z",
+    "org.bukkit.event.inventory.InventoryCloseEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.inventory.InventoryCloseEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.inventory.InventoryCloseEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#getPlayer()Lorg/bukkit/entity/HumanEntity;",
+    "org.bukkit.event.inventory.InventoryOpenEvent#isCancelled()Z",
+    "org.bukkit.event.inventory.InventoryOpenEvent#setCancelled(Z)V",
+    "org.bukkit.inventory.InventoryView#getType()Lorg/bukkit/event/inventory/InventoryType;"
+  ]
+}

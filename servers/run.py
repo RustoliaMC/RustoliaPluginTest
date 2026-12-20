@@ -26,9 +26,10 @@ SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace", "swap_data")
 PLACE_MODES = ("place_allow", "place_cancel", "place_deny", "place_snapshot")
 SNEAK_MODES = ("sneak_allow", "sneak_cancel")
 ENDER_MODES = ("ender_allow", "ender_cancel")
+CHEST_MODES = ("chest_allow", "chest_cancel", "chest_reason", "chest_view")
 WRITE_MODES = ("write_quiet", "write_default", "write_physics")
 MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES,
-         *SNEAK_MODES, *ENDER_MODES, *WRITE_MODES)
+         *SNEAK_MODES, *ENDER_MODES, *CHEST_MODES, *WRITE_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -147,9 +148,18 @@ def observe_sneak(server, bots, run, target):
                         actor_input=view["actor_input"], observer=view["observer"])
 
 
-def observe_ender(server, bots, run, target):
+def observe_chest(server, bots, run, target, mode):
     clients, events, views = [], [], []
-    fields = ("player", "owned", "item", "count", "size", "kind", "view_type")
+    ender = mode in ENDER_MODES
+    prefix = "ender" if ender else "chest"
+    if ender:
+        view_fields = ("owned", "item", "count", "size", "kind", "view_type")
+        event_fields = (*view_fields, "reason", "view")
+    else:
+        view_fields = ("kind", "view_type", "size", "empty", "bottom")
+        event_fields = ("owned", "handlers", "sync")
+        if mode == "chest_view":
+            event_fields += (*view_fields, "inventory", "viewer")
 
     def collect(until):
         deadline = monotonic() + 30
@@ -157,24 +167,30 @@ def observe_ender(server, bots, run, target):
             item = marker(server.receive(deadline))
             if not item or item.get("run") != run:
                 continue
-            if item["type"] == "ender_event":
-                keys = (*fields, "priority", "cancelled", "reason", "view")
+            if item["type"] == prefix + "_event":
+                keys = ("player", "priority", "cancelled", *event_fields)
+                if mode == "chest_reason" and item["priority"] == "CLOSE":
+                    keys += ("reason",)
                 events.append({k: item[k] for k in keys})
             elif item["type"] == until:
                 return item
 
-    bots.request("ender-place", 30, **target)
+    bots.request(prefix + "-place", 30, **target)
     for player in ("Alice", "Bob"):
-        clients.append(bots.request("ender-open", 15, player=player, **target))
-        server.send(f"rpt view {run} {player}")
-        sample = collect("ender_view")
-        if sample["player"] != player:
-            raise RuntimeError("Unexpected ender chest viewer")
-        views.append({k: sample[k] for k in (*fields, "viewer")})
-        bots.request("ender-close", 10, player=player)
+        clients.append(bots.request(prefix + "-open", 15, player=player, **target))
+        if ender or mode == "chest_view":
+            server.send(f"rpt view {run} {player}")
+            sample = collect(prefix + "_view")
+            if sample["player"] != player:
+                raise RuntimeError("Unexpected chest viewer")
+            views.append({k: sample[k] for k in ("player", *view_fields, "viewer")})
+        bots.request(prefix + "-close", 10, player=player)
     server.send(f"rpt inspect {run}")
-    final = collect("ender_inspected")
-    return dict(before=final["before"], after=final["after"], events=events, clients=clients, views=views)
+    final = collect(prefix + "_inspected")
+    result = dict(events=events, clients=clients, views=views)
+    if ender:
+        return dict(**result, before=final["before"], after=final["after"])
+    return dict(**result, closed=final["closed"])
 
 
 def observe(server, bots, mode, run):
@@ -192,8 +208,8 @@ def observe(server, bots, mode, run):
     target = {key: prepared[key] for key in ("x", "y", "z", "material")}
     if prepared["mode"] != mode or target["material"] != "stone":
         raise RuntimeError("unexpected block fixture")
-    if mode in ENDER_MODES:
-        return observe_ender(server, bots, run, target)
+    if mode in ENDER_MODES or mode in CHEST_MODES:
+        return observe_chest(server, bots, run, target, mode)
     if mode in SNEAK_MODES:
         return observe_sneak(server, bots, run, target)
     place = mode in PLACE_MODES

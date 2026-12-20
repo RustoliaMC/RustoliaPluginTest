@@ -152,14 +152,15 @@ test('writes are read at four independent offsets on both clients', async () => 
   assert.equal(result.actor, 'air')
 })
 
-for (const cancel of [true, false]) {
-  test(`two users open and close one ender chest independently, denial=${cancel}`, async () => {
+for (const [prefix, cancel] of [['ender', false], ['ender', true], ['chest', false], ['chest', true]]) {
+  const type = prefix === 'ender' ? 'ender_chest' : 'chest'
+  test(`two users open and close one ${type} independently, denial=${cancel}`, async () => {
     const { controller, bots } = await fixture(false, false)
     const actions = []
     bots.forEach((bot, i) => {
       bot.block = 'air'
       bot.blockAt = pos => pos.equals(point.offset(0, -1, 0)) ? { name: 'stone' } : { name: bot.block }
-      if (!i) bot.heldItem = { name: 'ender_chest' }
+      if (!i) bot.heldItem = { name: type }
       bot.setQuickBarSlot = slot => {
         assert.equal(slot, 1)
         bot.heldItem = null
@@ -176,7 +177,7 @@ for (const cancel of [true, false]) {
         if (packet.direction === 1) {
           assert.equal(i, 0)
           assert.ok(packet.location.equals(point.offset(0, -1, 0)))
-          for (const player of bots) player.block = 'ender_chest'
+          for (const player of bots) player.block = type
           return
         }
         assert.equal(packet.direction, i ? 5 : 3)
@@ -184,7 +185,7 @@ for (const cancel of [true, false]) {
         actions.push('open ' + i)
         if (!cancel || i) {
           const slots = Array(63).fill(null)
-          slots[0] = i ? { name: 'emerald', count: 3 } : { name: 'diamond', count: 2 }
+          if (prefix === 'ender') slots[0] = i ? { name: 'emerald', count: 3 } : { name: 'diamond', count: 2 }
           slots[27] = { name: 'stick', count: 1 }
           bot.currentWindow = { slots, inventoryStart: 27 }
           bot.emit('windowOpen', bot.currentWindow)
@@ -192,17 +193,17 @@ for (const cancel of [true, false]) {
         bot._client.emit('acknowledge_player_digging', { sequenceId: packet.sequence })
       }
     })
-    assert.ok((await controller.request(request('ender-place', target))).ok)
+    assert.ok((await controller.request(request(prefix + '-place', target))).ok)
     const clients = []
     for (const [i, player] of ['Alice', 'Bob'].entries()) {
-      const open = await controller.request(request('ender-open', { player, ...target }))
+      const open = await controller.request(request(prefix + '-open', { player, ...target }))
       assert.ok(open.ok, open.error)
       clients.push(open.result)
       assert.equal(!!bots[i].currentWindow, !cancel || i === 1)
-      assert.ok((await controller.request(request('ender-close', { player }))).ok)
+      assert.ok((await controller.request(request(prefix + '-close', { player }))).ok)
     }
     assert.deepEqual(actions, cancel ? ['open 0', 'open 1', 'close 1'] : ['open 0', 'close 0', 'open 1', 'close 1'])
-    assert.deepEqual(clients.map(x => x.item), [cancel ? 'air' : 'diamond', 'emerald'])
+    assert.deepEqual(clients.map(x => x.item), prefix === 'ender' ? [cancel ? 'air' : 'diamond', 'emerald'] : ['air', 'air'])
     assert.ok(clients.every(x => x.rest_empty && x.other_closed))
     assert.ok(bots.every(bot => bot.listenerCount('windowOpen') === 0))
   })

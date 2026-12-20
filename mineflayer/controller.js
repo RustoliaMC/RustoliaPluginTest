@@ -189,7 +189,7 @@ class Controller {
     }
   }
 
-  async placeEnderChest ({ x, y, z, material }) {
+  async placeChest ({ x, y, z, material }, type) {
     if (this.bots.length !== 2) throw new Error('Join first')
     if (![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid chest support')
     const chest = new Vec3(x, y, z)
@@ -200,8 +200,8 @@ class Controller {
       bot.blockAt(support)?.name === material
     await this.waitUntil(
       () => ready(alice, chest.offset(0.5, -1, 3.5)) && ready(bob, chest.offset(3.5, -1, 0.5)) &&
-        alice.heldItem?.name === 'ender_chest',
-      15000, 'Ender chest item, stone support or player positions did not synchronize'
+        alice.heldItem?.name === type,
+      15000, 'Chest item, stone support or player positions did not synchronize'
     )
     // Exercise player placement independently of the Block.setType container tests.
     await alice.lookAt(support.offset(0.5, 1, 0.5), true)
@@ -211,20 +211,20 @@ class Controller {
       insideBlock: false, worldBorderHit: false, sequence: alice._nextSequence()
     })
     await this.waitUntil(
-      () => this.bots.every(bot => bot.blockAt(chest)?.name === 'ender_chest'),
-      6500, 'Player placement did not create an ender chest on both clients'
+      () => this.bots.every(bot => bot.blockAt(chest)?.name === type),
+      6500, 'Player placement did not create the requested chest on both clients'
     )
     alice.setQuickBarSlot(1)
     await this.waitUntil(() => !alice.heldItem && !bob.heldItem, 3500, 'Expected empty hands before opening')
     return {}
   }
 
-  async openEnderChest ({ player, x, y, z }) {
+  async openChest ({ player, x, y, z }, type) {
     const chest = new Vec3(x, y, z)
     const [alice, bob] = this.bots
     if (!['Alice', 'Bob'].includes(player) || this.bots.length !== 2 ||
-        this.bots.some(bot => bot.currentWindow || bot.blockAt(chest)?.name !== 'ender_chest')) {
-      throw new Error('Ender chest not ready')
+        this.chestAttempt || this.bots.some(bot => bot.currentWindow || bot.blockAt(chest)?.name !== type)) {
+      throw new Error('Chest not ready')
     }
     const use = async (bot, other, direction, cursorX, cursorZ) => {
       await bot.lookAt(chest.offset(cursorX, 0.5, cursorZ), true)
@@ -270,7 +270,7 @@ class Controller {
     return player === 'Alice' ? use(alice, bob, 3, 0.5, 0.9375) : use(bob, alice, 5, 0.9375, 0.5)
   }
 
-  async closeEnderChest ({ player }) {
+  async closeChest ({ player }) {
     const attempt = this.chestAttempt
     if (!attempt || attempt.player !== player || (attempt.bot.currentWindow ?? null) !== attempt.opened) {
       throw new Error('Chest window changed during inspection')
@@ -364,9 +364,12 @@ class Controller {
         case 'swap-hands': result = await this.swapHands(); break
         case 'swap-tagged': result = await this.swapHands(true); break
         case 'sneak': result = await this.sneak(message); break
-          case 'ender-place': result = await this.placeEnderChest(message); break
-          case 'ender-open': result = await this.openEnderChest(message); break
-          case 'ender-close': result = await this.closeEnderChest(message); break
+          case 'ender-place': result = await this.placeChest(message, 'ender_chest'); break
+          case 'ender-open': result = await this.openChest(message, 'ender_chest'); break
+          case 'chest-place': result = await this.placeChest(message, 'chest'); break
+          case 'chest-open': result = await this.openChest(message, 'chest'); break
+          case 'ender-close':
+          case 'chest-close': result = await this.closeChest(message); break
         case 'quit': result = this.quit(); break
         default: throw new Error('Unknown client action')
       }

@@ -32,6 +32,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
     private final PlaceProbe placements = new PlaceProbe(this);
     private final SneakProbe sneaks = new SneakProbe(this);
     private final EnderChestProbe ender = new EnderChestProbe(this);
+    private final ChestProbe chest = new ChestProbe(this);
 
     private record Trial(String run, String mode, World world, int x, int z) {
         Block target() {
@@ -39,7 +40,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         }
 
         Block support() {
-            return EnderChestProbe.supports(mode) ? target().getRelative(0, -1, 0) : target();
+            return EnderChestProbe.supports(mode) || ChestProbe.supports(mode) ? target().getRelative(0, -1, 0) : target();
         }
 
         boolean ownsChunk() {
@@ -75,6 +76,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         manager.registerEvents(placements, this);
         manager.registerEvents(sneaks, this);
         manager.registerEvents(ender, this);
+        manager.registerEvents(chest, this);
         for (var priority : EventPriority.values()) {
             manager.registerEvent(BlockBreakEvent.class, this, priority,
                 (listener, event) -> observe((BlockBreakEvent) event, priority.name()), this);
@@ -102,10 +104,14 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                     && (args[2].equals("cancel") || args[2].equals("allow") || args[2].equals("restore")
                         || args[2].equals("height") || HeldSlotProbe.supports(args[2]) || SwapProbe.supports(args[2])
                         || PlaceProbe.supports(args[2]) || SneakProbe.supports(args[2])
-                        || EnderChestProbe.supports(args[2]) || BlockWrites.supports(args[2]))) {
+                        || EnderChestProbe.supports(args[2]) || ChestProbe.supports(args[2])
+                        || BlockWrites.supports(args[2]))) {
                 prepare(run, args[2]);
             } else if (args.length == 3 && args[0].equals("view")) {
-                ender.view(run, args[2]);
+                Trial trial = active;
+                if (trial == null || !run.equals(trial.run)) error(run, "not-prepared");
+                else if (ChestProbe.supports(trial.mode)) chest.view(run, args[2]);
+                else ender.view(run, args[2]);
             } else if (args.length == 2 && args[0].equals("inspect")) {
                 Trial trial = active;
                 if (trial == null || !run.equals(trial.run)) error(run, "not-prepared");
@@ -113,6 +119,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 else if (SwapProbe.supports(trial.mode)) swaps.inspect(run);
                 else if (SneakProbe.supports(trial.mode)) sneaks.inspect(run);
                 else if (EnderChestProbe.supports(trial.mode)) ender.inspect(run);
+                else if (ChestProbe.supports(trial.mode)) chest.inspect(run);
                 else sample(trial, "inspected", 1);
             } else {
                 return false;
@@ -141,6 +148,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         placements.reset();
         sneaks.reset();
         ender.reset();
+        chest.reset();
         onPlayer(alice, () -> platform(run, mode, alice)).thenCompose(trial -> {
             var a = move(alice, new Location(trial.world, trial.x + 0.5, Y - 1, trial.z + 3.5));
             var b = move(bob, new Location(trial.world, trial.x + 3.5, Y - 1, trial.z + 0.5));
@@ -153,13 +161,14 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 return ender.prepare(alice, bob, run, mode).thenApply(ignored -> trial);
             }
             if (!HeldSlotProbe.supports(mode) && !SwapProbe.supports(mode) && !PlaceProbe.supports(mode)
-                    && !SneakProbe.supports(mode)) {
+                    && !SneakProbe.supports(mode) && !ChestProbe.supports(mode)) {
                 return CompletableFuture.completedFuture(trial);
             }
             return onPlayer(alice, () -> {
                 if (HeldSlotProbe.supports(mode)) slots.prepare(alice, run, mode);
                 else if (SwapProbe.supports(mode)) swaps.prepare(alice, run, mode);
                 else if (SneakProbe.supports(mode)) sneaks.prepare(alice, run, mode);
+                else if (ChestProbe.supports(mode)) chest.prepare(alice, bob, run, mode);
                 else placements.prepare(alice, run, mode);
                 return trial;
             });
@@ -229,7 +238,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         Trial trial = active;
         if (trial == null || HeldSlotProbe.supports(trial.mode) || SwapProbe.supports(trial.mode)
                 || PlaceProbe.supports(trial.mode) || SneakProbe.supports(trial.mode)
-                || EnderChestProbe.supports(trial.mode)) return;
+                || EnderChestProbe.supports(trial.mode) || ChestProbe.supports(trial.mode)) return;
         try {
             Block block = event.getBlock();
             if (!trial.matches(block)) return;
