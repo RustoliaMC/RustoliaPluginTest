@@ -13,6 +13,7 @@ FOCUSED = {
     "equipment_saddle": "Call EntityEquipment.setItem with SADDLE and three sticks.",
     "padpair": "Pass two entries to setExtraContents, five sticks and null.",
     "padfull": "Pass three entries to setExtraContents, five sticks and two nulls.",
+    "overlong": "Pass four entries to setExtraContents, five sticks and three nulls.",
     "emptyfull": "Pass an array of three null entries to setExtraContents.",
     "array_body": "Call setExtraContents with null, two diamonds and null.",
     "array_saddle": "Call setExtraContents with null, null and three sticks.",
@@ -38,7 +39,7 @@ ERRORS = ("array_bounds", "bounds", "invalid", "unsupported", "missing")
 def initial(mode):
     if mode not in STEPS:
         raise ValueError("Unexpected extra slot mode")
-    seeded = ("read", "single", "long", "reset", "padpair", "padfull", "emptyfull")
+    seeded = ("read", "single", "long", "reset", "padpair", "padfull", "emptyfull", "overlong")
     return dict(storage={}, off="diamond x4" if mode in seeded else "air")
 
 
@@ -55,6 +56,7 @@ def expected(mode):
         "body": ["null", "diamond x2", "null"],
         "saddle": ["null", "null", "stick x3"],
         "long": ["diamond x4", "null", "null"],
+        "overlong": ["diamond x4", "null", "null"],
     }.get(target, ["null"] * 3)
     equipment = ["air" if item == "null" else item for item in occupied]
     off = equipment[0]
@@ -63,7 +65,7 @@ def expected(mode):
     if mode not in FOCUSED:
         value.update(inventory=equipment, equipment=equipment.copy(), offhand=off)
     action = "read" if mode in READS else {
-        "lower": "array_bounds", "upper": "array_bounds", "long": "invalid"
+        "lower": "array_bounds", "upper": "array_bounds", "long": "invalid", "overlong": "invalid"
     }.get(mode, "accepted")
     return dict(before=before, result=dict(action=action, value=value), readback=deepcopy(value),
                 immediate=after, later=deepcopy(after), actor_hand="air", observer="air", actor_off=off, observer_off=off)

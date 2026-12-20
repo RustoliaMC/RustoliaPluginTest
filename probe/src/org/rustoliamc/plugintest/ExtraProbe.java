@@ -12,10 +12,11 @@ import org.bukkit.inventory.PlayerInventory;
 /** Keep slot indices and the inventory menu separate for body and saddle equipment. */
 final class ExtraProbe {
     private static final Set<String> SEEDED = Set.of("extra_read", "extra_single", "extra_long", "extra_reset",
-        "extra_padpair", "extra_padfull", "extra_emptyfull");
+        "extra_padpair", "extra_padfull", "extra_emptyfull", "extra_overlong");
     private static final Set<String> FOCUSED = Set.of("extra_index_off", "extra_player_off", "extra_player_body",
         "extra_player_saddle", "extra_equipment_off", "extra_equipment_body", "extra_equipment_saddle",
-        "extra_padpair", "extra_padfull", "extra_emptyfull", "extra_array_body", "extra_array_saddle");
+        "extra_padpair", "extra_padfull", "extra_emptyfull", "extra_array_body", "extra_array_saddle",
+        "extra_overlong");
     private static final Set<String> EMPTY = Set.of("extra_blank", "extra_full", "extra_body", "extra_saddle",
         "extra_lower", "extra_upper");
     private static final EquipmentSlot[] SLOTS = {EquipmentSlot.OFF_HAND, EquipmentSlot.BODY, EquipmentSlot.SADDLE};
@@ -107,6 +108,7 @@ final class ExtraProbe {
                  "extra_equipment_off", "extra_equipment_body", "extra_equipment_saddle" -> bySlot(actor, inv, mode);
             case "extra_padpair" -> replace(inv, ItemStack.of(Material.STICK, 5), null);
             case "extra_padfull" -> replace(inv, ItemStack.of(Material.STICK, 5), null, null);
+            case "extra_overlong" -> replace(inv, ItemStack.of(Material.STICK, 5), null, null, null);
             case "extra_emptyfull" -> replace(inv, new ItemStack[3]);
             case "extra_array_body" -> replace(inv, null, ItemStack.of(Material.DIAMOND, 2), null);
             case "extra_array_saddle" -> replace(inv, null, null, ItemStack.of(Material.STICK, 3));

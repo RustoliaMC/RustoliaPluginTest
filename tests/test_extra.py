@@ -27,9 +27,14 @@ class ExtraTest(unittest.TestCase):
     def test_indexed_confirmation_is_separate_from_slot_getters(self):
         for mode in extra.FOCUSED:
             ref = extra.expected(mode)
-            self.assertEqual(ref["result"]["action"], "accepted")
+            self.assertEqual(ref["result"]["action"], "invalid" if mode == "overlong" else "accepted")
             self.assertEqual(set(ref["readback"]), {"indexed", "extra"})
-            if mode.endswith("_off"):
+            if mode == "overlong":
+                self.assertEqual(ref["before"], extra.initial("padfull"))
+                self.assertEqual(ref["readback"]["extra"], ["diamond x4", "null", "null"])
+                self.assertEqual(ref["actor_off"], "diamond x4")
+                self.assertEqual(extra.expected("padfull")["actor_off"], "stick x5")
+            elif mode.endswith("_off"):
                 self.assertEqual(ref["observer_off"], "diamond x2")
             elif mode.startswith("pad") or mode == "emptyfull":
                 self.assertEqual(ref["before"]["off"], "diamond x4")
