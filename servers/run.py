@@ -25,7 +25,7 @@ SLOT_MODES = ("slot_allow", "slot_cancel")
 SWAP_MODES = ("swap_allow", "swap_cancel", "swap_replace", "swap_data")
 PLACE_MODES = ("place_allow", "place_cancel", "place_deny", "place_snapshot")
 SNEAK_MODES = ("sneak_allow", "sneak_cancel")
-MODES = ("allow", "cancel", "restore", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES, *SNEAK_MODES)
+MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *SWAP_MODES, *PLACE_MODES, *SNEAK_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -168,6 +168,7 @@ def observe(server, bots, mode, run):
     # Require an independently scheduled world read, even if MONITOR never fired.
     server.send(f"rpt inspect {run}")
     deadline = monotonic() + 30
+    before, after = [], None
     events = []
     while True:
         record = marker(server.receive(deadline))
@@ -180,6 +181,12 @@ def observe(server, bots, mode, run):
             if mode == "place_snapshot":
                 fields = SNAPSHOT_KEYS
             events.append({key: record[key] for key in fields})
+        elif mode == "height" and record["type"] == "height_before":
+            before.append(record["table"])
+        elif mode == "height" and record["type"] == "height_after":
+            if after is not None:
+                raise RuntimeError("duplicate post-break height reading")
+            after = record["table"]
         elif record["type"] == "inspected":
             world = record["material"]
             break
@@ -188,7 +195,10 @@ def observe(server, bots, mode, run):
     for i in range(1, len(events)):
         if events[i - 1]["priority"] == "HIGH_IGNORE" and events[i]["priority"] == "HIGH":
             events[i - 1], events[i] = events[i], events[i - 1]
-    return {"events": events, "world": world, "actor": view["actor"], "observer": view["observer"]}
+    result = {"events": events, "world": world, "actor": view["actor"], "observer": view["observer"]}
+    if mode == "height":
+        result.update(before=before, after=after)
+    return result
 
 
 def collect_failure_logs(directory, destination):

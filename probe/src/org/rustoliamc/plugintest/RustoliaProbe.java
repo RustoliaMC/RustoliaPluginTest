@@ -93,7 +93,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         try {
             if (args.length == 3 && args[0].equals("prepare")
                     && (args[2].equals("cancel") || args[2].equals("allow") || args[2].equals("restore")
-                        || HeldSlotProbe.supports(args[2]) || SwapProbe.supports(args[2])
+                        || args[2].equals("height") || HeldSlotProbe.supports(args[2]) || SwapProbe.supports(args[2])
                         || PlaceProbe.supports(args[2]) || SneakProbe.supports(args[2]))) {
                 prepare(run, args[2]);
             } else if (args.length == 2 && args[0].equals("inspect")) {
@@ -220,6 +220,10 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
             if (priority.equals("HIGHEST") && restore) event.setCancelled(false);
             String player = event.getPlayer().getName();
             if (!player.matches("[a-zA-Z0-9_]{1,16}")) player = "invalid";
+            if (trial.mode.equals("height") && priority.equals("LOWEST")) {
+                if (!trial.ownsChunk()) throw new IllegalStateException("Height query outside owning region");
+                emit("\"type\":\"height_before\",\"run\":\"%s\",\"table\":%s", trial.run, ColumnHeights.read(block));
+            }
             emit("\"type\":\"event\",\"run\":\"%s\",\"priority\":\"%s\",\"player\":\"%s\","
                 + "\"cancelled\":%b,\"owned\":%b,\"material\":\"%s\",\"x\":%d,\"y\":%d,\"z\":%d",
                 trial.run, priority, player, event.isCancelled(), trial.ownsChunk(), material(block),
@@ -235,6 +239,10 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
             if (trial != active) return;
             try {
                 if (!trial.ownsChunk()) throw new IllegalStateException("Read outside owning region");
+                if (trial.mode.equals("height") && type.equals("inspected")) {
+                    emit("\"type\":\"height_after\",\"run\":\"%s\",\"table\":%s",
+                        trial.run, ColumnHeights.read(trial.target()));
+                }
                 emit("\"type\":\"%s\",\"run\":\"%s\",\"material\":\"%s\"",
                     type, trial.run, material(PlaceProbe.supports(trial.mode)
                         ? trial.target().getRelative(0, 0, 1) : trial.target()));

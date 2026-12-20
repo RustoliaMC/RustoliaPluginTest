@@ -29,6 +29,11 @@ The server console accepts `rpt prepare <run-id> <mode>` and
 or hyphens for each trial. Run one trial at a time. Wait for the client
 observations and final inspection before preparing the next trial.
 
+In `height`, an uncancelled break changes the highest stone in the column
+from Y=201 to Y=199. The plugin compares the default and four live heightmaps
+at LOWEST and again on the owning region. It checks Y and block lookups by
+X/Z and by a fractional Location in that column, including argument mutation.
+
 In `sneak_allow` and `sneak_cancel`, Alice holds only the sneak key. The
 probe records PlayerInputEvent separately from PlayerToggleSneakEvent.
 The latter is cancelled at NORMAL in the second mode. Compare the key

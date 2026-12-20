@@ -1,0 +1,27 @@
+{
+  "id": "block-break.height",
+  "title": "Read live heightmaps by X/Z and Location before and after a player break",
+  "driver": "heights",
+  "mode": "height",
+  "members": [
+    "org.bukkit.HeightMap#MOTION_BLOCKING:Lorg/bukkit/HeightMap;",
+    "org.bukkit.HeightMap#MOTION_BLOCKING_NO_LEAVES:Lorg/bukkit/HeightMap;",
+    "org.bukkit.HeightMap#OCEAN_FLOOR:Lorg/bukkit/HeightMap;",
+    "org.bukkit.HeightMap#WORLD_SURFACE:Lorg/bukkit/HeightMap;",
+    "org.bukkit.Location#add(DDD)Lorg/bukkit/Location;",
+    "org.bukkit.Location#clone()Lorg/bukkit/Location;",
+    "org.bukkit.RegionAccessor#getHighestBlockYAt(II)I",
+    "org.bukkit.RegionAccessor#getHighestBlockYAt(IILorg/bukkit/HeightMap;)I",
+    "org.bukkit.RegionAccessor#getHighestBlockYAt(Lorg/bukkit/Location;)I",
+    "org.bukkit.RegionAccessor#getHighestBlockYAt(Lorg/bukkit/Location;Lorg/bukkit/HeightMap;)I",
+    "org.bukkit.World#getHighestBlockAt(II)Lorg/bukkit/block/Block;",
+    "org.bukkit.World#getHighestBlockAt(IILorg/bukkit/HeightMap;)Lorg/bukkit/block/Block;",
+    "org.bukkit.World#getHighestBlockAt(Lorg/bukkit/Location;)Lorg/bukkit/block/Block;",
+    "org.bukkit.World#getHighestBlockAt(Lorg/bukkit/Location;Lorg/bukkit/HeightMap;)Lorg/bukkit/block/Block;",
+    "org.bukkit.block.Block#getLocation()Lorg/bukkit/Location;",
+    "org.bukkit.Location#equals(Ljava/lang/Object;)Z",
+    "org.bukkit.block.Block#getX()I",
+    "org.bukkit.block.Block#getY()I",
+    "org.bukkit.block.Block#getZ()I"
+  ]
+}

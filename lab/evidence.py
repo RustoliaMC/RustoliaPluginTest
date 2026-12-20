@@ -4,11 +4,12 @@ import re
 import subprocess
 import uuid
 
-from . import block_break, block_place, held_slot, item_data, place_snapshot, sneak, swap_hands
+from . import block_break, block_place, heights, held_slot, item_data, place_snapshot, sneak, swap_hands
 from .storage import BASE, ROOT, now, save, sha, state_path
 
 DRIVERS = {"block_break": block_break, "block_place": block_place, "held_slot": held_slot,
-           "item_data": item_data, "place_snapshot": place_snapshot, "sneak": sneak, "swap_hands": swap_hands}
+           "item_data": item_data, "place_snapshot": place_snapshot, "sneak": sneak, "swap_hands": swap_hands,
+           "heights": heights}
 MIN_TRIALS = {"match": 2, "difference": 3}
 REPORT = ROOT / "results/verified.json"
 
@@ -105,7 +106,7 @@ def verify(db, run_id, issue=None, pr=None):
     if not run or run["outcome"] not in MIN_TRIALS:
         raise ValueError("Select a completed, conclusive run")
     spec = case_for(db, run["case_id"])
-    if run["case_id"].endswith((".cancel", ".restore", ".replace", ".deny", ".data")):
+    if run["case_id"].endswith((".cancel", ".restore", ".replace", ".deny", ".data", ".height")):
         control = run["case_id"].rsplit(".", 1)[0] + ".allow"
         allowed = db.execute("""SELECT outcome FROM runs WHERE case_id=?
                               AND rustolia=? AND canvas=? AND harness=? AND probe=?
