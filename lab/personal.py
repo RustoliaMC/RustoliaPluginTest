@@ -10,10 +10,15 @@ STEPS = {
     "types": "Call getSlotType on 0 through 45 and OUTSIDE.",
     "occupied": "Call getItem on raw slots 37, 38, 41, 44 and 45.",
     "empty": "Read every empty slot from 0 through 45. Check null and AIR separately.",
+    "titles": "Read getTitle and getOriginalTitle on the unchanged personal view.",
+    "component": "Compare the entire Adventure component from title() with literal and translatable titles.",
+    "defaults": "On InventoryType.CRAFTING read the two default titles, default size, menu type and isCreatable.",
 }
 MODES = tuple(STEPS)
 ERRORS = ("null", "unsupported", "missing", "invalid", "bounds")
 TYPES = ("RESULT", "ARMOR", "CONTAINER", "CRAFTING", "FUEL", "OUTSIDE", "QUICKBAR", "other")
+LABELS = ("Crafting", "Inventory", "container.crafting", "container.inventory", "empty", "other")
+COMPONENTS = ("text_crafting", "text_inventory", "key_crafting", "key_inventory", "empty", "other")
 OCCUPIED = {"37": "diamond x3", "38": "stick x2", "41": "diamond x2", "44": "diamond x3", "45": "diamond x4"}
 
 
@@ -42,6 +47,12 @@ def _expected_view(mode):
         return dict(top=5, bottom=43, count=48)
     if mode == "menu":
         return dict(menu="null")
+    if mode == "titles":
+        return dict(current="Crafting", original="Crafting")
+    if mode == "component":
+        return dict(component="key_crafting")
+    if mode == "defaults":
+        return dict(size=5, creatable=False, menu="null", legacy="Crafting", component="text_crafting")
     if mode == "inventory":
         return {**{str(i): "top" if i < 5 else "bottom" for i in range(46)}, "outside": "null"}
     if mode == "convert":
@@ -69,6 +80,14 @@ def _valid(mode, key, value):
         return type(value) is int and -999 <= value <= 256
     if mode in ("identity", "menu"):
         return value == "present" if key in ("menu", "top") else value in ("same", "other")
+    if mode in ("titles", "component", "defaults"):
+        if key == "size":
+            return type(value) is int and 0 <= value <= 256
+        if key == "creatable":
+            return type(value) is bool
+        if key == "menu":
+            return value == "present"
+        return value in (COMPONENTS if key == "component" else LABELS)
     if mode == "inventory":
         return value in ("top", "bottom", "other")
     if mode == "types":

@@ -32,8 +32,19 @@ class PersonalViewTest(unittest.TestCase):
         self.assertEqual(types["outside"], "OUTSIDE")
         self.assertEqual(personal.expected("inventory")["result"]["outside"], "null")
 
+    def test_personal_titles_and_defaults(self):
+        self.assertEqual(personal.expected("defaults")["result"],
+                         dict(size=5, creatable=False, menu="null", legacy="Crafting", component="text_crafting"))
+        titles = personal.expected("titles")["readback"]
+        self.assertEqual(titles["current"], titles["original"])
+        self.assertNotEqual(personal.expected("component")["result"]["component"], "other")
+
     def test_bad_reference_candidate_difference_and_malformed_data(self):
         for mode, key, value, invalid in [
+            ("titles", "current", "other", "private message"), ("titles", "original", "null", 4),
+            ("component", "component", "missing", "Crafting"), ("defaults", "size", 0, False),
+            ("defaults", "menu", "present", "private"), ("defaults", "creatable", True, 0),
+            ("defaults", "component", "key_crafting", "debug"), ("defaults", "legacy", "empty", "other text"),
             ("inventory", "outside", "bottom", "trace"), ("types", "5", "CONTAINER", "private"),
             ("sizes", "count", 46, True), ("convert", "45", 45, "40"), ("menu", "menu", "present", 0),
             ("identity", "player", "other", 1), ("occupied", "37", "unsupported", ["log"]),

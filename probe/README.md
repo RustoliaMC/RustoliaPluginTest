@@ -143,6 +143,9 @@ menu presence, raw slot mapping, conversions, slot types and items in
 two player tasks. Read visible raw slots 0–45. Check OUTSIDE separately
 for inventory and slot type. Keep the visible slots distinct from
 countSlots(), which sums the top and bottom inventory sizes on Canvas.
+Check the personal view's legacy and Adventure titles separately from
+the defaults on InventoryType.CRAFTING. Compare entire components to a
+fixed set of titles. Keep arbitrary title content out of the observations.
 
 The `chance.*` cases read player equipment drop chances before and
 after each group of calls and in a later player task. The named order is

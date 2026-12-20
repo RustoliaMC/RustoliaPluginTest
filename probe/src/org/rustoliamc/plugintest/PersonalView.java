@@ -12,7 +12,8 @@ import org.bukkit.inventory.PlayerInventory;
 /** The survival player's own crafting menu. View indices differ from player storage indices. */
 final class PersonalView {
     private static final Set<String> MODES = Set.of("personal_identity", "personal_sizes", "personal_menu",
-        "personal_inventory", "personal_convert", "personal_types", "personal_occupied", "personal_empty");
+        "personal_inventory", "personal_convert", "personal_types", "personal_occupied", "personal_empty",
+        "personal_titles", "personal_component", "personal_defaults");
     private static final Set<Integer> OCCUPIED = Set.of(37, 38, 41, 44, 45);
 
     static boolean supports(String mode) {
@@ -84,6 +85,31 @@ final class PersonalView {
         return result.toString();
     }
 
+    private static String label(String value) {
+        if (value == null) return quoted("null");
+        return quoted(switch (value) {
+            case "Crafting", "Inventory", "container.crafting", "container.inventory" -> value;
+            case "" -> "empty";
+            default -> "other";
+        });
+    }
+
+    @SuppressWarnings("deprecation")
+    private static String titles(InventoryView view) {
+        return "{\"current\":" + attempt(() -> label(view.getTitle()))
+            + ",\"original\":" + attempt(() -> label(view.getOriginalTitle())) + "}";
+    }
+
+    @SuppressWarnings("deprecation")
+    private static String defaults() {
+        var type = InventoryType.CRAFTING;
+        return "{\"size\":" + attempt(() -> Integer.toString(type.getDefaultSize()))
+            + ",\"creatable\":" + attempt(() -> Boolean.toString(type.isCreatable()))
+            + ",\"menu\":" + attempt(() -> quoted(type.getMenuType() == null ? "null" : "present"))
+            + ",\"legacy\":" + attempt(() -> label(type.getDefaultTitle()))
+            + ",\"component\":" + attempt(() -> quoted(ViewTitle.describe(type.defaultTitle()))) + "}";
+    }
+
     static String read(HumanEntity actor, PlayerInventory inventory, String mode) {
         return attempt(() -> {
             var view = actor.getOpenInventory();
@@ -98,6 +124,10 @@ final class PersonalView {
                     + ",\"count\":" + attempt(() -> Integer.toString(view.countSlots())) + "}";
                 case "personal_menu" -> "{\"menu\":" + attempt(() ->
                     quoted(view.getMenuType() == null ? "null" : "present")) + "}";
+                case "personal_titles" -> titles(view);
+                case "personal_component" -> "{\"component\":" + attempt(() ->
+                    quoted(ViewTitle.describe(view.title()))) + "}";
+                case "personal_defaults" -> defaults();
                 default -> slots(view, mode);
             };
         });

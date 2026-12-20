@@ -43,7 +43,8 @@ SPEED_MODES = tuple(mode.replace("potion_", "potion_speed_") for mode in POTION_
 INDEX_WRITE_MODES = ("writes_single", "writes_forward", "writes_reverse", "writes_repeat", "writes_split",
                      "writes_light", "writes_paced", "writes_empty")
 PERSONAL_MODES = ("personal_identity", "personal_sizes", "personal_menu", "personal_inventory",
-                  "personal_convert", "personal_types", "personal_occupied", "personal_empty")
+                  "personal_convert", "personal_types", "personal_occupied", "personal_empty",
+                  "personal_titles", "personal_component", "personal_defaults")
 CHANCE_MODES = ("chance_named", "chance_slots", "chance_legacy",
                 "chance_setnamed", "chance_setslots", "chance_setlegacy")
 HAND_MODES = ("hands_watch", "hands_inventory", "hands_equipment", "hands_slots", "hands_quiet",
