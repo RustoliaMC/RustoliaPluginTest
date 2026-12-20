@@ -428,7 +428,7 @@ class Controller {
 
   async storage ({ x, y, z, material, before }) {
     if (this.bots.length !== 2 || ![x, y, z].every(Number.isSafeInteger) || material !== 'stone' ||
-        !before || !before.storage || before.off !== 'diamond x4') throw new Error('Invalid storage fixture')
+        !before || !before.storage || !['diamond x4', 'air'].includes(before.off)) throw new Error('Invalid storage fixture')
     const [actor, observer] = this.bots
     const target = new Vec3(x, y, z)
     const remote = () => observer.entities[actor.entity.id]

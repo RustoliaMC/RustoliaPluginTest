@@ -215,6 +215,26 @@ test('permission messages check both recipients and retain no unrelated text', a
   assert.equal((await controller.request(request('permission', { ...target, step: 0 }))).ok, false)
 })
 
+test('indexed writes begin with empty storage and compare remote hands', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  for (const bot of [actor, observer]) bot.entity.onGround = true
+  actor.entity.id = 7
+  actor.quickBarSlot = 0
+  actor.QUICK_BAR_START = 36
+  actor.inventory = { slots: {} }
+  observer.entities = { 7: { equipment: [null, null] } }
+  actor.setQuickBarSlot = slot => {
+    actor.quickBarSlot = slot
+    actor.inventory.slots[17] = { name: 'stick', count: 64 }
+  }
+  const before = { storage: {}, off: 'air' }
+  const reply = await controller.request(request('storage', { ...target, before }))
+  assert.deepEqual(reply.result, {
+    actor: { storage: { 17: 'stick x64' }, off: 'air' },
+    actor_hand: 'air', observer: 'air', observer_off: 'air'
+  })
+})
+
 test('storage maps the hotbar and checks the observer equipment independently', async () => {
   const { controller, bots: [actor, observer] } = await fixture(false, false)
   for (const bot of [actor, observer]) bot.entity.onGround = true

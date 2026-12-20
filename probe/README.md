@@ -108,6 +108,15 @@ queries, the backing attachment, effective entries, callbacks and a
 direct yes or no message to Alice. Bob must receive neither the node
 nor the message. Repeat each Java read once both clients have settled.
 
+The `writes_*` cases start with an empty inventory and offhand. Write
+slot 17 once, write the selected slot repeatedly, or fill 36 slots in
+ascending or descending order. Compare a single task with four tasks
+of nine writes each. Stop on the first rejected call. All agreement
+fields compare against the exact sequence of successful writes. Public
+progress distinguishes all, none and partial completion, with exact
+counts and slot contents retained privately. Invalid denotes an
+IllegalArgumentException from setItem.
+
 The `storage_*` cases compare all 36 general storage slots and the
 offhand before and after an inventory operation. Use a second player to
 observe both equipped stacks independently. Partial and full inventories

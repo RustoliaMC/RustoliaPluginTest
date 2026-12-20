@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -17,6 +18,8 @@ import org.bukkit.inventory.PlayerInventory;
 
 /** Inspect every storage slot and the offhand before and after a single inventory operation. */
 final class StorageProbe implements Listener {
+    private static final Set<String> WRITES = Set.of("writes_single", "writes_forward", "writes_reverse",
+        "writes_repeat", "writes_split");
     private static final Set<String> MODES = Set.of("storage_merge", "storage_full", "storage_remove",
         "storage_any", "storage_exact", "storage_material", "storage_slot", "storage_clear", "storage_lookup",
         "storage_assign", "storage_limit", "storage_invalid", "storage_contents");
@@ -29,7 +32,7 @@ final class StorageProbe implements Listener {
     }
 
     static boolean supports(String mode) {
-        return MODES.contains(mode);
+        return MODES.contains(mode) || WRITES.contains(mode);
     }
 
     void reset() {
@@ -49,6 +52,10 @@ final class StorageProbe implements Listener {
         if (inv.getHeldItemSlot() != 0) throw new IllegalStateException("Expected starting slot zero");
         for (int i = 0; i < 36; ++i) {
             if (inv.getItem(i) != null) throw new IllegalStateException("Expected empty storage");
+        }
+        if (WRITES.contains(mode)) {
+            active = new Session(actor, run, mode, new AtomicBoolean());
+            return;
         }
         if (mode.equals("storage_full")) {
             for (int i = 0; i < 36; ++i) inv.setItem(i, i == 1 ? diamond(61) : stick(64));
@@ -144,6 +151,46 @@ final class StorageProbe implements Listener {
         }
     }
 
+    // Stop at the first rejection. Keep exact progress and slot contents in private per-run logs.
+    private CompletableFuture<Boolean> write(Session s, int start, String original) {
+        int count = s.mode.equals("writes_single") ? 1 : 36;
+        int end = s.mode.equals("writes_split") ? start + 9 : count;
+        return plugin.onPlayer(s.actor, () -> {
+            var inv = s.actor.getInventory();
+            if (!Bukkit.isOwnedByCurrentRegion(s.actor) || inv.getHeldItemSlot() != 1) {
+                throw new IllegalStateException("Lost player region or selection");
+            }
+            String before = start == 0 ? state(inv) : original;
+            int i = start;
+            String result = "complete";
+            for (; i < end; ++i) {
+                int slot = switch (s.mode) {
+                    case "writes_single" -> 17;
+                    case "writes_reverse" -> 35 - i;
+                    case "writes_repeat" -> 1;
+                    default -> i;
+                };
+                var stack = s.mode.equals("writes_repeat") ? stick(i + 1) : slot == 1 ? diamond(61) : stick(64);
+                try {
+                    inv.setItem(slot, stack);
+                } catch (IllegalArgumentException rejected) {
+                    result = "invalid";
+                    break;
+                } catch (UnsupportedOperationException unsupported) {
+                    result = "unsupported";
+                    break;
+                } catch (IndexOutOfBoundsException bounds) {
+                    result = "bounds";
+                    break;
+                }
+            }
+            if (i == end && end < count) return before;
+            plugin.emit("\"type\":\"storage_action\",\"run\":\"%s\",\"before\":%s,\"result\":"
+                + "{\"completed\":%d,\"status\":\"%s\"},\"after\":%s", s.run, before, i, result, state(inv));
+            return (String) null;
+        }).thenCompose(next -> next == null ? CompletableFuture.completedFuture(true) : write(s, end, next));
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void select(PlayerItemHeldEvent event) {
         var s = active;
@@ -151,6 +198,15 @@ final class StorageProbe implements Listener {
         if (event.isCancelled() || event.getPreviousSlot() != 0 || event.getNewSlot() != 1
                 || !s.selected.compareAndSet(false, true)) {
             plugin.failed(s.run, new IllegalStateException("Unexpected inventory input"));
+            return;
+        }
+        if (WRITES.contains(s.mode)) {
+            plugin.onPlayer(s.actor, () -> Bukkit.isOwnedByCurrentRegion(s.actor)).thenCompose(owned -> {
+                if (!owned) throw new IllegalStateException("Task outside player region");
+                return write(s, 0, null);
+            }).whenComplete((ignored, failure) -> {
+                if (failure != null) plugin.failed(s.run, failure);
+            });
             return;
         }
         plugin.onPlayer(s.actor, () -> Bukkit.isOwnedByCurrentRegion(s.actor)).thenCompose(owned ->
