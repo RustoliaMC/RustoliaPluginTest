@@ -76,6 +76,11 @@ Bob checks her sprint metadata independently of Alice's
 control state. For stop cases, compare both clients and a scheduled
 Java read after the press and again after the release.
 
+The `mend_*` cases use a single diamond pickaxe with Mending I and eight
+points of damage. Compare the ordinary six-point grant with mending enabled,
+direct repair, and a cancelled repair. Record the event, immediate and later
+Java state, experience updates and tool damage on both clients.
+
 The `xp_*` cases compare grants, levels, progress, lifetime totals, point
 conversion and client-only displays. Each fresh player starts at zero.
 Alice selects the next hotbar slot. Her entity task invokes one method,

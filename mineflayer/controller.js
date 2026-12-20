@@ -379,7 +379,7 @@ class Controller {
     return view
   }
 
-  async experience ({ x, y, z, material }) {
+  async experience ({ x, y, z, material }, mending = false) {
     if (this.bots.length !== 2 || ![x, y, z].every(Number.isSafeInteger) ||
         material !== 'stone') throw new Error('Invalid experience fixture')
     const [actor, observer] = this.bots
@@ -393,7 +393,19 @@ class Controller {
       return { level, progress: Math.round(progress * 1000), points }
     }
     const empty = value => !value || (value.level === 0 && value.progress === 0 && value.points === 0)
+    const damage = item => {
+      if (item?.name !== 'diamond_pickaxe' || item.count !== 1) return -1
+      if (!Number.isSafeInteger(item.durabilityUsed)) throw new Error('Missing tool durability')
+      return item.durabilityUsed
+    }
+    const equipment = () => {
+      if (!mending) return {}
+      const remote = observer.entities[actor.entity.id]
+      if (!remote) throw new Error('Observer lost the actor')
+      return { tool: damage(actor.heldItem), observed_tool: damage(remote.equipment[0]) }
+    }
     await this.waitUntil(() => actor.quickBarSlot === 0 &&
+      (!mending || (damage(actor.inventory.slots[actor.QUICK_BAR_START + 1]) === 8 && observer.entities[actor.entity.id])) &&
       actor.entity.position.distanceTo(target.offset(0.5, -1, 3.5)) < 0.08 &&
       observer.entity.position.distanceTo(target.offset(3.5, -1, 0.5)) < 0.08 &&
       this.bots.every(bot => bot.game.gameMode === 'creative' && bot.blockAt(target)?.name === 'stone'),
@@ -412,12 +424,14 @@ class Controller {
       await this.sleep(1200)
       this.check()
       const view = read(actor)
+      const tools = equipment()
       await this.sleep(500)
       this.check()
-      if (actor.quickBarSlot !== 1 || JSON.stringify(view) !== JSON.stringify(read(actor))) {
+      if (actor.quickBarSlot !== 1 || JSON.stringify(view) !== JSON.stringify(read(actor)) ||
+          JSON.stringify(tools) !== JSON.stringify(equipment())) {
         throw new Error('Experience display or selected slot did not settle')
       }
-      return { actor: updated ? view : null, observer_clear: !leaked && empty(read(observer)) }
+      return { actor: updated ? view : null, observer_clear: !leaked && empty(read(observer)), ...tools }
     } finally {
       actor.off('experience', update)
       observer.off('experience', watch)
@@ -744,6 +758,7 @@ class Controller {
           case 'inventory-deposit': result = await this.deposit(); break
           case 'teleport': result = await this.teleport(message); break
           case 'experience': result = await this.experience(message); break
+          case 'mending': result = await this.experience(message, true); break
         case 'break': result = await this.breakBlock(message); break
         case 'break-write': result = await this.breakBlock(message, [-1, 1, 2, 4]); break
         case 'break-write-control': result = await this.breakBlock(message, [-1, 1, 2, 4, 3]); break

@@ -32,6 +32,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
     private final PlaceProbe placements = new PlaceProbe(this);
     private final InteractProbe interactions = new InteractProbe(this);
     private final SneakProbe sneaks = new SneakProbe(this);
+    private final MendingProbe mends = new MendingProbe(this);
     private final SprintProbe sprints = new SprintProbe(this);
     private final EnderChestProbe ender = new EnderChestProbe(this);
     private final ChestProbe chest = new ChestProbe(this);
@@ -86,6 +87,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         manager.registerEvents(placements, this);
         manager.registerEvents(interactions, this);
         manager.registerEvents(sneaks, this);
+        manager.registerEvents(mends, this);
         manager.registerEvents(sprints, this);
         manager.registerEvents(ender, this);
         manager.registerEvents(chest, this);
@@ -124,6 +126,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                     && (args[2].equals("cancel") || args[2].equals("allow") || args[2].equals("restore")
                         || args[2].equals("height") || HeldSlotProbe.supports(args[2]) || SwapProbe.supports(args[2])
                         || PlaceProbe.supports(args[2]) || SneakProbe.supports(args[2])
+                        || MendingProbe.supports(args[2])
                         || SprintProbe.supports(args[2])
                         || InteractProbe.supports(args[2])
                         || EnderChestProbe.supports(args[2]) || ChestProbe.supports(args[2])
@@ -143,6 +146,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 else if (HeldSlotProbe.supports(trial.mode)) slots.inspect(run);
                 else if (SwapProbe.supports(trial.mode)) swaps.inspect(run);
                 else if (SneakProbe.supports(trial.mode)) sneaks.inspect(run);
+                else if (MendingProbe.supports(trial.mode)) mends.inspect(run);
                 else if (SprintProbe.supports(trial.mode)) sprints.inspect(run);
                 else if (EnderChestProbe.supports(trial.mode)) ender.inspect(run);
                 else if (ChestProbe.supports(trial.mode)) chest.inspect(run);
@@ -180,6 +184,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         placements.reset();
         interactions.reset();
         sneaks.reset();
+        mends.reset();
         sprints.reset();
         ender.reset();
         chest.reset();
@@ -204,6 +209,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
             if (!HeldSlotProbe.supports(mode) && !SwapProbe.supports(mode) && !PlaceProbe.supports(mode)
                     && !InteractProbe.supports(mode)
                     && !SneakProbe.supports(mode) && !ChestProbe.supports(mode) && !DisconnectProbe.supports(mode)
+                    && !MendingProbe.supports(mode)
                     && !SprintProbe.supports(mode)
                     && !DropProbe.supports(mode) && !GameModeProbe.supports(mode) && !CommandProbe.supports(mode)
                     && !ClickProbe.supports(mode) && !TeleportProbe.supports(mode)
@@ -214,6 +220,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
                 if (HeldSlotProbe.supports(mode)) slots.prepare(alice, run, mode);
                 else if (SwapProbe.supports(mode)) swaps.prepare(alice, run, mode);
                 else if (SneakProbe.supports(mode)) sneaks.prepare(alice, run, mode);
+                else if (MendingProbe.supports(mode)) mends.prepare(alice, run, mode);
                 else if (SprintProbe.supports(mode)) sprints.prepare(alice, run, mode);
                 else if (ChestProbe.supports(mode)) chest.prepare(alice, bob, run, mode);
                 else if (DisconnectProbe.supports(mode)) disconnect.prepare(alice, bob, run, mode);
@@ -293,6 +300,7 @@ public final class RustoliaProbe extends JavaPlugin implements Listener {
         Trial trial = active;
         if (trial == null || HeldSlotProbe.supports(trial.mode) || SwapProbe.supports(trial.mode)
                 || PlaceProbe.supports(trial.mode) || SneakProbe.supports(trial.mode)
+                || MendingProbe.supports(trial.mode)
                 || SprintProbe.supports(trial.mode)
                 || InteractProbe.supports(trial.mode)
                 || EnderChestProbe.supports(trial.mode) || ChestProbe.supports(trial.mode)

@@ -88,6 +88,28 @@ test('skip the sprint action when clients lose the settled baseline', async () =
   assert.equal(selected, false)
 })
 
+test('compare damage on the same tool after a grant from two clients', async () => {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  const tool = { name: 'diamond_pickaxe', count: 1, durabilityUsed: 8 }
+  for (const bot of [actor, observer]) bot.experience = { level: 0, progress: 0, points: 0 }
+  actor.entity.id = 7
+  actor.quickBarSlot = 0
+  actor.QUICK_BAR_START = 36
+  actor.inventory = { slots: { 37: tool } }
+  observer.entities = { 7: { equipment: [null] } }
+  actor.setQuickBarSlot = slot => {
+    actor.quickBarSlot = slot
+    actor.heldItem = { ...tool, durabilityUsed: 0 }
+    observer.entities[7].equipment[0] = tool
+    actor.experience = { level: 0, progress: 2 / 7, points: 2 }
+    actor.emit('experience')
+  }
+  const result = await controller.request(request('mending', target))
+  assert.deepEqual(result.result, {
+    actor: { level: 0, progress: 286, points: 2 }, observer_clear: true, tool: 0, observed_tool: 8
+  })
+})
+
 for (const update of [true, false]) {
   test('experience records packet delivery and other player isolation ' + update, async () => {
     const { controller, bots: [actor, observer] } = await fixture(false, false)
