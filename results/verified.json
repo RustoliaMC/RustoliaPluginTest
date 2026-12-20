@@ -3121,6 +3121,219 @@
       "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
       "trials": 2,
       "verified_at": "2026-12-20T10:33:14.996922+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "block-write.quiet",
+      "driver": "block_write",
+      "harness": "e1f915ca6d650fbb4a178de86bc2b225cf25e4bb43f9838b58005382b2795c55",
+      "issue": null,
+      "members": [
+        "org.bukkit.Material#BARREL:Lorg/bukkit/Material;",
+        "org.bukkit.Material#CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.Material#ENDER_CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.Material#STONE:Lorg/bukkit/Material;",
+        "org.bukkit.block.Block#getRelative(III)Lorg/bukkit/block/Block;",
+        "org.bukkit.block.Block#getType()Lorg/bukkit/Material;",
+        "org.bukkit.block.Block#setType(Lorg/bukkit/Material;Z)V"
+      ],
+      "mode": "quiet",
+      "observations": {
+        "canvas": {
+          "actor": "air",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "air",
+          "samples": {
+            "alice": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel"
+            ],
+            "bob": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel"
+            ],
+            "later": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel"
+            ],
+            "writes": [
+              {
+                "immediate": "stone",
+                "unsupported": false
+              },
+              {
+                "immediate": "ender_chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "barrel",
+                "unsupported": false
+              }
+            ]
+          },
+          "world": "air"
+        },
+        "rustolia": {
+          "actor": "air",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "air",
+          "samples": {
+            "alice": [
+              "stone",
+              "air",
+              "chest",
+              "barrel"
+            ],
+            "bob": [
+              "stone",
+              "air",
+              "chest",
+              "barrel"
+            ],
+            "later": [
+              "stone",
+              "air",
+              "chest",
+              "barrel"
+            ],
+            "writes": [
+              {
+                "immediate": "stone",
+                "unsupported": false
+              },
+              {
+                "immediate": "air",
+                "unsupported": true
+              },
+              {
+                "immediate": "chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "barrel",
+                "unsupported": false
+              }
+            ]
+          },
+          "world": "air"
+        }
+      },
+      "outcome": "difference",
+      "pr": null,
+      "probe": "75b68ae0cbd08c95fbd7f9e9f8336fed0658bded866628dc49422db673539db0",
+      "rustolia": "d0cf4115aaa6906d427ddbb448e187628a56d2e1",
+      "trials": 3,
+      "verified_at": "2026-12-20T10:40:17.059185+00:00"
     }
   ],
   "schema": 1

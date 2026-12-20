@@ -1,6 +1,6 @@
 # Verified Java behaviors
 
-**15 matched Canvas** and **1 differed** in the latest verified observation of each scenario. Each row identifies the revision tested. These counts describe behavioral checks, not complete API parity.
+**15 matched Canvas** and **2 differed** in the latest verified observation of each scenario. Each row identifies the revision tested. These counts describe behavioral checks, not complete API parity.
 
 | Scenario | Outcome | Rustolia | Test code | Date (UTC) | Tracking |
 | --- | --- | --- | --- | --- | --- |
@@ -12,6 +12,7 @@
 | block-place.cancel | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [4cde0f2d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/4cde0f2dcf0908b170b0c15749bbeb8b7df112a2e9efed8c9d0b44be590ed8fb) | 2026-12-20 | — |
 | block-place.deny | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [4cde0f2d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/4cde0f2dcf0908b170b0c15749bbeb8b7df112a2e9efed8c9d0b44be590ed8fb) | 2026-12-20 | — |
 | block-place.snapshot | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [4cde0f2d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/4cde0f2dcf0908b170b0c15749bbeb8b7df112a2e9efed8c9d0b44be590ed8fb) | 2026-12-20 | [#2](https://github.com/RustoliaMC/Rustolia/issues/2) [PR 3](https://github.com/RustoliaMC/Rustolia/pull/3) |
+| block-write.quiet | difference | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [e1f915ca](https://github.com/RustoliaMC/RustoliaPluginTest/tree/e1f915ca6d650fbb4a178de86bc2b225cf25e4bb43f9838b58005382b2795c55) | 2026-12-20 | — |
 | held-slot.allow | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d781429d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910) | 2026-12-20 | — |
 | held-slot.cancel | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [d781429d](https://github.com/RustoliaMC/RustoliaPluginTest/tree/d781429d5a7165f6d2815c887a850a4c33116ff3b6209a3b355d976a1aa98910) | 2026-12-20 | — |
 | sneak.allow | match | [d0cf4115](https://github.com/RustoliaMC/Rustolia/commit/d0cf4115aaa6906d427ddbb448e187628a56d2e1) | [4a994701](https://github.com/RustoliaMC/RustoliaPluginTest/tree/4a9947010967b6616a010d461f04f61abe49bc9244c581bfe4f73f700af90f23) | 2026-12-20 | — |
