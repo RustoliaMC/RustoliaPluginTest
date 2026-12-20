@@ -1,5 +1,379 @@
 {
   "api_sha256": "3e4c78256fd9f0daf08546631feb547f8c579b1fc9d76dde8e5dc717968b221a",
-  "results": [],
+  "results": [
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "block-break.allow",
+      "driver": "block_break",
+      "harness": "bacbb7343e2016bce4b681790200c2fac85d5408e4e6c933ee6631cd39daa3e0",
+      "issue": null,
+      "members": [
+        "org.bukkit.event.block.BlockBreakEvent",
+        "org.bukkit.event.block.BlockBreakEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.block.BlockBreakEvent#isCancelled()Z"
+      ],
+      "mode": "allow",
+      "observations": {
+        "canvas": {
+          "actor": "air",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "air",
+          "world": "air"
+        },
+        "rustolia": {
+          "actor": "air",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "air",
+          "world": "air"
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "08ec7b6ec5a8849f8c290dcd420132ea7ae34c1f920cb46d150f03fa387d84cb",
+      "rustolia": "3d59fbcc630cdfea717c33743044f00d142c666e",
+      "trials": 2,
+      "verified_at": "2026-12-20T09:24:14.095285+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "block-break.cancel",
+      "driver": "block_break",
+      "harness": "bacbb7343e2016bce4b681790200c2fac85d5408e4e6c933ee6631cd39daa3e0",
+      "issue": null,
+      "members": [
+        "org.bukkit.event.block.BlockBreakEvent",
+        "org.bukkit.event.block.BlockBreakEvent#isCancelled()Z",
+        "org.bukkit.event.block.BlockBreakEvent#setCancelled(Z)V"
+      ],
+      "mode": "cancel",
+      "observations": {
+        "canvas": {
+          "actor": "stone",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": true,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": true,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": true,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": true,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "stone",
+          "world": "stone"
+        },
+        "rustolia": {
+          "actor": "stone",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": true,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": true,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": true,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": true,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "stone",
+          "world": "stone"
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "08ec7b6ec5a8849f8c290dcd420132ea7ae34c1f920cb46d150f03fa387d84cb",
+      "rustolia": "3d59fbcc630cdfea717c33743044f00d142c666e",
+      "trials": 2,
+      "verified_at": "2026-12-20T09:25:43.913507+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "block-break.restore",
+      "driver": "block_break",
+      "harness": "bacbb7343e2016bce4b681790200c2fac85d5408e4e6c933ee6631cd39daa3e0",
+      "issue": null,
+      "members": [
+        "org.bukkit.event.block.BlockBreakEvent",
+        "org.bukkit.event.block.BlockBreakEvent#isCancelled()Z",
+        "org.bukkit.event.block.BlockBreakEvent#setCancelled(Z)V",
+        "org.bukkit.event.block.BlockEvent#getBlock()Lorg/bukkit/block/Block;",
+        "org.bukkit.block.Block#getType()Lorg/bukkit/Material;"
+      ],
+      "mode": "restore",
+      "observations": {
+        "canvas": {
+          "actor": "air",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": true,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": true,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "air",
+          "world": "air"
+        },
+        "rustolia": {
+          "actor": "air",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": true,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": true,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "air",
+          "world": "air"
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "08ec7b6ec5a8849f8c290dcd420132ea7ae34c1f920cb46d150f03fa387d84cb",
+      "rustolia": "3d59fbcc630cdfea717c33743044f00d142c666e",
+      "trials": 2,
+      "verified_at": "2026-12-20T09:27:07.124169+00:00"
+    }
+  ],
   "schema": 1
 }
