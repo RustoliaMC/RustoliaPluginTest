@@ -1,6 +1,7 @@
 package org.rustoliamc.plugintest;
 
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -117,7 +118,19 @@ final class PotionProbe implements Listener {
             plugin.failed(s.run, new IllegalStateException("Unexpected potion trigger"));
             return;
         }
-        plugin.onPlayer(s.actor, () -> {
+        // Keep the effect comparison separate from the first-task slot timing test.
+        plugin.onPlayer(s.actor, () -> Bukkit.isOwnedByCurrentRegion(s.actor)).thenCompose(owned ->
+            apply(s, step, owned)
+        ).whenComplete((ignored, failure) -> {
+            if (failure != null) plugin.failed(s.run, failure);
+        });
+    }
+
+    private CompletableFuture<Boolean> apply(Session s, int step, boolean owned) {
+        return plugin.onPlayer(s.actor, () -> {
+            if (!owned || !Bukkit.isOwnedByCurrentRegion(s.actor)) {
+                throw new IllegalStateException("Potion task outside player region");
+            }
             if (s.actor.getInventory().getHeldItemSlot() != step) throw new IllegalStateException("Unexpected slot");
             String result;
             try {
@@ -137,8 +150,6 @@ final class PotionProbe implements Listener {
             plugin.emit("\"type\":\"potion_action\",\"run\":\"%s\",\"step\":%d,\"result\":\"%s\",\"state\":%s",
                 s.run, step, result, state(s));
             return true;
-        }).whenComplete((ignored, failure) -> {
-            if (failure != null) plugin.failed(s.run, failure);
         });
     }
 

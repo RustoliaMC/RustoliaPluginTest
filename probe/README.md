@@ -87,7 +87,11 @@ her tab listing, on his entity scheduler. Check both canSee overloads,
 visibility events, both clients' tracked entities and both tab lists.
 
 The `potion_*` cases schedule infinite invisibility from a real slot
-change. Compare event delivery, cancellation, replacement, removal and
+change. A first player task checks region ownership and schedules the
+effect task. The effect task checks ownership and the selected slot
+before calling any potion method. The separate `scheduled_empty` case
+checks the slot in both tasks independently of potion behavior.
+Compare event delivery, cancellation, replacement, removal and
 the active effects before and after the clients settle. Check each client's
 invisibility flags separately from the effects delivered to that client.
 Read `isInvisible()` within the original task as well as later. The Canvas
