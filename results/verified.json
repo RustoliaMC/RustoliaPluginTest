@@ -47650,6 +47650,1149 @@
       "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
       "trials": 2,
       "verified_at": "2026-12-21T18:26:40.875016+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "block-place.allow",
+      "driver": "block_place",
+      "harness": "d9e74c46c7eec2e7e9f81083702e65e43801b3729367fb7fe64e4ca0e3605408",
+      "issue": null,
+      "members": [
+        "org.bukkit.event.block.BlockPlaceEvent",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockAgainst()Lorg/bukkit/block/Block;",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockPlaced()Lorg/bukkit/block/Block;",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockReplacedState()Lorg/bukkit/block/BlockState;",
+        "org.bukkit.event.block.BlockPlaceEvent#getHand()Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.event.block.BlockPlaceEvent#getItemInHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.block.BlockPlaceEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.block.BlockPlaceEvent#isCancelled()Z",
+        "org.bukkit.event.block.BlockPlaceEvent#canBuild()Z",
+        "org.bukkit.block.BlockState#getType()Lorg/bukkit/Material;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/Location;)Z",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;"
+      ],
+      "mode": "allow",
+      "observations": {
+        "canvas": {
+          "actor": "dirt",
+          "events": [
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "LOWEST",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "NORMAL",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "HIGH_IGNORE",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "MONITOR",
+              "replaced": "air",
+              "same_coords": true
+            }
+          ],
+          "observer": "dirt",
+          "world": "dirt"
+        },
+        "rustolia": {
+          "actor": "dirt",
+          "events": [
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "LOWEST",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "NORMAL",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "HIGH_IGNORE",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "MONITOR",
+              "replaced": "air",
+              "same_coords": true
+            }
+          ],
+          "observer": "dirt",
+          "world": "dirt"
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "d62a833ace2a05f776c7d32f5f53dbaa2615eadc881c9d7e50d25fe0160fcb01",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T18:29:04.441853+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "block-place.snapshot",
+      "driver": "place_snapshot",
+      "harness": "d9e74c46c7eec2e7e9f81083702e65e43801b3729367fb7fe64e4ca0e3605408",
+      "issue": 2,
+      "members": [
+        "org.bukkit.block.BlockState#getBlock()Lorg/bukkit/block/Block;",
+        "org.bukkit.block.BlockState#getType()Lorg/bukkit/Material;",
+        "org.bukkit.block.BlockState#getWorld()Lorg/bukkit/World;",
+        "org.bukkit.block.BlockState#isPlaced()Z",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockPlaced()Lorg/bukkit/block/Block;",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockReplacedState()Lorg/bukkit/block/BlockState;"
+      ],
+      "mode": "snapshot",
+      "observations": {
+        "canvas": {
+          "actor": "dirt",
+          "events": [
+            {
+              "actor": true,
+              "anchored": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "replaced": "air",
+              "state_block": "same",
+              "state_world": "same"
+            }
+          ],
+          "observer": "dirt",
+          "world": "dirt"
+        },
+        "rustolia": {
+          "actor": "dirt",
+          "events": [
+            {
+              "actor": true,
+              "anchored": true,
+              "owned": true,
+              "priority": "LOWEST",
+              "replaced": "air",
+              "state_block": "same",
+              "state_world": "same"
+            }
+          ],
+          "observer": "dirt",
+          "world": "dirt"
+        }
+      },
+      "outcome": "match",
+      "pr": 3,
+      "probe": "d62a833ace2a05f776c7d32f5f53dbaa2615eadc881c9d7e50d25fe0160fcb01",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T18:30:39.719255+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "block-place.cancel",
+      "driver": "block_place",
+      "harness": "d9e74c46c7eec2e7e9f81083702e65e43801b3729367fb7fe64e4ca0e3605408",
+      "issue": null,
+      "members": [
+        "org.bukkit.event.block.BlockPlaceEvent",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockAgainst()Lorg/bukkit/block/Block;",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockPlaced()Lorg/bukkit/block/Block;",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockReplacedState()Lorg/bukkit/block/BlockState;",
+        "org.bukkit.event.block.BlockPlaceEvent#getHand()Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.event.block.BlockPlaceEvent#getItemInHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.block.BlockPlaceEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.block.BlockPlaceEvent#isCancelled()Z",
+        "org.bukkit.event.block.BlockPlaceEvent#canBuild()Z",
+        "org.bukkit.block.BlockState#getType()Lorg/bukkit/Material;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/Location;)Z",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.block.BlockPlaceEvent#setCancelled(Z)V"
+      ],
+      "mode": "cancel",
+      "observations": {
+        "canvas": {
+          "actor": "air",
+          "events": [
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "LOWEST",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": true,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "NORMAL",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": true,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "MONITOR",
+              "replaced": "air",
+              "same_coords": true
+            }
+          ],
+          "observer": "air",
+          "world": "air"
+        },
+        "rustolia": {
+          "actor": "air",
+          "events": [
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "LOWEST",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": true,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "NORMAL",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": true,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "MONITOR",
+              "replaced": "air",
+              "same_coords": true
+            }
+          ],
+          "observer": "air",
+          "world": "air"
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "d62a833ace2a05f776c7d32f5f53dbaa2615eadc881c9d7e50d25fe0160fcb01",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T18:32:10.762624+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "block-place.deny",
+      "driver": "block_place",
+      "harness": "d9e74c46c7eec2e7e9f81083702e65e43801b3729367fb7fe64e4ca0e3605408",
+      "issue": null,
+      "members": [
+        "org.bukkit.event.block.BlockPlaceEvent",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockAgainst()Lorg/bukkit/block/Block;",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockPlaced()Lorg/bukkit/block/Block;",
+        "org.bukkit.event.block.BlockPlaceEvent#getBlockReplacedState()Lorg/bukkit/block/BlockState;",
+        "org.bukkit.event.block.BlockPlaceEvent#getHand()Lorg/bukkit/inventory/EquipmentSlot;",
+        "org.bukkit.event.block.BlockPlaceEvent#getItemInHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.block.BlockPlaceEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.block.BlockPlaceEvent#isCancelled()Z",
+        "org.bukkit.event.block.BlockPlaceEvent#canBuild()Z",
+        "org.bukkit.block.BlockState#getType()Lorg/bukkit/Material;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/Location;)Z",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;I)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.event.block.BlockPlaceEvent#setBuild(Z)V"
+      ],
+      "mode": "deny",
+      "observations": {
+        "canvas": {
+          "actor": "air",
+          "events": [
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "LOWEST",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": false,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "NORMAL",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": false,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "HIGH_IGNORE",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": false,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "MONITOR",
+              "replaced": "air",
+              "same_coords": true
+            }
+          ],
+          "observer": "air",
+          "world": "air"
+        },
+        "rustolia": {
+          "actor": "air",
+          "events": [
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": true,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "LOWEST",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": false,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "NORMAL",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": false,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "HIGH_IGNORE",
+              "replaced": "air",
+              "same_coords": true
+            },
+            {
+              "actor": true,
+              "against": "stone",
+              "can_build": false,
+              "cancelled": false,
+              "hand": "HAND",
+              "item": "dirt",
+              "owned": true,
+              "placed": "dirt",
+              "priority": "MONITOR",
+              "replaced": "air",
+              "same_coords": true
+            }
+          ],
+          "observer": "air",
+          "world": "air"
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "d62a833ace2a05f776c7d32f5f53dbaa2615eadc881c9d7e50d25fe0160fcb01",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T18:33:38.318461+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "block-write.quiet",
+      "driver": "block_write",
+      "harness": "d9e74c46c7eec2e7e9f81083702e65e43801b3729367fb7fe64e4ca0e3605408",
+      "issue": 4,
+      "members": [
+        "org.bukkit.Material#BARREL:Lorg/bukkit/Material;",
+        "org.bukkit.Material#CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.Material#ENDER_CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.Material#STONE:Lorg/bukkit/Material;",
+        "org.bukkit.block.Block#getRelative(III)Lorg/bukkit/block/Block;",
+        "org.bukkit.block.Block#getType()Lorg/bukkit/Material;",
+        "org.bukkit.block.Block#setType(Lorg/bukkit/Material;Z)V"
+      ],
+      "mode": "quiet",
+      "observations": {
+        "canvas": {
+          "actor": "air",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "air",
+          "samples": {
+            "alice": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel"
+            ],
+            "bob": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel"
+            ],
+            "later": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel"
+            ],
+            "writes": [
+              {
+                "immediate": "stone",
+                "unsupported": false
+              },
+              {
+                "immediate": "ender_chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "barrel",
+                "unsupported": false
+              }
+            ]
+          },
+          "world": "air"
+        },
+        "rustolia": {
+          "actor": "air",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "air",
+          "samples": {
+            "alice": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel"
+            ],
+            "bob": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel"
+            ],
+            "later": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel"
+            ],
+            "writes": [
+              {
+                "immediate": "stone",
+                "unsupported": false
+              },
+              {
+                "immediate": "ender_chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "barrel",
+                "unsupported": false
+              }
+            ]
+          },
+          "world": "air"
+        }
+      },
+      "outcome": "match",
+      "pr": 6,
+      "probe": "d62a833ace2a05f776c7d32f5f53dbaa2615eadc881c9d7e50d25fe0160fcb01",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T18:35:07.340099+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "block-write.default",
+      "driver": "block_write",
+      "harness": "d9e74c46c7eec2e7e9f81083702e65e43801b3729367fb7fe64e4ca0e3605408",
+      "issue": 5,
+      "members": [
+        "org.bukkit.Material#BARREL:Lorg/bukkit/Material;",
+        "org.bukkit.Material#CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.Material#ENDER_CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.Material#STONE:Lorg/bukkit/Material;",
+        "org.bukkit.block.Block#getRelative(III)Lorg/bukkit/block/Block;",
+        "org.bukkit.block.Block#getType()Lorg/bukkit/Material;",
+        "org.bukkit.block.Block#setType(Lorg/bukkit/Material;)V"
+      ],
+      "mode": "default",
+      "observations": {
+        "canvas": {
+          "actor": "air",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "air",
+          "samples": {
+            "alice": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel",
+              "stone"
+            ],
+            "bob": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel",
+              "stone"
+            ],
+            "later": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel",
+              "stone"
+            ],
+            "writes": [
+              {
+                "immediate": "stone",
+                "unsupported": false
+              },
+              {
+                "immediate": "ender_chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "barrel",
+                "unsupported": false
+              },
+              {
+                "immediate": "stone",
+                "unsupported": false
+              }
+            ]
+          },
+          "world": "air"
+        },
+        "rustolia": {
+          "actor": "air",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "air",
+          "samples": {
+            "alice": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel",
+              "stone"
+            ],
+            "bob": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel",
+              "stone"
+            ],
+            "later": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel",
+              "stone"
+            ],
+            "writes": [
+              {
+                "immediate": "stone",
+                "unsupported": false
+              },
+              {
+                "immediate": "ender_chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "barrel",
+                "unsupported": false
+              },
+              {
+                "immediate": "stone",
+                "unsupported": false
+              }
+            ]
+          },
+          "world": "air"
+        }
+      },
+      "outcome": "match",
+      "pr": 6,
+      "probe": "d62a833ace2a05f776c7d32f5f53dbaa2615eadc881c9d7e50d25fe0160fcb01",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T18:36:35.829815+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "block-write.physics",
+      "driver": "block_write",
+      "harness": "d9e74c46c7eec2e7e9f81083702e65e43801b3729367fb7fe64e4ca0e3605408",
+      "issue": 5,
+      "members": [
+        "org.bukkit.Material#BARREL:Lorg/bukkit/Material;",
+        "org.bukkit.Material#CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.Material#ENDER_CHEST:Lorg/bukkit/Material;",
+        "org.bukkit.Material#STONE:Lorg/bukkit/Material;",
+        "org.bukkit.block.Block#getRelative(III)Lorg/bukkit/block/Block;",
+        "org.bukkit.block.Block#getType()Lorg/bukkit/Material;",
+        "org.bukkit.block.Block#setType(Lorg/bukkit/Material;Z)V"
+      ],
+      "mode": "physics",
+      "observations": {
+        "canvas": {
+          "actor": "air",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "air",
+          "samples": {
+            "alice": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel",
+              "stone"
+            ],
+            "bob": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel",
+              "stone"
+            ],
+            "later": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel",
+              "stone"
+            ],
+            "writes": [
+              {
+                "immediate": "stone",
+                "unsupported": false
+              },
+              {
+                "immediate": "ender_chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "barrel",
+                "unsupported": false
+              },
+              {
+                "immediate": "stone",
+                "unsupported": false
+              }
+            ]
+          },
+          "world": "air"
+        },
+        "rustolia": {
+          "actor": "air",
+          "events": [
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "LOW"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "HIGHEST"
+            },
+            {
+              "cancelled": false,
+              "material": "stone",
+              "owned": true,
+              "player": "Alice",
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": "air",
+          "samples": {
+            "alice": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel",
+              "stone"
+            ],
+            "bob": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel",
+              "stone"
+            ],
+            "later": [
+              "stone",
+              "ender_chest",
+              "chest",
+              "barrel",
+              "stone"
+            ],
+            "writes": [
+              {
+                "immediate": "stone",
+                "unsupported": false
+              },
+              {
+                "immediate": "ender_chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "chest",
+                "unsupported": false
+              },
+              {
+                "immediate": "barrel",
+                "unsupported": false
+              },
+              {
+                "immediate": "stone",
+                "unsupported": false
+              }
+            ]
+          },
+          "world": "air"
+        }
+      },
+      "outcome": "match",
+      "pr": 6,
+      "probe": "d62a833ace2a05f776c7d32f5f53dbaa2615eadc881c9d7e50d25fe0160fcb01",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T18:39:39.360331+00:00"
     }
   ],
   "schema": 1
