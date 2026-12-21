@@ -61032,6 +61032,550 @@
       "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
       "trials": 2,
       "verified_at": "2026-12-21T20:15:38.871957+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "arrival.allow",
+      "driver": "arrival",
+      "harness": "1e0be2da116cbafea82dbea4e96c9a993cc6115c853d1c8153c5ae353a2b6405",
+      "issue": null,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Location#add(DDD)Lorg/bukkit/Location;",
+        "org.bukkit.command.Command#getName()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#getName()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+        "org.bukkit.entity.Entity#getLocation()Lorg/bukkit/Location;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.Entity#teleportAsync(Lorg/bukkit/Location;)Ljava/util/concurrent/CompletableFuture;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getMessage()Ljava/lang/String;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;"
+      ],
+      "mode": "allow",
+      "observations": {
+        "canvas": {
+          "actor": [
+            "move",
+            "green",
+            "blue"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 4,
+              "args": "move",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            },
+            {
+              "actor": true,
+              "after": 8,
+              "args": "green",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            },
+            {
+              "actor": true,
+              "after": 12,
+              "args": "blue",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "MONITOR"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "MONITOR"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": [],
+          "order": [
+            "move",
+            "ack",
+            "green",
+            "blue"
+          ]
+        },
+        "rustolia": {
+          "actor": [
+            "move",
+            "green",
+            "blue"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 4,
+              "args": "move",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            },
+            {
+              "actor": true,
+              "after": 8,
+              "args": "green",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            },
+            {
+              "actor": true,
+              "after": 12,
+              "args": "blue",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "MONITOR"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "MONITOR"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": [],
+          "order": [
+            "move",
+            "ack",
+            "green",
+            "blue"
+          ]
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "ae7add9dc5d077f2fe2acfffe1931cf040fb0945e4aa96014c0979b4b8569e0e",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T20:28:58.000410+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "arrival.pending",
+      "driver": "arrival",
+      "harness": "1e0be2da116cbafea82dbea4e96c9a993cc6115c853d1c8153c5ae353a2b6405",
+      "issue": 86,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Location#add(DDD)Lorg/bukkit/Location;",
+        "org.bukkit.command.Command#getName()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#getName()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+        "org.bukkit.entity.Entity#getLocation()Lorg/bukkit/Location;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.Entity#teleportAsync(Lorg/bukkit/Location;)Ljava/util/concurrent/CompletableFuture;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getMessage()Ljava/lang/String;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;"
+      ],
+      "mode": "pending",
+      "observations": {
+        "canvas": {
+          "actor": [
+            "move",
+            "green",
+            "blue"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 4,
+              "args": "move",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            },
+            {
+              "actor": true,
+              "after": 8,
+              "args": "green",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            },
+            {
+              "actor": true,
+              "after": 12,
+              "args": "blue",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "MONITOR"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "MONITOR"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": [],
+          "order": [
+            "move",
+            "green",
+            "ack",
+            "blue"
+          ]
+        },
+        "rustolia": {
+          "actor": [
+            "move",
+            "blue"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 4,
+              "args": "move",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            },
+            {
+              "actor": true,
+              "after": 8,
+              "args": "blue",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "move",
+              "owned": true,
+              "priority": "MONITOR"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": [],
+          "order": [
+            "move",
+            "green",
+            "ack",
+            "blue"
+          ]
+        }
+      },
+      "outcome": "difference",
+      "pr": 87,
+      "probe": "ae7add9dc5d077f2fe2acfffe1931cf040fb0945e4aa96014c0979b4b8569e0e",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 3,
+      "verified_at": "2026-12-21T20:31:25.607267+00:00"
     }
   ],
   "schema": 1
