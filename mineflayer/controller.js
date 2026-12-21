@@ -979,6 +979,74 @@ class Controller {
     }
   }
 
+  async arrival ({ x, y, z, material, pending }) {
+    if (this.bots.length !== 2 || typeof pending !== 'boolean' || material !== 'stone' ||
+        ![x, y, z].every(Number.isSafeInteger)) throw new Error('Invalid arrival fixture')
+    const [actor, observer] = this.bots
+    const stone = new Vec3(x, y, z)
+    const start = stone.offset(0.5, -1, 3.5)
+    const end = start.offset(3, 0, 0)
+    const positioned = target => actor.entity.position.distanceTo(target) < 0.08 &&
+      observer.entities[actor.entity.id]?.position?.distanceTo(target) < 0.08 &&
+      observer.entity.position.distanceTo(stone.offset(3.5, -1, 0.5)) < 0.08 &&
+      this.bots.every(bot => bot.game.gameMode === 'creative' && bot.blockAt(stone)?.name === 'stone')
+    await this.waitUntil(() => positioned(start), 15000, 'Missing initial arrival positions')
+    await this.sleep(500)
+    this.check()
+    const replies = [[], []]
+    const listeners = this.bots.map((bot, i) => {
+      const receive = text => {
+        if (!text.startsWith('Probe reply ')) return
+        const value = text.slice('Probe reply '.length)
+        replies[i].push(['move', 'green', 'blue', 'usage'].includes(value) ? value : 'other')
+      }
+      bot.on('messagestr', receive)
+      return receive
+    })
+    const order = []
+    const client = actor._client
+    const write = client.write
+    const commands = new Map([['rptcheck Move 1', 'move'], ['rptcheck Green 7', 'green'], ['rptcheck Blue 8', 'blue']])
+    let received = 0
+    let confirmed = 0
+    let id
+    // Position is received before Mineflayer's next tick. forcedMove follows its regular confirmation.
+    const position = packet => {
+      id = packet.teleportId
+      if (++received === 1 && pending) actor.chat('/rptcheck Green 7')
+    }
+    const forced = () => {
+      if (++confirmed === 1 && !pending) actor.chat('/rptcheck Green 7')
+    }
+    client.write = function (name, packet) {
+      if (name === 'teleport_confirm' || name === 'chat_command' || name === 'chat_command_signed') {
+        const tag = name === 'teleport_confirm'
+          ? (Number.isInteger(id) && packet.teleportId === id ? 'ack' : 'other')
+          : commands.get(packet.command)
+        order.push(this.serializer.writable && tag ? tag : 'other')
+      }
+      return write.call(this, name, packet)
+    }
+    client.on('position', position)
+    actor.on('forcedMove', forced)
+    try {
+      actor.chat('/rptcheck Move 1')
+      await this.waitUntil(() => confirmed && positioned(end), 10000, 'Both clients must see a completed move')
+      await this.sleep(1500)
+      actor.chat('/rptcheck Blue 8')
+      await this.waitUntil(() => replies[0].includes('blue'), 6000, 'Missing final command response')
+      await this.sleep(900)
+      this.check()
+      if (received !== 1 || confirmed !== 1 || !positioned(end)) throw new Error('Unstable teleport')
+      return { actor: replies[0], observer: replies[1], order }
+    } finally {
+      client.write = write
+      client.off('position', position)
+      actor.off('forcedMove', forced)
+      this.bots.forEach((bot, i) => bot.off('messagestr', listeners[i]))
+    }
+  }
+
   async playerCommand ({ x, y, z, material, alias }) {
     if (this.bots.length !== 2 || typeof alias !== 'boolean' ||
         ![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid command fixture')
@@ -1155,6 +1223,7 @@ class Controller {
           case 'drop': result = await this.dropItem(message); break
           case 'change-mode': result = await this.changeMode(message); break
           case 'player-command': result = await this.playerCommand(message); break
+        case 'arrival': result = await this.arrival(message); break
           case 'inventory-click': result = await this.inventoryClick(message); break
           case 'inventory-deposit': result = await this.deposit(); break
           case 'teleport': result = await this.teleport(message); break

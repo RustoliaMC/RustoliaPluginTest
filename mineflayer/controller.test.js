@@ -662,6 +662,67 @@ for (const [right, cancel] of [[false, false], [true, false], [false, true]]) {
   })
 }
 
+async function arrivalFixture (wrongId = false, duplicate = false) {
+  const { controller, bots: [actor, observer] } = await fixture(false, false)
+  actor.entity.id = 7
+  observer.entities = { 7: { position: actor.entity.position.clone() } }
+  controller.sleep = async () => {}
+  const writes = []
+  const write = function (name, packet) {
+    assert.equal(this, actor._client)
+    writes.push(name === 'teleport_confirm' ? 'ack' : packet.command)
+  }
+  actor._client.serializer = { writable: true }
+  actor._client.write = write
+  actor.chat = text => {
+    actor._client.write('chat_command', { command: text.slice(1) })
+    if (text === '/rptcheck Move 1') {
+      actor.emit('messagestr', 'Probe reply move')
+      actor.entity.position = actor.entity.position.offset(3, 0, 0)
+      observer.entities[7].position = actor.entity.position.clone()
+      actor._client.emit('position', { teleportId: 39 })
+      actor._client.write('teleport_confirm', { teleportId: wrongId ? 38 : 39 })
+      actor.emit('forcedMove')
+      if (duplicate) actor.emit('forcedMove')
+    } else if (text === '/rptcheck Blue 8') actor.emit('messagestr', 'Probe reply blue')
+    else observer.emit('messagestr', 'Probe reply private message')
+  }
+  function cleaned () {
+    assert.equal(actor._client.write, write)
+    assert.equal(actor._client.listenerCount('position'), 0)
+    assert.equal(actor.listenerCount('forcedMove'), 0)
+    assert.equal(actor.listenerCount('messagestr') + observer.listenerCount('messagestr'), 0)
+  }
+  return { controller, writes, cleaned }
+}
+
+for (const pending of [false, true]) {
+  test('observe arrival command writes and the normal confirmation, pending=' + pending, async () => {
+    const { controller, writes, cleaned } = await arrivalFixture()
+    const reply = await controller.request(request('arrival', { ...target, pending }))
+    const middle = pending ? ['rptcheck Green 7', 'ack'] : ['ack', 'rptcheck Green 7']
+    assert.deepEqual(writes, ['rptcheck Move 1', ...middle, 'rptcheck Blue 8'])
+    assert.deepEqual(reply.result, {
+      order: pending ? ['move', 'green', 'ack', 'blue'] : ['move', 'ack', 'green', 'blue'],
+      actor: ['move', 'blue'], observer: ['other']
+    })
+    cleaned()
+  })
+}
+
+test('an unrelated confirmation cannot satisfy the arrival control', async () => {
+  const { controller, cleaned } = await arrivalFixture(true)
+  const result = await controller.arrival({ ...target, pending: true })
+  assert.deepEqual(result.order, ['move', 'green', 'other', 'blue'])
+  cleaned()
+})
+
+test('duplicate forced movement invalidates arrival and removes listeners', async () => {
+  const { controller, cleaned } = await arrivalFixture(false, true)
+  await assert.rejects(controller.arrival({ ...target, pending: false }), /Unstable teleport/)
+  cleaned()
+})
+
 for (const alias of [false, true]) {
   test('send one plugin command and isolate observed replies, alias=' + alias, async () => {
     const { controller, bots: [actor, observer] } = await fixture(false, false)

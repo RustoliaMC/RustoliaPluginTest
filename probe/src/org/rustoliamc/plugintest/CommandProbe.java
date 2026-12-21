@@ -16,10 +16,11 @@ import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 /** Observe plugin.yml dispatch separately from event delivery. Never log command text. */
 final class CommandProbe implements Listener {
     private static final Set<String> MODES = Set.of("command_allow", "command_cancel", "command_replace",
-        "command_alias", "command_metadata", "command_usage");
+        "command_alias", "command_metadata", "command_usage", "arrival_allow", "arrival_pending");
     private record Session(Player actor, String run, String mode) {
         boolean observeEvent() {
-            return mode.equals("command_allow") || mode.equals("command_cancel") || mode.equals("command_replace");
+            return mode.startsWith("arrival_") || mode.equals("command_allow") || mode.equals("command_cancel")
+                || mode.equals("command_replace");
         }
     }
     private final RustoliaProbe plugin;
@@ -63,6 +64,7 @@ final class CommandProbe implements Listener {
                 if (s.mode.equals("command_replace")) event.setMessage("/rptcheck Blue 8");
             }
             String message = switch (event.getMessage()) {
+                case "/rptcheck Move 1" -> s.mode.startsWith("arrival_") ? "move" : "other";
                 case "/rptcheck Green 7" -> "green";
                 case "/rptcheck Blue 8" -> "blue";
                 default -> "other";
@@ -91,6 +93,7 @@ final class CommandProbe implements Listener {
         if (s == null || !(sender instanceof Player player)) return false;
         try {
             String input = Arrays.equals(args, new String[]{"Green", "7"}) ? "green"
+                : s.mode.startsWith("arrival_") && Arrays.equals(args, new String[]{"Move", "1"}) ? "move"
                 : Arrays.equals(args, new String[]{"Blue", "8"}) ? "blue" : "other";
             String route = label.equals("rptcheck") ? "main" : label.equals("rptalias") ? "alias" : "other";
             plugin.emit("\"type\":\"command_call\",\"run\":\"%s\",\"actor\":%b,\"sender\":%b,\"owned\":%b,"
@@ -100,6 +103,14 @@ final class CommandProbe implements Listener {
                 s.mode.equals("command_metadata") ? metadata(command) : "");
             if (s.mode.equals("command_usage")) return false;
             sender.sendMessage("Probe reply " + input);
+            if (input.equals("move")) {
+                plugin.onPlayer(player, () -> player.teleportAsync(player.getLocation().add(3, 0, 0)))
+                    .thenCompose(future -> future).whenComplete((success, error) -> {
+                        if (error != null) plugin.failed(s.run, error);
+                        else if (!Boolean.TRUE.equals(success)) plugin.failed(s.run, new IllegalStateException("Move failed"));
+                        else plugin.emit("\"type\":\"arrival_done\",\"run\":\"%s\"", s.run);
+                    });
+            }
         } catch (RuntimeException | LinkageError e) {
             plugin.failed(s.run, e);
         }

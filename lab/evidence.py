@@ -4,7 +4,7 @@ import re
 import subprocess
 import uuid
 
-from . import (armor, block_break, block_place, block_write, chest, disconnect, ender_chest, experience, game_mode, heights, held_slot,
+from . import (armor, arrival, block_break, block_place, block_write, chest, disconnect, ender_chest, experience, game_mode, heights, held_slot,
                interact, inventory_click, inventory_info, inventory_transfer, item_data, mending, place_snapshot, player_command,
                empty_hand, permission, player_drop, player_storage, potion, scheduled_slot, sneak, sprint,
                chance, cursor, extra, hands, hotbar, personal, quantity, stack, storage_write, swap_hands,
@@ -18,7 +18,7 @@ DRIVERS = {"block_break": block_break, "block_place": block_place, "held_slot": 
            "stack": stack, "quantity": quantity,
            "window_close": window_close, "armor": armor, "hotbar": hotbar, "extra": extra, "hands": hands,
            "disconnect": disconnect, "player_drop": player_drop, "game_mode": game_mode, "interact": interact,
-           "player_command": player_command, "inventory_click": inventory_click, "inventory_transfer": inventory_transfer,
+           "arrival": arrival, "player_command": player_command, "inventory_click": inventory_click, "inventory_transfer": inventory_transfer,
            "teleport": teleport, "experience": experience, "sprint": sprint, "mending": mending,
            "visibility": visibility, "potion": potion, "scheduled_slot": scheduled_slot, "empty_hand": empty_hand,
            "permission": permission, "player_storage": player_storage, "storage_write": storage_write,
@@ -119,7 +119,7 @@ def verify(db, run_id, issue=None, pr=None):
     if not run or run["outcome"] not in MIN_TRIALS:
         raise ValueError("Select a completed, conclusive run")
     spec = case_for(db, run["case_id"])
-    if run["case_id"].endswith((".cancel", ".restore", ".replace", ".deny", ".data", ".height", ".block")):
+    if run["case_id"].endswith((".cancel", ".restore", ".replace", ".deny", ".data", ".height", ".block", ".pending")):
         control = run["case_id"].rsplit(".", 1)[0] + ".allow"
         allowed = db.execute("""SELECT outcome FROM runs WHERE case_id=?
                               AND rustolia=? AND canvas=? AND harness=? AND probe=?

@@ -87,7 +87,7 @@ MENDING_MODES = ("mend_bypass", "mend_allow", "mend_direct", "mend_cancel")
 XP_MODES = ("xp_points", "xp_mending", "xp_levels", "xp_level", "xp_progress", "xp_lifetime",
             "xp_convert", "xp_display", "xp_fake")
 COMMAND_MODES = ("command_allow", "command_cancel", "command_replace", "command_alias",
-                 "command_metadata", "command_usage")
+                 "command_metadata", "command_usage", "arrival_allow", "arrival_pending")
 INTERACT_MODES = ("interact_allow", "interact_hit", "interact_cancel", "interact_restore",
                   "interact_deny", "interact_block")
 WRITE_MODES = ("write_quiet", "write_default", "write_physics")
@@ -427,15 +427,22 @@ def observe_interact(server, bots, run, target, mode):
 
 
 def observe_command(server, bots, run, target, mode):
-    view = bots.request("player-command", 30, **target, alias=mode == "command_alias")
+    arrival = mode.startswith("arrival_")
+    if arrival:
+        view = bots.request("arrival", 40, **target, pending=mode == "arrival_pending")
+    else:
+        view = bots.request("player-command", 30, **target, alias=mode == "command_alias")
     server.send(f"rpt inspect {run}")
     deadline = monotonic() + 30
     events, calls = [], []
+    completions = 0
     while True:
         row = marker(server.receive(deadline))
         if not row or row.get("run") != run:
             continue
-        if row["type"] == "command_event":
+        if row["type"] == "arrival_done":
+            completions += 1
+        elif row["type"] == "command_event":
             fields = ("priority", "message", "cancelled", "owned", "handlers")
             events.append({k: row[k] for k in fields})
         elif row["type"] == "command_call":
@@ -446,6 +453,11 @@ def observe_command(server, bots, run, target, mode):
         elif row["type"] == "inspected":
             if row["material"] != target["material"]:
                 raise RuntimeError("Command platform changed unexpectedly")
+            if arrival:
+                if completions != 1:
+                    raise RuntimeError("Expected one successful teleport")
+                return dict(events=events, calls=calls, actor=view["actor"], observer=view["observer"],
+                            order=view["order"])
             return dict(events=events, calls=calls, actor=view["actor"], observer=view["observer"])
 
 
