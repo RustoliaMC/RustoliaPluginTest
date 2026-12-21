@@ -61576,6 +61576,529 @@
       "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
       "trials": 3,
       "verified_at": "2026-12-21T20:31:25.607267+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "player-command.allow",
+      "driver": "player_command",
+      "harness": "64cee5778530e639baff2cb26b84d3d43b73c39247be5e7ca43c926fdd155dc1",
+      "issue": null,
+      "members": [
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.command.Command#getName()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#getName()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getMessage()Ljava/lang/String;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;"
+      ],
+      "mode": "allow",
+      "observations": {
+        "canvas": {
+          "actor": [
+            "green"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 4,
+              "args": "green",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": []
+        },
+        "rustolia": {
+          "actor": [
+            "green"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 4,
+              "args": "green",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": []
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "ae7add9dc5d077f2fe2acfffe1931cf040fb0945e4aa96014c0979b4b8569e0e",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T20:43:05.420338+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "player-command.cancel",
+      "driver": "player_command",
+      "harness": "64cee5778530e639baff2cb26b84d3d43b73c39247be5e7ca43c926fdd155dc1",
+      "issue": null,
+      "members": [
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getMessage()Ljava/lang/String;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#setCancelled(Z)V",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;"
+      ],
+      "mode": "cancel",
+      "observations": {
+        "canvas": {
+          "actor": [],
+          "calls": [],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": true,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": true,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": []
+        },
+        "rustolia": {
+          "actor": [],
+          "calls": [],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": true,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": true,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": []
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "ae7add9dc5d077f2fe2acfffe1931cf040fb0945e4aa96014c0979b4b8569e0e",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T20:44:35.978395+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "player-command.replace",
+      "driver": "player_command",
+      "harness": "64cee5778530e639baff2cb26b84d3d43b73c39247be5e7ca43c926fdd155dc1",
+      "issue": null,
+      "members": [
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.command.Command#getName()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#getName()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getHandlerList()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getHandlers()Lorg/bukkit/event/HandlerList;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#getMessage()Ljava/lang/String;",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#isCancelled()Z",
+        "org.bukkit.event.player.PlayerCommandPreprocessEvent#setMessage(Ljava/lang/String;)V",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;"
+      ],
+      "mode": "replace",
+      "observations": {
+        "canvas": {
+          "actor": [
+            "blue"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 4,
+              "args": "blue",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": []
+        },
+        "rustolia": {
+          "actor": [
+            "blue"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 4,
+              "args": "blue",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            }
+          ],
+          "events": [
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "green",
+              "owned": true,
+              "priority": "LOWEST"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "NORMAL"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "HIGH_IGNORE"
+            },
+            {
+              "cancelled": false,
+              "handlers": true,
+              "message": "blue",
+              "owned": true,
+              "priority": "MONITOR"
+            }
+          ],
+          "observer": []
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "ae7add9dc5d077f2fe2acfffe1931cf040fb0945e4aa96014c0979b4b8569e0e",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T20:46:06.632500+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "player-command.alias",
+      "driver": "player_command",
+      "harness": "64cee5778530e639baff2cb26b84d3d43b73c39247be5e7ca43c926fdd155dc1",
+      "issue": null,
+      "members": [
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.command.Command#getName()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#getName()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;"
+      ],
+      "mode": "alias",
+      "observations": {
+        "canvas": {
+          "actor": [
+            "green"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 0,
+              "args": "green",
+              "name": true,
+              "owned": true,
+              "route": "alias",
+              "sender": true
+            }
+          ],
+          "events": [],
+          "observer": []
+        },
+        "rustolia": {
+          "actor": [
+            "green"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 0,
+              "args": "green",
+              "name": true,
+              "owned": true,
+              "route": "alias",
+              "sender": true
+            }
+          ],
+          "events": [],
+          "observer": []
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "ae7add9dc5d077f2fe2acfffe1931cf040fb0945e4aa96014c0979b4b8569e0e",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T20:47:37.156883+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "player-command.metadata",
+      "driver": "player_command",
+      "harness": "64cee5778530e639baff2cb26b84d3d43b73c39247be5e7ca43c926fdd155dc1",
+      "issue": null,
+      "members": [
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.command.Command#getAliases()Ljava/util/List;",
+        "org.bukkit.command.Command#getDescription()Ljava/lang/String;",
+        "org.bukkit.command.Command#getLabel()Ljava/lang/String;",
+        "org.bukkit.command.Command#getName()Ljava/lang/String;",
+        "org.bukkit.command.Command#getUsage()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#getName()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#sendMessage(Ljava/lang/String;)V",
+        "org.bukkit.command.PluginCommand#getPlugin()Lorg/bukkit/plugin/Plugin;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.plugin.java.JavaPlugin#getCommand(Ljava/lang/String;)Lorg/bukkit/command/PluginCommand;"
+      ],
+      "mode": "metadata",
+      "observations": {
+        "canvas": {
+          "actor": [
+            "green"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 0,
+              "alias": true,
+              "aliases": true,
+              "args": "green",
+              "description": true,
+              "label": true,
+              "name": true,
+              "owned": true,
+              "plugin": true,
+              "primary": true,
+              "route": "main",
+              "sender": true,
+              "usage": true
+            }
+          ],
+          "events": [],
+          "observer": []
+        },
+        "rustolia": {
+          "actor": [
+            "green"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 0,
+              "alias": true,
+              "aliases": true,
+              "args": "green",
+              "description": true,
+              "label": true,
+              "name": true,
+              "owned": true,
+              "plugin": true,
+              "primary": true,
+              "route": "main",
+              "sender": true,
+              "usage": true
+            }
+          ],
+          "events": [],
+          "observer": []
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "ae7add9dc5d077f2fe2acfffe1931cf040fb0945e4aa96014c0979b4b8569e0e",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T20:49:06.704841+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "player-command.usage",
+      "driver": "player_command",
+      "harness": "64cee5778530e639baff2cb26b84d3d43b73c39247be5e7ca43c926fdd155dc1",
+      "issue": null,
+      "members": [
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.command.Command#getName()Ljava/lang/String;",
+        "org.bukkit.command.CommandSender#getName()Ljava/lang/String;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;"
+      ],
+      "mode": "usage",
+      "observations": {
+        "canvas": {
+          "actor": [
+            "usage"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 0,
+              "args": "green",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            }
+          ],
+          "events": [],
+          "observer": []
+        },
+        "rustolia": {
+          "actor": [
+            "usage"
+          ],
+          "calls": [
+            {
+              "actor": true,
+              "after": 0,
+              "args": "green",
+              "name": true,
+              "owned": true,
+              "route": "main",
+              "sender": true
+            }
+          ],
+          "events": [],
+          "observer": []
+        }
+      },
+      "outcome": "match",
+      "pr": null,
+      "probe": "ae7add9dc5d077f2fe2acfffe1931cf040fb0945e4aa96014c0979b4b8569e0e",
+      "rustolia": "0180b156f6390d514f487579318200f5622ee0ea",
+      "trials": 2,
+      "verified_at": "2026-12-21T20:50:36.746515+00:00"
     }
   ],
   "schema": 1
