@@ -1,7 +1,8 @@
 """Alternate hotbar selections, checking the event, two scheduled reads and the two clients."""
 SAMPLES = 48
 INDEX_SAMPLES = 480
-SNAPSHOT_SAMPLES = 240
+# A short fixed-cadence run can miss a change between reads in an owned task.
+SNAPSHOT_SAMPLES = 960
 CATEGORIES = ("previous", "requested", "mixed", "unexpected")
 ITEMS = ("stick", "diamond")
 
@@ -152,7 +153,8 @@ def report_fields(record):
                         "3. At MONITOR check the previous slot and hand. Use the player's EntityScheduler.run.",
                         "4. In that task read getHeldItemSlot(), getItemInMainHand() and getHeldItemSlot() again.",
                         "5. Schedule a second task to check the slot and hand. Wait for it and both clients.",
-                        f"6. Repeat for {SNAPSHOT_SAMPLES} selections. Check for any change within a single task."
+                        f"6. Repeat for {SNAPSHOT_SAMPLES} selections. Vary the minimum interval from 111 to 157 ms.",
+                        "7. Check for any change between the slot reads within a single task."
                     ]))
     if record.get("mode") == "index":
         return dict(title="A scheduled task can still see the previous hotbar slot after PlayerItemHeldEvent",

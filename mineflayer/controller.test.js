@@ -527,7 +527,9 @@ test('a slot snapshot waits for observer delivery and forwards one selection', a
     actor.quickBarSlot = slot
     actor.heldItem = actor.inventory.slots[36 + slot]
   }
-  // Deliver the new hand only after the original 250 ms sample.
+  // Deliver the new hand only after the initial sample.
+  const delays = []
+  controller.sleep = async ms => { delays.push(ms) }
   let settled = 0
   const waitUntil = controller.waitUntil.bind(controller)
   controller.waitUntil = async (ready, ms, message) => {
@@ -538,16 +540,23 @@ test('a slot snapshot waits for observer delivery and forwards one selection', a
     }
     await waitUntil(ready, ms, message)
   }
-  for (const slot of [1, 0]) {
-    const input = { ...target, slot, first: slot === 1, empty: false, sample: 0 }
+  for (const sample of [1, 2, 959, 960]) {
+    const slot = sample % 2
+    const input = { ...target, slot, first: sample === 1, empty: false, sample }
     const view = await controller.request(request('snapshot-slot', input))
     const name = slot ? 'diamond' : 'stick'
     assert.deepEqual(view.result, { actor: name, observer: name })
     assert.equal(actor._client.write, original)
     assert.equal(actor._client.listenerCount('held_item_slot'), 0)
   }
-  assert.equal(settled, 2)
-  assert.deepEqual(sent, [['held_item_slot', 1], ['held_item_slot', 0]])
+  assert.equal(settled, 4)
+  assert.deepEqual(delays, [600, ...[1, 2, 959, 960].map(n => 111 + (n * 13) % 47)])
+  assert.deepEqual(sent, [1, 0, 1, 0].map(slot => ['held_item_slot', slot]))
+  for (const sample of [0, -1, 2, 961, null]) {
+    const invalid = { ...target, slot: 1, first: true, empty: false, sample }
+    assert.equal((await controller.request(request('snapshot-slot', invalid))).ok, false)
+  }
+  assert.equal(sent.length, 4)
 })
 
 test('a slot snapshot rejects missing, duplicate and corrected inputs and cleans up', async () => {
@@ -562,7 +571,7 @@ test('a slot snapshot rejects missing, duplicate and corrected inputs and cleans
       if (mode === 'duplicate') actor._client.write('held_item_slot', { slotId: slot })
       if (mode === 'correction') actor._client.emit('held_item_slot', { slot })
     }
-    const input = { ...target, slot: 1, first: true, empty: false, sample: 0 }
+    const input = { ...target, slot: 1, first: true, empty: false, sample: 1 }
     await assert.rejects(controller.snapshotSlot(input), /Unexpected input/)
     assert.equal(actor._client.write, original)
     assert.equal(actor._client.listenerCount('held_item_slot'), 0)

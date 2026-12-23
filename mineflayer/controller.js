@@ -189,11 +189,11 @@ class Controller {
     }
   }
 
-  async alternateSlot ({ x, y, z, material, slot, first, empty = false, sample = 0 }) {
+  async alternateSlot ({ x, y, z, material, slot, first, empty = false, sample = 0 }, snapshot = false) {
     const cycle = empty ? 3 : 2
     if (this.bots.length !== 2 || typeof empty !== 'boolean' || typeof first !== 'boolean' ||
-        !Number.isSafeInteger(sample) || sample < 0 || sample > 480 ||
-        (sample > 0 && (!empty || sample % 3 !== slot || first !== (sample === 1))) ||
+        !Number.isSafeInteger(sample) || sample < 0 || sample > (snapshot ? 960 : 480) ||
+        (sample > 0 && ((!empty && !snapshot) || sample % cycle !== slot || first !== (sample === 1))) ||
         !Number.isSafeInteger(slot) || slot < 0 || slot >= cycle ||
         ![x, y, z].every(Number.isSafeInteger) || material !== 'stone') throw new Error('Invalid selection fixture')
     const [actor, observer] = this.bots
@@ -214,7 +214,7 @@ class Controller {
     this.check()
     if (actor.quickBarSlot !== (slot + cycle - 1) % cycle) throw new Error('Unexpected selection before input')
     actor.setQuickBarSlot(slot)
-    // Vary the delay for the longer index check. Python also waits for both tasks.
+    // Sweep the input timing on long runs. Python also waits for both tasks.
     const normalDelay = empty ? 237 : 250
     await this.sleep(sample ? 111 + (sample * 13) % 47 : normalDelay)
     this.check()
@@ -223,7 +223,8 @@ class Controller {
   }
 
   async snapshotSlot (input) {
-    if (input.empty !== false || input.sample !== 0 || this.bots.length !== 2) throw new Error('Invalid slot snapshot')
+    if (input.empty !== false || !Number.isSafeInteger(input.sample) || input.sample < 1 ||
+        this.bots.length !== 2) throw new Error('Invalid slot snapshot')
     const [actor, observer] = this.bots
     const client = actor._client
     const write = client.write
@@ -242,7 +243,7 @@ class Controller {
       return write.call(this, type, packet, ...rest)
     }
     try {
-      await this.alternateSlot(input)
+      await this.alternateSlot(input, true)
       // A slow equipment packet should not masquerade as a change inside a Java callback.
       await this.waitUntil(() => watch() === item, 5000, 'Missing observer hand change')
       if (sent.length !== 1 || sent[0] !== input.slot || corrections.length ||

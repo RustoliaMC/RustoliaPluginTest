@@ -739,7 +739,7 @@ def observe_scheduled_slot(server, bots, run, target, empty=False, index_only=Fa
     action = "snapshot-slot" if snapshot else "alternate-slot"
     for n in range(1, count + 1):
         view = bots.request(action, 30, **target, slot=n % (3 if empty else 2), first=n == 1,
-                            empty=empty, sample=n if index_only else 0)
+                            empty=empty, sample=n if index_only or snapshot else 0)
         samples.append((receive("scheduled_slots"), view))
     server.send(f"rpt inspect {run}")
     if receive("scheduled_count")["total"] != count:

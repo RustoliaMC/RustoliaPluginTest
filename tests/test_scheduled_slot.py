@@ -56,7 +56,8 @@ class ScheduledSlot(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "delivery"):
             timing.summarize_snapshot(rows)
         ref = timing.snapshot_expected()
-        for key, value in (("selections", 240.0), ("first_all_requested", 1), ("details", "private"),
+        for key, value in (("selections", float(timing.SNAPSHOT_SAMPLES)), ("selections", 240),
+                           ("first_all_requested", 1), ("details", "private"),
                            ("slot_changed_within_task", True), ("actor", "previous")):
             with self.assertRaisesRegex(ValueError, "Invalid"):
                 timing.validate(dict(canvas=ref, rustolia={**ref, key: value}), "snapshot")
@@ -74,6 +75,7 @@ class ScheduledSlot(unittest.TestCase):
 
         def request(action, timeout, **kwargs):
             self.assertEqual(action, "snapshot-slot")
+            self.assertEqual(kwargs["sample"], len(steps) // 2 + 1)
             self.assertEqual(kwargs["slot"], (len(steps) // 2 + 1) % 2)
             steps.append("input")
             return rows[len(steps) // 2][1]
