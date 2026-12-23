@@ -72244,6 +72244,61 @@
       "rustolia": "04839661a0c37c6f579f8c725a8b6d9b9664c403",
       "trials": 2,
       "verified_at": "2026-12-23T19:51:55.900242+00:00"
+    },
+    {
+      "canvas": "0cb80d2cc5bbbf1d3c9eb4cbd5052cc912f0437f",
+      "case": "held-slot.snapshot",
+      "driver": "scheduled_slot",
+      "harness": "f89da2a837b7128e6d92d5bc198ec1f6cebb734bc77e27d64900cd72dca1f9e0",
+      "issue": 750,
+      "members": [
+        "io.papermc.paper.threadedregions.scheduler.EntityScheduler#run(Lorg/bukkit/plugin/Plugin;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lio/papermc/paper/threadedregions/scheduler/ScheduledTask;",
+        "org.bukkit.Bukkit#getPluginManager()Lorg/bukkit/plugin/PluginManager;",
+        "org.bukkit.Bukkit#isOwnedByCurrentRegion(Lorg/bukkit/entity/Entity;)Z",
+        "org.bukkit.Material#DIAMOND:Lorg/bukkit/Material;",
+        "org.bukkit.Material#STICK:Lorg/bukkit/Material;",
+        "org.bukkit.entity.Entity#getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;",
+        "org.bukkit.entity.Entity#getUniqueId()Ljava/util/UUID;",
+        "org.bukkit.entity.HumanEntity#getInventory()Lorg/bukkit/inventory/PlayerInventory;",
+        "org.bukkit.event.player.PlayerEvent#getPlayer()Lorg/bukkit/entity/Player;",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getNewSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#getPreviousSlot()I",
+        "org.bukkit.event.player.PlayerItemHeldEvent#isCancelled()Z",
+        "org.bukkit.inventory.ItemStack#getType()Lorg/bukkit/Material;",
+        "org.bukkit.inventory.ItemStack#of(Lorg/bukkit/Material;)Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#getHeldItemSlot()I",
+        "org.bukkit.inventory.PlayerInventory#getItemInMainHand()Lorg/bukkit/inventory/ItemStack;",
+        "org.bukkit.inventory.PlayerInventory#setItem(ILorg/bukkit/inventory/ItemStack;)V",
+        "org.bukkit.plugin.PluginManager#registerEvents(Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V"
+      ],
+      "mode": "snapshot",
+      "observations": {
+        "canvas": {
+          "actor": "requested",
+          "event": "previous",
+          "first_all_requested": true,
+          "observer": "requested",
+          "second_all_requested": true,
+          "selections": 960,
+          "slot_changed_within_task": false
+        },
+        "rustolia": {
+          "actor": "requested",
+          "event": "previous",
+          "first_all_requested": false,
+          "observer": "requested",
+          "second_all_requested": true,
+          "selections": 960,
+          "slot_changed_within_task": true
+        }
+      },
+      "outcome": "difference",
+      "pr": 751,
+      "probe": "684bd3dfd81729a303c00f0fdfd45e836c98d86adc39079b00d4cc5e55416443",
+      "profile": "release",
+      "rustolia": "04839661a0c37c6f579f8c725a8b6d9b9664c403",
+      "trials": 3,
+      "verified_at": "2026-12-23T20:56:19.387502+00:00"
     }
   ],
   "schema": 1
