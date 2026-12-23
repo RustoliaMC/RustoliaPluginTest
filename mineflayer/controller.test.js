@@ -517,6 +517,58 @@ test('empty slot reads include a change from one to two without equipment', asyn
   assert.equal((await controller.request(request('alternate-slot', invalid))).ok, false)
 })
 
+test('a slot snapshot waits for observer delivery and forwards one selection', async () => {
+  const { controller, actor, observer } = await hotbarFixture()
+  for (const bot of [actor, observer]) bot.entity.onGround = true
+  const sent = []
+  const original = actor._client.write = (type, packet) => sent.push([type, packet.slotId])
+  actor.setQuickBarSlot = slot => {
+    actor._client.write('held_item_slot', { slotId: slot })
+    actor.quickBarSlot = slot
+    actor.heldItem = actor.inventory.slots[36 + slot]
+  }
+  // Deliver the new hand only after the original 250 ms sample.
+  let settled = 0
+  const waitUntil = controller.waitUntil.bind(controller)
+  controller.waitUntil = async (ready, ms, message) => {
+    if (ms === 5000) {
+      assert.equal(ready(), false)
+      observer.entities[5].heldItem = actor.heldItem
+      settled++
+    }
+    await waitUntil(ready, ms, message)
+  }
+  for (const slot of [1, 0]) {
+    const input = { ...target, slot, first: slot === 1, empty: false, sample: 0 }
+    const view = await controller.request(request('snapshot-slot', input))
+    const name = slot ? 'diamond' : 'stick'
+    assert.deepEqual(view.result, { actor: name, observer: name })
+    assert.equal(actor._client.write, original)
+    assert.equal(actor._client.listenerCount('held_item_slot'), 0)
+  }
+  assert.equal(settled, 2)
+  assert.deepEqual(sent, [['held_item_slot', 1], ['held_item_slot', 0]])
+})
+
+test('a slot snapshot rejects missing, duplicate and corrected inputs and cleans up', async () => {
+  for (const mode of ['missing', 'duplicate', 'correction']) {
+    const { controller, actor, observer } = await hotbarFixture()
+    for (const bot of [actor, observer]) bot.entity.onGround = true
+    const original = actor._client.write = () => {}
+    const select = actor.setQuickBarSlot
+    actor.setQuickBarSlot = slot => {
+      select(slot)
+      if (mode !== 'missing') actor._client.write('held_item_slot', { slotId: slot })
+      if (mode === 'duplicate') actor._client.write('held_item_slot', { slotId: slot })
+      if (mode === 'correction') actor._client.emit('held_item_slot', { slot })
+    }
+    const input = { ...target, slot: 1, first: true, empty: false, sample: 0 }
+    await assert.rejects(controller.snapshotSlot(input), /Unexpected input/)
+    assert.equal(actor._client.write, original)
+    assert.equal(actor._client.listenerCount('held_item_slot'), 0)
+  }
+})
+
 test('alternating slots compare the held item on each client', async () => {
   const { controller, bots: [actor, observer] } = await fixture(false, false)
   for (const bot of [actor, observer]) bot.entity.onGround = true

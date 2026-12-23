@@ -222,6 +222,40 @@ class Controller {
     return { actor: actor.heldItem?.name ?? 'air', observer: remote().heldItem?.name ?? 'air' }
   }
 
+  async snapshotSlot (input) {
+    if (input.empty !== false || input.sample !== 0 || this.bots.length !== 2) throw new Error('Invalid slot snapshot')
+    const [actor, observer] = this.bots
+    const client = actor._client
+    const write = client.write
+    const sent = []
+    const corrections = []
+    const corrected = packet => corrections.push(packet.slot)
+    const watch = () => observer.entities[actor.entity.id]?.heldItem?.name
+    const item = input.slot === 1 ? 'diamond' : 'stick'
+    const previous = input.slot === 1 ? 'stick' : 'diamond'
+    if (!input.first && (watch() !== previous || actor.heldItem?.name !== previous)) {
+      throw new Error('Unexpected hand before selection')
+    }
+    client.on('held_item_slot', corrected)
+    client.write = function (type, packet, ...rest) {
+      if (type === 'held_item_slot') sent.push(packet.slotId)
+      return write.call(this, type, packet, ...rest)
+    }
+    try {
+      await this.alternateSlot(input)
+      // A slow equipment packet should not masquerade as a change inside a Java callback.
+      await this.waitUntil(() => watch() === item, 5000, 'Missing observer hand change')
+      if (sent.length !== 1 || sent[0] !== input.slot || corrections.length ||
+          actor.quickBarSlot !== input.slot || actor.heldItem?.name !== item || observer.quickBarSlot !== 0) {
+        throw new Error('Unexpected input or correction during slot snapshot')
+      }
+      return { actor: actor.heldItem.name, observer: watch() }
+    } finally {
+      client.write = write
+      client.off('held_item_slot', corrected)
+    }
+  }
+
   async startHotbar ({ reply } = {}) {
     if (reply !== undefined && !['reply', 'noreply', 'repeat', 'delayed'].includes(reply)) {
       throw new Error('Unknown reply mode')
@@ -1238,6 +1272,7 @@ class Controller {
         case 'hotbar-wait': result = await this.waitHotbar(); break
         case 'hotbar-finish': result = await this.finishHotbar(); break
         case 'alternate-slot': result = await this.alternateSlot(message); break
+        case 'snapshot-slot': result = await this.snapshotSlot(message); break
         case 'swap-hands': result = await this.swapHands(); break
         case 'swap-tagged': result = await this.swapHands(true); break
         case 'sneak': result = await this.sneak(message); break

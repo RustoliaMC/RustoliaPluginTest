@@ -7,9 +7,9 @@ from lab import scheduled_slot as timing
 from servers.run import observe_scheduled_slot
 
 
-def samples():
+def samples(count=timing.SAMPLES):
     rows = []
-    for n in range(1, timing.SAMPLES + 1):
+    for n in range(1, count + 1):
         previous, slot = 1 - n % 2, n % 2
         before, item = timing.ITEMS[previous], timing.ITEMS[slot]
         rows.append((dict(number=n, before=previous, before_hand=before, first=slot, first_hand=item,
@@ -17,7 +17,72 @@ def samples():
     return rows
 
 
+def snapshots():
+    return [(dict(row, again=row["first"]), view) for row, view in samples(timing.SNAPSHOT_SAMPLES)]
+
+
 class ScheduledSlot(unittest.TestCase):
+    def test_read_twice_inside_one_task(self):
+        rows = snapshots()
+        ref = timing.summarize_snapshot(rows)
+        self.assertEqual(timing.validate(dict(canvas=ref, rustolia=ref), "snapshot"), "match")
+        rows[1][0]["first"] = 1
+        changed = timing.summarize_snapshot(rows)
+        self.assertEqual(changed, dict(ref, first_all_requested=False, slot_changed_within_task=True))
+        pair = dict(canvas=ref, rustolia=changed)
+        self.assertEqual(timing.validate(pair, "snapshot"), "difference")
+        report = timing.report_fields(dict(mode="snapshot", observations=pair))
+        self.assertIn("getHeldItemSlot", report["title"])
+        self.assertIn("slot_changed_within_task", report["rows"])
+        with self.assertRaisesRegex(ValueError, "control"):
+            timing.validate(dict(canvas=changed, rustolia=ref), "snapshot")
+        rows[1][0].update(first_hand="diamond", again=1)
+        stale = timing.summarize_snapshot(rows)
+        self.assertEqual(stale, dict(ref, first_all_requested=False))
+        rows[1][0].update(second=1, second_hand="diamond")
+        self.assertEqual(timing.summarize_snapshot(rows), dict(stale, second_all_requested=False))
+
+    def test_snapshot_requires_complete_ordered_owned_observations(self):
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            timing.summarize_snapshot(snapshots()[:-1])
+        for key, value in (("number", 2), ("first", True), ("before", 1), ("before_hand", "diamond"),
+                           ("again", 2), ("first_hand", "air"), ("owned", False)):
+            rows = snapshots()
+            rows[0][0][key] = value
+            with self.assertRaisesRegex(ValueError, "Invalid slot snapshot"):
+                timing.summarize_snapshot(rows)
+        rows = snapshots()
+        rows[0][1]["observer"] = "stick"
+        with self.assertRaisesRegex(ValueError, "delivery"):
+            timing.summarize_snapshot(rows)
+        ref = timing.snapshot_expected()
+        for key, value in (("selections", 240.0), ("first_all_requested", 1), ("details", "private"),
+                           ("slot_changed_within_task", True), ("actor", "previous")):
+            with self.assertRaisesRegex(ValueError, "Invalid"):
+                timing.validate(dict(canvas=ref, rustolia={**ref, key: value}), "snapshot")
+
+    def test_snapshot_workflow_requires_second_task_before_next_input(self):
+        server, bots = Mock(), Mock()
+        rows = snapshots()
+        steps = []
+        lines = [dict(type="scheduled_slots", run="a", **row) for row, _ in rows]
+        lines.append(dict(type="scheduled_count", run="a", total=len(rows)))
+
+        def receive(deadline):
+            steps.append("read")
+            return "RPT " + json.dumps(lines.pop(0))
+
+        def request(action, timeout, **kwargs):
+            self.assertEqual(action, "snapshot-slot")
+            self.assertEqual(kwargs["slot"], (len(steps) // 2 + 1) % 2)
+            steps.append("input")
+            return rows[len(steps) // 2][1]
+
+        server.receive.side_effect = receive
+        bots.request.side_effect = request
+        self.assertEqual(observe_scheduled_slot(server, bots, "a", {}, snapshot=True), timing.snapshot_expected())
+        self.assertEqual(steps, ["input", "read"] * len(rows) + ["read"])
+
     def test_long_slot_index_check_does_not_read_hands(self):
         rows = []
         for n in range(1, timing.INDEX_SAMPLES + 1):

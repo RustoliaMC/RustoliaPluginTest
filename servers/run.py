@@ -95,7 +95,8 @@ MODES = ("allow", "cancel", "restore", "height", *SLOT_MODES, *HOTBAR_MODES, *SW
          *SNEAK_MODES, *SPRINT_MODES, *ENDER_MODES, *CHEST_MODES, *WINDOW_MODES, *WRITE_MODES, *DISCONNECT_MODES, *DROP_MODES,
          *GAME_MODES, *INTERACT_MODES, *COMMAND_MODES, *CLICK_MODES, *TRANSFER_MODES, *TELEPORT_MODES, *XP_MODES,
          *MENDING_MODES, *VISIBILITY_MODES, *POTION_MODES, *SPEED_MODES,
-         "scheduled_slot", "scheduled_empty", "scheduled_index", "empty_hands", *PERMISSION_MODES, *INVENTORY_MODES)
+         "scheduled_slot", "scheduled_empty", "scheduled_index", "scheduled_snapshot", "empty_hands",
+         *PERMISSION_MODES, *INVENTORY_MODES)
 PLACE_KEYS = ("priority", "hand", "item", "placed", "replaced", "against", "actor",
               "owned", "same_coords", "can_build", "cancelled")
 SNAPSHOT_KEYS = ("priority", "owned", "actor", "anchored", "state_world", "state_block", "replaced")
@@ -720,8 +721,8 @@ def observe_empty_hands(server, bots, run, target):
     return evidence
 
 
-def observe_scheduled_slot(server, bots, run, target, empty=False, index_only=False):
-    from lab.scheduled_slot import INDEX_SAMPLES, SAMPLES, summarize
+def observe_scheduled_slot(server, bots, run, target, empty=False, index_only=False, snapshot=False):
+    from lab.scheduled_slot import INDEX_SAMPLES, SAMPLES, SNAPSHOT_SAMPLES, summarize, summarize_snapshot
 
     def receive(kind):
         deadline = monotonic() + 30
@@ -734,15 +735,16 @@ def observe_scheduled_slot(server, bots, run, target, empty=False, index_only=Fa
             return row
 
     samples = []
-    count = INDEX_SAMPLES if index_only else SAMPLES
+    count = SNAPSHOT_SAMPLES if snapshot else INDEX_SAMPLES if index_only else SAMPLES
+    action = "snapshot-slot" if snapshot else "alternate-slot"
     for n in range(1, count + 1):
-        view = bots.request("alternate-slot", 30, **target, slot=n % (3 if empty else 2), first=n == 1,
+        view = bots.request(action, 30, **target, slot=n % (3 if empty else 2), first=n == 1,
                             empty=empty, sample=n if index_only else 0)
         samples.append((receive("scheduled_slots"), view))
     server.send(f"rpt inspect {run}")
     if receive("scheduled_count")["total"] != count:
         raise RuntimeError("Wrong number of hotbar events")
-    return summarize(samples, empty, index_only)
+    return summarize_snapshot(samples) if snapshot else summarize(samples, empty, index_only)
 
 
 def observe_experience(server, bots, run, target):
@@ -808,6 +810,8 @@ def observe(server, bots, mode, run):
         return observe_experience(server, bots, run, target)
     if mode in ("scheduled_slot", "scheduled_empty", "scheduled_index"):
         return observe_scheduled_slot(server, bots, run, target, mode != "scheduled_slot", mode == "scheduled_index")
+    if mode == "scheduled_snapshot":
+        return observe_scheduled_slot(server, bots, run, target, snapshot=True)
     if mode == "empty_hands":
         return observe_empty_hands(server, bots, run, target)
     if mode in INVENTORY_MODES:

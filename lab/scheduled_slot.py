@@ -1,6 +1,7 @@
 """Alternate hotbar selections, checking the event, two scheduled reads and the two clients."""
 SAMPLES = 48
 INDEX_SAMPLES = 480
+SNAPSHOT_SAMPLES = 240
 CATEGORIES = ("previous", "requested", "mixed", "unexpected")
 ITEMS = ("stick", "diamond")
 
@@ -65,7 +66,53 @@ def expected(empty=False, index_only=False):
                 actor=after, observer=after)
 
 
+def snapshot_expected():
+    return dict(selections=SNAPSHOT_SAMPLES, event="previous", first_all_requested=True,
+                slot_changed_within_task=False, second_all_requested=True,
+                actor="requested", observer="requested")
+
+
+def summarize_snapshot(samples):
+    """Keep counts and timing private. Test whether any one owned read changes without input."""
+    if len(samples) != SNAPSHOT_SAMPLES:
+        raise ValueError("Incomplete slot snapshot")
+    result = snapshot_expected()
+    for n, (row, view) in enumerate(samples, 1):
+        target, prior = n % 2, (n - 1) % 2
+        if (type(row["number"]) is not int or row["number"] != n or row["owned"] is not True
+                or any(type(row[k]) is not int or row[k] not in (0, 1)
+                       for k in ("before", "first", "again", "second"))
+                or row["before"] != prior or row["before_hand"] != ITEMS[prior]
+                or row["first_hand"] not in ITEMS or row["second_hand"] not in ITEMS
+                or view != dict(actor=ITEMS[target], observer=ITEMS[target])):
+            raise ValueError("Invalid slot snapshot or incomplete client delivery")
+        if (row["first"], row["first_hand"], row["again"]) != (target, ITEMS[target], target):
+            result["first_all_requested"] = False
+        if row["first"] != row["again"]:
+            result["slot_changed_within_task"] = True
+        if (row["second"], row["second_hand"]) != (target, ITEMS[target]):
+            result["second_all_requested"] = False
+    return result
+
+
+def validate_snapshot(observations):
+    ref = snapshot_expected()
+    if set(observations) != {"canvas", "rustolia"}:
+        raise ValueError("Expected paired slot snapshots")
+    for side in observations.values():
+        if (not isinstance(side, dict) or side.keys() != ref.keys()
+                or any(type(side[k]) is not type(v) or (type(v) is not bool and side[k] != v)
+                       for k, v in ref.items())
+                or (side["slot_changed_within_task"] and side["first_all_requested"])):
+            raise ValueError("Invalid slot snapshot")
+    if observations["canvas"] != ref:
+        raise ValueError("Canvas slot snapshot control failed")
+    return "match" if observations["rustolia"] == ref else "difference"
+
+
 def validate(observations, mode):
+    if mode == "snapshot":
+        return validate_snapshot(observations)
     if mode not in ("scheduled", "empty", "index") or set(observations) != {"canvas", "rustolia"}:
         raise ValueError("Expected paired scheduled slot observations")
     ref = expected(mode != "scheduled", mode == "index")
@@ -86,13 +133,27 @@ def validate(observations, mode):
 
 def execute(bundle, work, mode, accept_eula):
     from servers.run import run_pair
-    modes = {"empty": "scheduled_empty", "scheduled": "scheduled_slot", "index": "scheduled_index"}
+    modes = {"empty": "scheduled_empty", "scheduled": "scheduled_slot", "index": "scheduled_index",
+             "snapshot": "scheduled_snapshot"}
     return run_pair(bundle, work, modes[mode], accept_eula)
 
 
 def report_fields(record):
     left, right = (record["observations"][k] for k in ("canvas", "rustolia"))
     rows = [f"| {k} | {left[k]} | {right[k]} |" for k in sorted(left) if left[k] != right[k]]
+    if record.get("mode") == "snapshot":
+        title = ("getHeldItemSlot changes inside one EntityScheduler task after PlayerItemHeldEvent"
+                 if right["slot_changed_within_task"] else "Scheduled slot and hand reads differ after selection")
+        return dict(title=title,
+                    impact="A plugin can use a slot index that disagrees with the hand it reads in the same task.",
+                    rows="\n".join(rows), steps="\n".join([
+                        "1. Place a stick in slot 0 and a diamond in slot 1. Have a second player watch.",
+                        "2. Alternate slots with the first client. Leave PlayerItemHeldEvent uncancelled.",
+                        "3. At MONITOR check the previous slot and hand. Use the player's EntityScheduler.run.",
+                        "4. In that task read getHeldItemSlot(), getItemInMainHand() and getHeldItemSlot() again.",
+                        "5. Schedule a second task to check the slot and hand. Wait for it and both clients.",
+                        f"6. Repeat for {SNAPSHOT_SAMPLES} selections. Check for any change within a single task."
+                    ]))
     if record.get("mode") == "index":
         return dict(title="A scheduled task can still see the previous hotbar slot after PlayerItemHeldEvent",
                     impact="A plugin can act on the previous slot when it schedules work from a selection listener.",
