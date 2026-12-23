@@ -24,6 +24,7 @@ DRIVERS = {"block_break": block_break, "block_place": block_place, "held_slot": 
            "permission": permission, "player_storage": player_storage, "storage_write": storage_write,
            "inventory_info": inventory_info}
 MIN_TRIALS = {"match": 2, "difference": 3}
+PROFILES = ("debug", "release")
 REPORT = ROOT / "results/verified.json"
 
 
@@ -46,7 +47,7 @@ def measure(db, case_id, bundle, accept_eula):
     if not accept_eula:
         raise ValueError("Live execution requires --accept-eula")
     if git("status", "--porcelain", "--", "lab", "lab.py", "scenarios", "servers", "mineflayer",
-           "baseline.json", "probe"):
+           "baseline.json", "probe", "database/schema.sql"):
         raise ValueError("Commit the harness and scenario locally before collecting evidence")
     spec = case_for(db, case_id)
     head = git("rev-parse", "HEAD")
@@ -55,15 +56,18 @@ def measure(db, case_id, bundle, accept_eula):
         raise ValueError("Bundle does not match pinned Canvas API")
     if not re.fullmatch("[0-9a-f]{40}", info["rustolia"]):
         raise ValueError("Expected full upstream SHA")
+    if info.get("profile") not in PROFILES:
+        raise ValueError("Expected a debug or release build profile")
     if info["probe_sha256"] != sha((bundle / "Probe.jar").read_bytes()):
         raise ValueError("Probe changed after provisioning")
     run_id = uuid.uuid4().hex
     work = state_path() / "runs" / run_id
     work.parent.mkdir(parents=True, exist_ok=True)
     with db:
-        db.execute("""INSERT INTO runs (id,case_id,rustolia,canvas,harness,probe,started,outcome)
-                      VALUES (?,?,?,?,?,?,?,'running')""",
-                   (run_id, case_id, info["rustolia"], info["canvas"], head, info["probe_sha256"], now()))
+        db.execute("""INSERT INTO runs (id,case_id,rustolia,canvas,harness,probe,started,outcome,profile)
+                      VALUES (?,?,?,?,?,?,?,'running',?)""",
+                   (run_id, case_id, info["rustolia"], info["canvas"], head, info["probe_sha256"],
+                    now(), info["profile"]))
     print("Private run", run_id, flush=True)
     result, outcome, error = None, "inconclusive", "interrupted"
     try:
@@ -83,6 +87,10 @@ def measure(db, case_id, bundle, accept_eula):
 def validate_record(record):
     fields = {"case", "driver", "mode", "members", "rustolia", "canvas", "harness", "probe",
               "verified_at", "outcome", "trials", "observations", "issue", "pr"}
+    if "profile" in record:
+        if record["profile"] not in PROFILES:
+            raise ValueError("Invalid public build profile")
+        fields.add("profile")
     if set(record) != fields:
         raise ValueError("Unexpected fields in public record")
     # RustoliaPluginTest uses SHA-256 Git objects. Rustolia and Canvas use SHA-1.
@@ -107,11 +115,12 @@ def validate_record(record):
         raise ValueError("Evidence does not support this verdict")
 
 
-def store(db, record):
+def store(db, record, *, restore_only=False):
     validate_record(record)
-    db.execute("INSERT OR REPLACE INTO verified VALUES (?,?,?,?)",
+    action = "IGNORE" if restore_only else "REPLACE"
+    db.execute(f"INSERT OR {action} INTO verified(case_id,rustolia,harness,record,profile) VALUES (?,?,?,?,?)",
                (record["case"], record["rustolia"], record["harness"],
-                json.dumps(record, sort_keys=True)))
+                json.dumps(record, sort_keys=True), record.get("profile", "")))
 
 
 def verify(db, run_id, issue=None, pr=None):
@@ -122,21 +131,24 @@ def verify(db, run_id, issue=None, pr=None):
     if run["case_id"].endswith((".cancel", ".restore", ".replace", ".deny", ".data", ".height", ".block", ".pending")):
         control = run["case_id"].rsplit(".", 1)[0] + ".allow"
         allowed = db.execute("""SELECT outcome FROM runs WHERE case_id=?
-                              AND rustolia=? AND canvas=? AND harness=? AND probe=?
+                              AND rustolia=? AND canvas=? AND harness=? AND probe=? AND profile=?
                               ORDER BY started DESC LIMIT 1""",
-                             (control, run["rustolia"], run["canvas"], run["harness"], run["probe"])).fetchone()
+                             (control, run["rustolia"], run["canvas"], run["harness"],
+                              run["probe"], run["profile"])).fetchone()
         if not allowed or allowed["outcome"] != "match":
             raise ValueError("Obtain a clean allow control on this build before verifying the variant")
     count = MIN_TRIALS[run["outcome"]]
     cohort = db.execute("""SELECT * FROM runs WHERE case_id=? AND rustolia=? AND harness=?
-                           AND canvas=? AND probe=? ORDER BY started DESC LIMIT ?""",
+                           AND canvas=? AND probe=? AND profile=? ORDER BY started DESC LIMIT ?""",
                         (run["case_id"], run["rustolia"], run["harness"], run["canvas"],
-                         run["probe"], count)).fetchall()
+                         run["probe"], run["profile"], count)).fetchall()
     if (len(cohort) < count or cohort[0]["id"] != run_id or
             any(row["outcome"] != run["outcome"] or row["observations"] != run["observations"]
                 for row in cohort)):
         raise ValueError(f"Need {count} consecutive identical clean trials. Select the latest run.")
     record = {k: run[k] for k in ("rustolia", "canvas", "harness", "probe", "outcome")}
+    if run["profile"]:
+        record["profile"] = run["profile"]
     record.update(case=spec["id"], driver=spec["driver"], mode=spec["mode"],
                   members=spec["members"], trials=count, verified_at=run["finished"],
                   observations=json.loads(run["observations"]), issue=issue, pr=pr)
@@ -153,10 +165,7 @@ def restore(db, path=REPORT):
         raise ValueError("Report version or API baseline mismatch")
     with db:
         for record in public["results"]:
-            validate_record(record)
-            db.execute("INSERT OR IGNORE INTO verified VALUES (?,?,?,?)",
-                       (record["case"], record["rustolia"], record["harness"],
-                        json.dumps(record, sort_keys=True)))
+            store(db, record, restore_only=True)
 
 
 def records(db):
@@ -178,6 +187,8 @@ def draft(db, case_id, revision):
         **driver(r).report_fields(r),
         source="https://github.com/RustoliaMC/RustoliaPluginTest",
         case_id=case_id, rustolia=revision, canvas=r["canvas"], harness=r["harness"],
+        profile_arg=f" --profile {r['profile']}" if "profile" in r else "",
+        profile_label=f" ({r['profile']})" if "profile" in r else "",
         trials=r["trials"], probe=r["probe"], date=r["verified_at"][:10],
         minecraft=BASE["minecraft"], protocol=BASE["protocol"],
         members="\n".join(f"- `{key}`" for key in r["members"]),
@@ -219,7 +230,8 @@ def export(db, path=REPORT, check=False):
                 links.append(f"[#{issue}]({upstream}issues/{issue})")
             if pr:
                 links.append(f"[PR {pr}]({upstream}pull/{pr})")
-            lines.append(f"| {key} | {r['outcome']} | [{r['rustolia'][:8]}]({upstream}commit/{r['rustolia']}) "
+            profile = f" ({r['profile']})" if "profile" in r else ""
+            lines.append(f"| {key} | {r['outcome']} | [{r['rustolia'][:8]}]({upstream}commit/{r['rustolia']}){profile} "
                          f"| [{r['harness'][:8]}]({tests}tree/{r['harness']}) "
                          f"| {r['verified_at'][:10]} | {' '.join(links) or '—'} |")
     else:

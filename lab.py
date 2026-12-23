@@ -96,7 +96,7 @@ def execute(db, args):
     elif action == "run":
         evidence.measure(db, args.case, args.bundle, args.accept_eula)
     elif action == "runs":
-        dump(db.execute("""SELECT id,case_id,rustolia,started,outcome FROM runs
+        dump(db.execute("""SELECT id,case_id,rustolia,profile,started,outcome FROM runs
                   WHERE (? IS NULL OR case_id=?) AND (? IS NULL OR rustolia=?)
                   ORDER BY started DESC LIMIT ?""", (args.case, args.case, args.sha, args.sha, args.limit)))
     elif action == "show":

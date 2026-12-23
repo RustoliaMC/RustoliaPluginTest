@@ -30,7 +30,7 @@ export RUSTOLIA_SHA={rustolia}
 python3 lab.py init
 npm --prefix mineflayer ci --ignore-scripts
 npm --prefix mineflayer run data
-python3 tools/prepare.py "$RUSTOLIA_SHA"
+python3 tools/prepare.py "$RUSTOLIA_SHA"{profile_arg}
 python3 lab.py run {case_id} --bundle "$RPT_STATE/bundles/$RUSTOLIA_SHA" --accept-eula
 ```
 
@@ -38,7 +38,7 @@ python3 lab.py run {case_id} --bundle "$RPT_STATE/bundles/$RUSTOLIA_SHA" --accep
 
 ## Tested versions
 
-- Rustolia [`{rustolia}`](https://github.com/RustoliaMC/Rustolia/commit/{rustolia})
+- Rustolia [`{rustolia}`](https://github.com/RustoliaMC/Rustolia/commit/{rustolia}){profile_label}
 - Canvas [`{canvas}`](https://github.com/CraftCanvasMC/Canvas/commit/{canvas})
 - Minecraft Java {minecraft}, protocol {protocol}
 - [RustoliaPluginTest]({source}/tree/{harness}) · `{case_id}` · {date} UTC

@@ -77,6 +77,10 @@ For a new operation, add a driver in [lab](../lab/) and register it in `lab/evid
 
 ## Keeping state
 
+New runs record the Rustolia build profile from the bundle manifest. Verification groups repeats and allow controls by profile. To replay an observation, pass the recorded `--profile release` or `--profile debug` to `tools/prepare.py`. Use a separate state directory or bundle path when comparing two profiles of the same commit.
+
+The first connection upgrades a version 1 ledger in a transaction. Older observations keep their original JSON and remain separate from runs with known profiles. The public summary shows the latest observation per scenario. The JSON history keeps both profiles when both were verified.
+
 Use `python3 lab.py backup` for a consistent local SQLite copy. The watcher also backs up before the first batch of a UTC day. Copy backups to private storage appropriate for the worker. To restore, stop the watcher, place a backup in a new empty state directory as `coverage.sqlite3`, set `RPT_STATE` to that directory and run `python3 lab.py init`. Without a backup, init still restores the versioned public results.
 
 Review private session logs, build directories and backups for disk usage. Keep reproducibility metadata before retiring old bundles. A changed Canvas baseline requires a deliberate reviewed update to the pins, fixtures, ledger and public history. The tooling refuses a mismatched signature digest.

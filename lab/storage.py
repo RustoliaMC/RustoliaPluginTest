@@ -42,9 +42,30 @@ def connect(path):
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
     db.execute("PRAGMA journal_mode=WAL")
-    if db.execute("PRAGMA user_version").fetchone()[0] not in (0, 1):
-        raise ValueError("Unsupported database version")
-    db.executescript((ROOT / "database/schema.sql").read_text("utf8"))
+    version = db.execute("PRAGMA user_version").fetchone()[0]
+    schema = (ROOT / "database/schema.sql").read_text("utf8")
+    try:
+        if version == 1:
+            # Historical builds did not record a profile. Keep their evidence
+            # separate and copy their JSON verbatim into the expanded key.
+            db.executescript("""
+                BEGIN IMMEDIATE;
+                ALTER TABLE runs ADD COLUMN profile TEXT NOT NULL DEFAULT ''
+                    CHECK(profile IN ('','debug','release'));
+                ALTER TABLE verified RENAME TO verified_v1;
+            """ + schema + """
+                INSERT INTO verified(case_id,rustolia,harness,record)
+                    SELECT case_id,rustolia,harness,record FROM verified_v1;
+                DROP TABLE verified_v1;
+                COMMIT;
+            """)
+        elif version == 0:
+            db.executescript("BEGIN IMMEDIATE;\n" + schema + "\nCOMMIT;")
+        elif version != 2:
+            raise ValueError("Unsupported database version")
+    except Exception:
+        db.close()
+        raise
     return db
 
 

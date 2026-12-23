@@ -30,7 +30,7 @@ class LocalLab(unittest.TestCase):
         self.counter = 0
         self.report = self.folder / "verified.json"
 
-    def trial(self, mode="allow", change=None, sha="a", outcome=None):
+    def trial(self, mode="allow", change=None, sha="a", outcome=None, profile="release"):
         self.counter += 1
         result = dict(canvas=block_break.expected(mode), rustolia=block_break.expected(mode))
         if change:
@@ -39,9 +39,9 @@ class LocalLab(unittest.TestCase):
         when = f"2026-03-10T00:00:{self.counter:02}+00:00"
         rid = str(self.counter)
         with self.db:
-            self.db.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            self.db.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                             (rid, "block-break." + mode, sha * 40, BASE["canvas"], "b" * 40,
-                             "c" * 64, when, when, verdict, json.dumps(result), "private diagnostic"))
+                             "c" * 64, when, when, verdict, json.dumps(result), "private diagnostic", profile))
         return rid
 
     def test_offline_inventory(self):
@@ -190,15 +190,77 @@ class LocalLab(unittest.TestCase):
 
     def test_cli_run_with_mocked_observation(self):
         (self.folder / "Probe.jar").write_bytes(b"offline")
-        data = {**BASE, "rustolia": "a" * 40, "probe_sha256": evidence.sha(b"offline")}
+        data = {**BASE, "rustolia": "a" * 40, "probe_sha256": evidence.sha(b"offline"), "profile": "debug"}
         (self.folder / "manifest.json").write_text(json.dumps(data))
         expected = {k: block_break.expected("allow") for k in ("canvas", "rustolia")}
         with patch("lab.evidence.git", side_effect=["", "b" * 40]), \
                 patch("lab.evidence.state_path", return_value=self.folder), \
                 patch("lab.block_break.execute", return_value=expected), patch("builtins.print"):
             evidence.measure(self.db, "block-break.allow", self.folder, True)
-        self.assertEqual(self.db.execute("SELECT outcome FROM runs").fetchone()[0], "match")
+        run = self.db.execute("SELECT outcome,profile FROM runs").fetchone()
+        self.assertEqual(tuple(run), ("match", "debug"))
         self.assertFalse(evidence.records(self.db))
+
+    def test_build_profiles_separate_trials_controls_and_history(self):
+        self.trial(profile="debug")
+        with self.assertRaisesRegex(ValueError, "consecutive"):
+            evidence.verify(self.db, self.trial())
+        release = evidence.verify(self.db, self.trial())
+        self.trial("cancel", profile="debug", sha="c")
+        last = self.trial("cancel", profile="debug", sha="c")
+        self.trial(sha="c")
+        with self.assertRaisesRegex(ValueError, "allow control"):
+            evidence.verify(self.db, last)
+        self.trial(profile="debug")
+        debug = evidence.verify(self.db, self.trial(profile="debug"))
+        self.assertEqual([release["profile"], debug["profile"]], ["release", "debug"])
+        evidence.export(self.db, self.report)
+        self.assertIn(" (debug) |", (self.folder / "README.md").read_text("utf8"))
+        self.db.execute("DELETE FROM verified")
+        evidence.restore(self.db, self.report)
+        self.assertEqual(evidence.records(self.db), [release, debug])
+        for invalid in ("", "custom", None, ["debug"]):
+            with self.assertRaisesRegex(ValueError, "build profile"):
+                evidence.validate_record(dict(debug, profile=invalid))
+
+    def test_draft_replays_the_verified_profile(self):
+        for _ in range(3):
+            last = self.trial(change={"actor": "stone"}, profile="debug")
+        evidence.verify(self.db, last)
+        with patch("lab.evidence.state_path", return_value=self.folder):
+            body = evidence.draft(self.db, "block-break.allow", "a" * 40).read_text("utf8")
+        self.assertIn('tools/prepare.py "$RUSTOLIA_SHA" --profile debug', body)
+        self.assertIn(" (debug)", body)
+
+    def test_profile_upgrade_preserves_unknown_history_and_is_idempotent(self):
+        path = self.folder / "legacy.sqlite3"
+        self.trial(profile="")
+        old = evidence.verify(self.db, self.trial(profile=""))
+        self.assertNotIn("profile", old)
+        encoded = json.dumps(old)
+        legacy = sqlite3.connect(path)
+        with legacy:
+            legacy.executescript("""
+                PRAGMA user_version=1;
+                CREATE TABLE runs(id TEXT PRIMARY KEY,case_id TEXT,rustolia TEXT,finished TEXT);
+                INSERT INTO runs VALUES ('1','block-break.allow','a','time');
+                CREATE TABLE verified(case_id TEXT,rustolia TEXT,harness TEXT,record TEXT,
+                                      PRIMARY KEY(case_id,rustolia,harness));
+            """)
+            legacy.execute("INSERT INTO verified VALUES (?,?,?,?)",
+                           (old["case"], old["rustolia"], old["harness"], encoded))
+        legacy.close()
+        for _ in range(2):
+            db = connect(path)
+            try:
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 2)
+                self.assertEqual(db.execute("SELECT profile FROM runs WHERE id='1'").fetchone()[0], "")
+                self.assertEqual(db.execute("SELECT record FROM verified").fetchone()[0], encoded)
+                self.assertEqual(evidence.records(db), [old])
+            finally:
+                db.close()
+        with self.assertRaisesRegex(ValueError, "consecutive"):
+            evidence.verify(self.db, self.trial())
 
     def test_failed_infrastructure_splits_cohort(self):
         self.trial()
